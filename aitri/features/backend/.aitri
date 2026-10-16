@@ -17,25 +17,9 @@
   "projectName": "backend",
   "createdAt": "2026-07-11T02:14:41.264Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-10-16T02:33:49.762Z",
+  "updatedAt": "2026-10-16T02:52:59.344Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-10-06T00:03:12.766Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-06T13:56:15.219Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
     {
       "at": "2026-10-06T13:56:27.261Z",
       "event": "verify-complete",
@@ -171,6 +155,22 @@
       "phase": 5,
       "version": "1.0.0",
       "version_source": null
+    },
+    {
+      "at": "2026-10-16T02:46:18.078Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-10-16T02:52:59.325Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
     }
   ],
   "cascadedPhases": [],
@@ -245,8 +245,8 @@
       "FR-513"
     ]
   },
-  "verifyPassed": false,
-  "verifyRanRef": "883084db9a7830f47816cf91079d7ae37f48ad09",
+  "verifyPassed": true,
+  "verifyRanRef": "1c9d586fe08ee50911a9cd96157bdfad61accd55",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -291,5 +291,24 @@
       "version_source": null,
       "at": "2026-10-16T02:33:49.742Z"
     }
-  ]
+  ],
+  "verifyResultsHash": "f79df485eb5f7b31bc132584c53089162cefcb9c1af6a3d77307827a87b0d106",
+  "verifyRanAt": "2026-10-16T02:46:18.039Z",
+  "lastVerifyRun": {
+    "passed": 86,
+    "failed": 0,
+    "skipped": 0,
+    "manual": 0,
+    "at": "2026-10-16T02:46:18.039Z"
+  },
+  "verifySummary": {
+    "total": 86,
+    "passed": 86,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_e2e": 0,
+    "skipped_no_marker": 0,
+    "manual": 0,
+    "manual_verified": 1
+  }
 }
