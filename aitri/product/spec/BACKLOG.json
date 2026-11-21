@@ -1268,6 +1268,15 @@
       "status": "closed",
       "createdAt": "2026-10-14T01:54:01.635Z",
       "closedAt": "2026-10-14T02:31:20.074Z"
+    },
+    {
+      "id": "BL-097",
+      "title": "Salario adelantado: que el pago que llega antes del dia 21 cuente en el ciclo que abre (app y agente)",
+      "priority": "P2",
+      "problem": "UAT 20-nov-2026: el 21-nov cae sabado y el salario entro el viernes 20. T-Agent lo registro por su fecha (decision del 13-oct: el agente registra en el periodo de la fecha, sin excepcion) y quedo en el ciclo que cierra: ese ciclo mostro dos salarios y el siguiente arranco en cero (ejemplo con cifras redondas: 5.000.000 + 5.000.000 en noviembre, 0 en diciembre). La mitigacion escrita en tony-ledger ('el dueno puede moverlo en la app') no se cumple: MovementEditor no ofrece 'contar en el ciclo que abre' (solo Register al crear) y adjust.ts solo aplica countInOpeningCycle si cambia la fecha. Se corrigio a mano el 20-nov moviendo la fecha al 21 en los dos Tonys (T-Agent L078, original L437, con observacion de la fecha real). Pasa unas 4-5 veces al ano (21 en fin de semana o festivo). OPCIONES EVALUADAS: (A) ciclo por dias habiles configurable: si el 21 cae sabado/domingo/festivo, el ciclo empieza el dia habil anterior. Viable con fines de semana sin calendario; los festivos de Colombia (Ley Emiliani + Pascua) son calculables sin servicio externo. Costo: mueve la frontera de TODOS los ciclos (rangos, informes, cierres, cuatro anclas de pruebas), contradice la decision del 10-sep-2026 en ciclos ('frontera nominal; sin calendario de festivos ni dia habil') y no cubre un pago adelantado en dia habil. (B) frontera nominal + 'cuenta en el ciclo que abre' en las tres puertas: el editor de la app, la API del agente (insert y patch con countInOpeningCycle, misma regla proposeOpeningCycle y misma ventana de 3 dias, la fecha del banco se conserva) y T-Agent (bandera en record/correct; Cesar le dice 'ponlo en el ciclo que viene'). Reusa una regla ya aprobada y probada; revierte la decision del 13-oct solo para ingresos en la ventana. (C) sobre B, automatico para la hoja Salario: un ingreso de Salario dentro de la ventana abre el ciclo sin preguntar (los demas ingresos siguen por fecha); requiere configurarlo en Ciclos. RECOMENDACION: B, y C como opcion configurable; A solo si Cesar quiere que tambien los rangos visibles del ciclo se corran. Al implementarlo, la regla nueva corrige los datos viejos: L078/L437 volverian a su fecha real (20-nov) contados en el ciclo que abre. Toca T-Ledger (editor, API del agente) y T-Agent (CLI, instrucciones); el Tony original no tiene ciclos (solo GMF los calcula por fecha) y queda fuera.",
+      "status": "open",
+      "createdAt": "2026-11-21T03:46:15.925Z",
+      "fr_id": "FR-2406"
     }
   ]
 }
