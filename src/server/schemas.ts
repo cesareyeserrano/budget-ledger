@@ -85,7 +85,7 @@ export type MovementInput = z.infer<typeof movementInputSchema>;
 export const movementPatchSchema = z
   .object({
     amount: z
-      .number({ invalid_type_error: "El monto debe ser numérico" })
+      .number({ error: "El monto debe ser numérico" })
       .finite("El monto debe ser un número finito")
       .int("El monto debe ser un entero")
       .refine((n) => Math.abs(n) <= MONTO_MAX, `El monto no puede superar ${MONTO_MAX.toLocaleString("es-CO")}`)
@@ -140,7 +140,7 @@ export const apiMovementSchema = z
     // el resto lo decide el refinamiento de abajo. Con `amountSchema` (>= 1) aquí, un ajuste
     // negativo legítimo se rechazaba antes de poder juzgarlo.
     amount: z
-      .number({ invalid_type_error: "El monto debe ser numérico" })
+      .number({ error: "El monto debe ser numérico" })
       .finite("El monto debe ser un número finito")
       .int("El monto debe ser un entero"),
     period: PERIOD_KEY,
@@ -332,9 +332,7 @@ export type StartPutBody = z.infer<typeof startPutSchema>;
  * tocar la base — el CHECK de la columna queda como última defensa, no como la única.
  */
 export const horizonPutSchema = z.object({
-  horizon: z.union([z.literal(1), z.literal(2)], {
-    errorMap: () => ({ message: "El horizonte debe ser 1 o 2 años" }),
-  }),
+  horizon: z.union([z.literal(1), z.literal(2)], { error: "El horizonte debe ser 1 o 2 años" }),
 });
 export type HorizonPutBody = z.infer<typeof horizonPutSchema>;
 
