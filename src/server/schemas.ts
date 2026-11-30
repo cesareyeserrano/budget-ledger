@@ -85,7 +85,7 @@ export type MovementInput = z.infer<typeof movementInputSchema>;
 export const movementPatchSchema = z
   .object({
     amount: z
-      .number({ invalid_type_error: "El monto debe ser numérico" })
+      .number({ error: "El monto debe ser numérico" })
       .finite("El monto debe ser un número finito")
       .int("El monto debe ser un entero")
       .refine((n) => Math.abs(n) <= MONTO_MAX, `El monto no puede superar ${MONTO_MAX.toLocaleString("es-CO")}`)
@@ -140,7 +140,7 @@ export const apiMovementSchema = z
     // el resto lo decide el refinamiento de abajo. Con `amountSchema` (>= 1) aquí, un ajuste
     // negativo legítimo se rechazaba antes de poder juzgarlo.
     amount: z
-      .number({ invalid_type_error: "El monto debe ser numérico" })
+      .number({ error: "El monto debe ser numérico" })
       .finite("El monto debe ser un número finito")
       .int("El monto debe ser un entero"),
     period: PERIOD_KEY,
@@ -153,6 +153,10 @@ export const apiMovementSchema = z
     // Feature diario-de-celda (FR-2504). Ausente ≡ 'manual': los movimientos previos y los del
     // registro no lo traen, y el borde no debe inventarlo.
     kind: z.literal("adjustment").optional(),
+    // Feature tony-ledger (FR-3413/FR-3414): quién registró el movimiento. Sin este campo el
+    // navegador lo perdería al cargar el libro y no podría pintar la etiqueta. Viaja de ida y
+    // vuelta, pero en el PUT el servidor IGNORA lo que llegue y usa lo guardado (`conservarOrigen`).
+    origin: z.object({ ref: z.string().max(128), agentId: z.string().max(64), agentName: z.string().max(60) }).optional(),
   })
   .superRefine((m, ctx) => {
     const issue = (message: string) =>
@@ -328,9 +332,7 @@ export type StartPutBody = z.infer<typeof startPutSchema>;
  * tocar la base — el CHECK de la columna queda como última defensa, no como la única.
  */
 export const horizonPutSchema = z.object({
-  horizon: z.union([z.literal(1), z.literal(2)], {
-    errorMap: () => ({ message: "El horizonte debe ser 1 o 2 años" }),
-  }),
+  horizon: z.union([z.literal(1), z.literal(2)], { error: "El horizonte debe ser 1 o 2 años" }),
 });
 export type HorizonPutBody = z.infer<typeof horizonPutSchema>;
 

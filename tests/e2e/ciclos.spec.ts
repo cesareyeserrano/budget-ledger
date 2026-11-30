@@ -823,7 +823,9 @@ test.describe("FR-2407 — nombre y rango en las superficies", () => {
     await expect(page.getByTestId("transition-mark")).toHaveCount(0);
     for (const h of await alturas(page)) expect(h).toBeCloseTo(38, 0);
     // Referencia capturada sobre el commit PREVIO a la feature (81b2caa) con el mismo estado, viewport y
-    // reloj: una sola diferencia de píxel significa que la cabecera de mes cambió.
+    // reloj: una sola diferencia de píxel significa que la cabecera de mes cambió. Re-capturada el
+    // 2026-11-30 sobre 7d687a5 (antes de subir next/zod): macOS 27.2.1 (6-nov) cambió las fuentes del
+    // sistema y 43 píxeles del borde del texto se suavizaban distinto, también con el código anterior.
     //
     // LA COMPARACIÓN DE PÍXELES CORRE SOLO EN macOS, que es donde se capturó esa referencia. El runner
     // de CI es ubuntu y dibuja el texto con otras fuentes y otro antialiasing, así que la igualdad byte

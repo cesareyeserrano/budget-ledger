@@ -23,75 +23,9 @@
   "aitriVersion": "2.2.0-rc.23",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-10-11T00:49:53.446Z",
+  "updatedAt": "2026-11-30T14:30:25.758Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-10-07T03:11:21.634Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 24,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-10-07T14:38:46.095Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-07T14:38:58.433Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T15:11:00.944Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 24,
-      "method": "git",
-      "baseRefFrom": "3852c54c84def70722635e9ceab2e44dc9133e32",
-      "baseRefTo": "dae82ade2b04da6aa6713cd1ec896347791d5455"
-    },
-    {
-      "at": "2026-10-07T16:57:41.334Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 13,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-10-07T17:07:15.552Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-07T17:07:32.060Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T17:28:11.670Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 13,
-      "method": "git",
-      "baseRefFrom": "dae82ade2b04da6aa6713cd1ec896347791d5455",
-      "baseRefTo": "38add2d5325041d56e8e9b7636be89e8ddf59c59"
-    },
     {
       "at": "2026-10-07T19:36:00.274Z",
       "event": "reconcile-pending",
@@ -190,6 +124,73 @@
       "method": "git",
       "baseRefFrom": "461e8d3c8fe6fa7a026a5fe8642d33ed0e8cc412",
       "baseRefTo": "2f45ad9a2add7bac88dae6d853ffdb38e2cca768"
+    },
+    {
+      "at": "2026-10-14T02:52:02.367Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 3,
+      "method": "git",
+      "verifyPassedCleared": true,
+      "grew": 1
+    },
+    {
+      "at": "2026-10-14T15:34:52.729Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-10-14T15:34:57.676Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0
+    },
+    {
+      "at": "2026-10-14T15:55:40.306Z",
+      "event": "reconcile-resolved",
+      "phase": null,
+      "files": 3,
+      "method": "git",
+      "baseRefFrom": "2873cc522b9656370f2bac5b16e048a4e8977829",
+      "baseRefTo": "df08c5bccfcf322005d3a0cacfdee9dc5b07baec"
+    },
+    {
+      "at": "2026-11-30T14:07:26.986Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 2,
+      "method": "git",
+      "verifyPassedCleared": true
+    },
+    {
+      "at": "2026-11-30T14:14:54.396Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-11-30T14:30:20.022Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-11-30T14:30:25.749Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0
     }
   ],
   "cascadedPhases": [],
@@ -362,7 +363,7 @@
       "at": "2026-10-05T01:32:58.898Z"
     }
   ],
-  "verifyRanRef": "c389eb49aa70160efb9a2ae8f1e58a10dd24e2d3",
+  "verifyRanRef": "c1761e834184a569ca30f384715a9ba085be6737",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -398,14 +399,14 @@
       "FR-016": "027e93ef7fe6dbb0"
     }
   },
-  "verifyResultsHash": "a6d10c67c959b8c58fe840071c2f5f42b6d735c11607e95e0dda6111cef25439",
-  "verifyRanAt": "2026-10-11T00:27:45.702Z",
+  "verifyResultsHash": "0cd17c0a55f10f8700f06c124f2f46038866335f839259fc0ab66718e1853d14",
+  "verifyRanAt": "2026-11-30T14:30:19.999Z",
   "lastVerifyRun": {
     "passed": 59,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-10-11T00:27:45.702Z"
+    "at": "2026-11-30T14:30:19.999Z"
   },
   "verifySummary": {
     "total": 59,
