@@ -1301,6 +1301,14 @@
       "problem": "Pedido del usuario el 2026-11-30: poder adjuntar documentos (fotos o PDFs, p. ej. recibos y comprobantes de pago) a un movimiento. Hoy la app no guarda ningún archivo (solo Postgres). A decidir en discovery: (1) ALMACENAMIENTO: volumen propio en Ultron vs. dentro de Postgres; debe quedar dentro del cifrado en reposo y de los respaldos, y medirse el espacio; (2) SEGURIDAD: solo JPEG/PNG/HEIC/WebP y PDF verificados por contenido (no por extensión), nunca SVG/HTML; tope de tamaño por archivo y por usuario; se sirven solo al dueño con su sesión, sin URL pública; quitar metadatos de ubicación de las fotos; (3) UX: adjuntar desde el formulario de registrar y desde el editor, cámara del celular, miniatura y visor en el detalle; varios adjuntos por movimiento; (4) CICLO DE VIDA: qué pasa al anular o borrar el movimiento y en meses cerrados; sincronización entre dispositivos; (5) AGENTE (después): que Tony adjunte la foto que César manda por Telegram (el Tony original ya lee confirmaciones de pago en imagen) — sería una ruta nueva de la puerta de agentes y su contraparte en T-Agent. El repo es público: las pruebas usan archivos inventados, nunca recibos reales.",
       "status": "open",
       "createdAt": "2026-11-30T21:22:52.737Z"
+    },
+    {
+      "id": "BL-100",
+      "title": "Objetivo por mes",
+      "priority": "P2",
+      "problem": "César quiere fijar un objetivo por mes. Contexto pendiente: lo da él cuando se retome (pedido 1-dic-2026).",
+      "status": "open",
+      "createdAt": "2026-12-01T22:16:11.431Z"
     }
   ]
 }
