@@ -25,13 +25,9 @@ import subprocess
 import sys
 
 # id del aviso · fecha en que la excepción deja de valer (AAAA-MM-DD) · por qué se aceptó.
-EXCEPCIONES = [
-    {
-        "id": "GHSA-vfj7-8cjw-p6xm",
-        "vence": "2026-11-03",
-        "motivo": "braces: solo dependencias de desarrollo (linter); sin versión corregida al 2026-10-04 (BG-091)",
-    },
-]
+# Vacía desde el 2026-12-08: la de `braces` (GHSA-vfj7-8cjw-p6xm, BG-091) venció el 2026-11-03 y el aviso
+# ya no aparece en `npm audit`. Una fila nueva lleva id, vence y motivo, como dice la cabecera.
+EXCEPCIONES = []
 GRAVES = {"high", "critical"}
 
 

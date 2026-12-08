@@ -1218,8 +1218,16 @@
       "title": "Revisar la excepcion de seguridad de braces antes de que venza el 2026-11-03 (BG-091)",
       "priority": "P2",
       "problem": "scripts/sca-excepciones.py acepta GHSA-vfj7-8cjw-p6xm hasta el 2026-11-03; desde ese dia el gate de dependencias sale en rojo en la raiz y en el backend y bloquea verify-complete. Al 2026-10-06 braces sigue en 3.0.3 sin version corregida, el unico arreglo que ofrece npm es bajar eslint-config-next a 14 (rompiente) y npm audit --omit=dev da 0 (produccion no afectada). Antes del vencimiento: mirar de nuevo si hay version corregida de braces o de la cadena del linter; si la hay, subirla y retirar la fila; si no, renovar con fecha nueva y motivo escrito, que es una decision del usuario y no una prorroga por inercia.",
-      "status": "open",
-      "createdAt": "2026-10-06T20:18:58.813Z"
+      "status": "closed",
+      "createdAt": "2026-10-06T20:18:58.813Z",
+      "log": [
+        {
+          "at": "2026-12-08T18:12:00.448Z",
+          "text": "Cerrado el 2026-12-08: la excepcion vencio el 2026-11-03, el aviso de braces ya no aparece en npm audit y la fila se retiro de scripts/sca-excepciones.py (ver BL-101)."
+        }
+      ],
+      "updatedAt": "2026-12-08T18:12:00.448Z",
+      "closedAt": "2026-12-08T18:12:00.558Z"
     },
     {
       "id": "BL-092",
@@ -1282,9 +1290,13 @@
         {
           "at": "2026-11-30T13:56:47.000Z",
           "text": "2026-11-30: Cesar elige B manual con pregunta del bot (no automatico) y sube la prioridad a P1."
+        },
+        {
+          "at": "2026-12-08T18:12:10.950Z",
+          "text": "Auditoria 2026-12-03: (a) BG-099 va con esta entrada: un ingreso ya contado en el ciclo que abre no se puede editar una vez cerrado el ciclo anterior (movementEditVerdict.ts:115-123). (b) Al implementar B, el PATCH del agente tambien debe aceptar countInOpeningCycle: hoy agentPatchSchema no lo tiene y corregir la fecha devuelve el ingreso al ciclo de su fecha (adjust.ts:367-368)."
         }
       ],
-      "updatedAt": "2026-11-30T13:56:47.000Z"
+      "updatedAt": "2026-12-08T18:12:10.950Z"
     },
     {
       "id": "BL-098",
@@ -1309,6 +1321,62 @@
       "problem": "César quiere fijar un objetivo por mes. Contexto pendiente: lo da él cuando se retome (pedido 1-dic-2026).",
       "status": "open",
       "createdAt": "2026-12-01T22:16:11.431Z"
+    },
+    {
+      "id": "BL-101",
+      "title": "Gate security-audit en rojo: ws y cross-spawn (dev) sin excepcion; nodemailer moderado en prod",
+      "priority": "P1",
+      "problem": "sca-excepciones.py salia 1 por GHSA-37g9-w4hg-h9qr (ws, via jsdom) y GHSA-ghv9-86vm-4v8m (cross-spawn, via eslint/testcontainers); el siguiente verify-run y el CI caian. nodemailer 10.0.13 con tres avisos moderados del parser de direcciones. La excepcion de braces (GHSA-vfj7-8cjw-p6xm) habia vencido el 2026-11-03. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AC",
+      "status": "closed",
+      "createdAt": "2026-12-08T18:11:59.734Z",
+      "log": [
+        {
+          "at": "2026-12-08T18:12:00.235Z",
+          "text": "Resuelto el 2026-12-08: npm audit fix sin --force (ws 8.23.1, cross-spawn 7.1.2, nodemailer 10.6.4, testcontainers 12.2.2) y se retiro la excepcion vencida de braces de scripts/sca-excepciones.py. sca-excepciones exit 0; lint y typecheck 0; vitest app 1358/1358; backend recuperar-acceso 36/36."
+        }
+      ],
+      "updatedAt": "2026-12-08T18:12:00.235Z",
+      "closedAt": "2026-12-08T18:12:00.344Z"
+    },
+    {
+      "id": "BL-102",
+      "title": "Dependabot atascado: el override de postcss choca con la dependencia directa",
+      "priority": "P2",
+      "problem": "La corrida del 2026-11-30 fallo con EOVERRIDE (Override for postcss@8.5.34 conflicts with direct dependency): overrides.postcss es ^8.5.28 literal. Cambiarlo a \"$postcss\" para que siga a la dependencia directa, y cerrar o mezclar los 11 PRs de Dependabot abiertos (los mayores, #96 Next 16 y #97 lucide-react 1.x, como decision aparte). Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AD",
+      "status": "open",
+      "createdAt": "2026-12-08T18:11:59.819Z"
+    },
+    {
+      "id": "BL-103",
+      "title": "Sin cota superior para el ano de la fecha de un movimiento",
+      "priority": "P3",
+      "problem": "isMovementDate y PERIOD_RE aceptan cualquier ano de cuatro cifras y desde BG-061 el calendario (cycles.ts:1164-1168) y el rango activo (range.ts:155-158) se estiran hasta la fecha mas nueva. Un movimiento fechado en 9999 da un calendario de ciclos de 95.671 claves (277 ms) y cada serie de balance tarda 146 ms. Acotar MOVEMENT_DATE (p. ej. hoy + 10 anos) igual que la API del agente. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AE",
+      "status": "open",
+      "createdAt": "2026-12-08T18:11:59.904Z"
+    },
+    {
+      "id": "BL-104",
+      "title": "API de agentes: ?node no lista el dinero que sale de un bolsillo",
+      "priority": "P3",
+      "problem": "agentMovements (agentRepo.ts:244) filtra por m.target; un traslado de A a B no aparece en ?node=A aunque bajo su saldo. Incluir los movimientos cuyo from sea el nodo, marcados como salida. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AF",
+      "status": "open",
+      "createdAt": "2026-12-08T18:11:59.988Z"
+    },
+    {
+      "id": "BL-105",
+      "title": "API de agentes: el chequeo de red interna deja pasar sin x-forwarded-for",
+      "priority": "P3",
+      "problem": "isInternalRequest (origin.ts:123-124) devuelve true sin la cabecera, confiando en que Next siempre la pone; una subida de Next (BL-090) podria abrir la API al puerto del host y solo lo detectaria verificar-prod.sh despues del despliegue. Fallar cerrado y permitir la ausencia solo con una bandera de pruebas. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AG",
+      "status": "open",
+      "createdAt": "2026-12-08T18:12:00.072Z"
+    },
+    {
+      "id": "BL-106",
+      "title": "Limpieza tras la auditoria del 2026-12-03",
+      "priority": "P3",
+      "problem": "(1) catSubOf repetido en cinco sitios (tree.ts:94, agentRepo.ts:356, adjust.ts:156-157, mutations.ts rewriteForDelete y repointMovements). (2) Duplicados en movil: NAME_MAX en NodeScreen/NewNodeScreen, TYPE_NAME, REJECT_TEXT, busqueda de iconos, alertdialog x3. (3) setNodeIcon con el mismo icono sube la revision. (4) Comentarios desfasados en closureScope (ledgerRepo.ts:927-930) y en las reparaciones (leafDescendants[0] no sigue el orden de la grilla). Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AH",
+      "status": "open",
+      "createdAt": "2026-12-08T18:12:00.154Z"
     }
   ]
 }

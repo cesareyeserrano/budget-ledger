@@ -23,17 +23,9 @@
   "aitriVersion": "2.2.0-rc.23",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-11-30T14:30:25.758Z",
+  "updatedAt": "2026-12-04T01:29:20.010Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-10-07T19:36:00.274Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 2,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
     {
       "at": "2026-10-07T19:46:12.271Z",
       "event": "verify-run",
@@ -191,6 +183,15 @@
       "phase": "verify",
       "passed": 59,
       "failed": 0
+    },
+    {
+      "at": "2026-11-30T15:28:52.200Z",
+      "event": "reconcile-resolved",
+      "phase": null,
+      "files": 4,
+      "method": "git",
+      "baseRefFrom": "883084db9a7830f47816cf91079d7ae37f48ad09",
+      "baseRefTo": "10494b22ee36e029bf49b6f90987ffa7ec1b5290"
     }
   ],
   "cascadedPhases": [],
@@ -288,7 +289,7 @@
   },
   "upgradeFindings": [],
   "coverageAuditLastAt": "2026-09-09T14:27:21.520Z",
-  "auditLastAt": "2026-09-28T22:00:54.207Z",
+  "auditLastAt": "2026-12-04T01:29:20.008Z",
   "coverageAuditReqHash": "ae15f9d05d7f18281e0d94acb3753a3412d6092dc8d1bab42366134935f2ccd4",
   "securityAuditLastAt": "2026-09-26T15:16:47.269Z",
   "releaseHistory": [
