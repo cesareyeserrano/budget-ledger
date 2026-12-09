@@ -7,10 +7,9 @@
  */
 import "server-only";
 import { HTTP, apiError, json } from "../http";
-import type { AgentInsertEarly, AgentReadError } from "../data/agentRepo";
+import type { AgentInsertEarly, AgentReadError, AgentView } from "../data/agentRepo";
 import { toAgentMovement } from "../data/agentRepo";
 import type { InsertMovementResult, MovementWriteResult } from "../data/ledgerRepo";
-import type { LedgerNode } from "@/domain";
 
 export { AGENT_ERROR_CODES, type AgentErrorCode } from "./codes";
 
@@ -26,6 +25,9 @@ export function readError(error: AgentReadError): Response {
   return apiError("not_found", "No encontrado", HTTP.NOT_FOUND);
 }
 
+/** FR-3505/FR-3506: el texto del rechazo de un periodo no permitido. */
+const PERIODO_NO_PERMITIDO = "Ese periodo no vale para este movimiento: un ingreso cuenta en el periodo de su fecha o en uno posterior; lo demás, solo en el de su fecha";
+
 const invalidTarget = (): Response => apiError("invalid_target", "Destino inválido", HTTP.UNPROCESSABLE);
 const notFound = (): Response => apiError("not_found", "No encontrado", HTTP.NOT_FOUND);
 
@@ -33,22 +35,29 @@ const notFound = (): Response => apiError("not_found", "No encontrado", HTTP.NOT
  * Respuesta de un registro que NO se escribió. El éxito lo arma la ruta (necesita publicar la
  * revisión); aquí solo llegan los rechazos y las salidas tempranas.
  * @param result lo que devolvió el repositorio, sin la rama de éxito
- * @param nodes nodos de la cuenta, para nombrar la hoja del movimiento existente
+ * @param view nodos y calendario de la cuenta, para presentar el movimiento existente
  * @returns la respuesta del contrato
  * @aitri-trace FR-ID: FR-3408, US-ID: US-3408, AC-ID: AC-3408b, TC-ID: TC-AGT-083f, TC-AGT-084f, TC-AGT-092f, TC-AGT-103f
  */
 export function insertRejection(
   result: Exclude<InsertMovementResult, { movement: unknown }> | { early: AgentInsertEarly },
-  nodes: LedgerNode[]
+  view: AgentView
 ): Response {
   if (result === null) return apiError("invalid_payload", "Movimiento inválido", HTTP.UNPROCESSABLE);
   if ("early" in result) {
     const e = result.early;
-    if (e.kind === "existing") return json({ movement: toAgentMovement(e.movement, nodes), revision: e.revision });
+    if (e.kind === "existing") return json({ movement: toAgentMovement(e.movement, view), revision: e.revision });
     if (e.kind === "conflict") {
       return json(
-        { error: { code: "reference_conflict", message: "Esa referencia ya registró otro movimiento", detail: { movement: toAgentMovement(e.movement, nodes) } } },
+        { error: { code: "reference_conflict", message: "Esa referencia ya registró otro movimiento", detail: { movement: toAgentMovement(e.movement, view) } } },
         HTTP.CONFLICT
+      );
+    }
+    if (e.kind === "period_not_allowed") {
+      // FR-3505: un código propio, distinto de una fecha inválida, con el periodo de la fecha y el pedido.
+      return json(
+        { error: { code: "period_not_allowed", message: PERIODO_NO_PERMITIDO, detail: { datePeriod: e.datePeriod, period: e.period } } },
+        HTTP.UNPROCESSABLE
       );
     }
     return e.kind === "invalid_date" ? readError("invalid_date") : invalidTarget();
@@ -86,5 +95,6 @@ export function writeRejection(res: Exclude<MovementWriteResult, { ok: true }>):
   }
   if (res.rejected === "invalid_target") return invalidTarget();
   if (res.rejected === "period_mismatch") return readError("invalid_date");
+  if (res.rejected === "period_not_allowed") return apiError("period_not_allowed", PERIODO_NO_PERMITIDO, HTTP.UNPROCESSABLE);
   return apiError("invalid_payload", "Monto inválido para este movimiento", HTTP.UNPROCESSABLE);
 }

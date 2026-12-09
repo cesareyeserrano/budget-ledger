@@ -30,11 +30,11 @@ const getHandler = withAgent({}, async ({ ownerId, req }) => {
 // @aitri-trace FR-ID: FR-3408, US-ID: US-3408, AC-ID: AC-3408a, TC-ID: TC-AGT-080h, TC-AGT-090h, TC-AGT-100h
 // @aitri-trace FR-ID: FR-3418, US-ID: US-3418, AC-ID: AC-3418a, TC-ID: TC-AGT-181h, TC-AGT-183f, TC-AGT-184e
 const postHandler = withAgent<AgentMovementInput>({ schema: agentMovementSchema }, async ({ ownerId, tokenId, tokenName, body }) => {
-  const { result, nodes } = await agentInsert(ownerId, { tokenId, tokenName }, body);
-  if (result === null || !("movement" in result)) return insertRejection(result, nodes);
+  const { result, view } = await agentInsert(ownerId, { tokenId, tokenName }, body);
+  if (result === null || !("movement" in result)) return insertRejection(result, view);
   // El mismo aviso que publica el navegador: las pestañas abiertas del dueño se actualizan solas.
   syncHub.publish(ownerId, { revision: result.revision });
-  return json({ movement: toAgentMovement(result.movement, nodes), revision: result.revision }, HTTP.CREATED);
+  return json({ movement: toAgentMovement(result.movement, view), revision: result.revision }, HTTP.CREATED);
 });
 
 export const GET = (req: Request): Promise<Response> => getHandler(req);

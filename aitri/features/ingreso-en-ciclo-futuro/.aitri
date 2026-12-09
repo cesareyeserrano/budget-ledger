@@ -1,0 +1,210 @@
+{
+  "currentPhase": 4,
+  "approvedPhases": [
+    1,
+    "ux",
+    2,
+    3,
+    4
+  ],
+  "completedPhases": [
+    1,
+    "ux",
+    2,
+    3,
+    4
+  ],
+  "projectName": "ingreso-en-ciclo-futuro",
+  "createdAt": "2026-12-09T18:09:32.592Z",
+  "artifactsDir": "spec",
+  "updatedAt": "2026-12-09T20:13:40.762Z",
+  "driftPhases": [],
+  "events": [
+    {
+      "at": "2026-12-09T18:10:22.523Z",
+      "event": "started",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-09T18:12:53.370Z",
+      "event": "completed",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-09T18:18:33.469Z",
+      "event": "completed",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-09T18:19:35.143Z",
+      "event": "completed",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-09T18:19:35.207Z",
+      "event": "approved",
+      "phase": 1,
+      "ideaArchived": true
+    },
+    {
+      "at": "2026-12-09T18:19:38.367Z",
+      "event": "started",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-09T18:21:28.359Z",
+      "event": "completed",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-09T18:22:49.480Z",
+      "event": "approved",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-09T18:22:49.539Z",
+      "event": "started",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-09T18:25:29.260Z",
+      "event": "completed",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-09T19:22:35.145Z",
+      "event": "approved",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-09T19:22:35.242Z",
+      "event": "started",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-09T19:26:23.636Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-09T19:37:18.493Z",
+      "event": "approved",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-09T19:37:18.561Z",
+      "event": "started",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-09T20:08:48.383Z",
+      "event": "completed",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-09T20:13:40.749Z",
+      "event": "approved",
+      "phase": 4
+    }
+  ],
+  "cascadedPhases": [],
+  "artifactHashes": {
+    "1": "ac3e053432172cabf4b2a95bccd0e6b84a1e34dff130c9cef3a9f0d69b4fcb2f",
+    "2": "b423906378f1e9dc8a4f3d45cf2b4157e159ff5824c05e0f6a2a430142b009e7",
+    "3": "cdc674a22c262db7cec9957f7994639d23165a3ed56451e6fa9fa08bbb8aa301",
+    "4": "c0f565ceb9691e385a3ac20da3e576935d9acf28d99ea7e386440053b915c49d",
+    "ux": "6196a13e6e3a879109ee4c34099dae6c61e4d5c8b7276042cecc925bd9b51efc"
+  },
+  "frSnapshots": {
+    "2": [
+      "FR-3501",
+      "FR-3502",
+      "FR-3503",
+      "FR-3504",
+      "FR-3505",
+      "FR-3506",
+      "FR-3507",
+      "FR-3508",
+      "FR-3509"
+    ],
+    "3": [
+      "FR-3501",
+      "FR-3502",
+      "FR-3503",
+      "FR-3504",
+      "FR-3505",
+      "FR-3506",
+      "FR-3507",
+      "FR-3508",
+      "FR-3509"
+    ],
+    "4": [
+      "FR-3501",
+      "FR-3502",
+      "FR-3503",
+      "FR-3504",
+      "FR-3505",
+      "FR-3506",
+      "FR-3507",
+      "FR-3508",
+      "FR-3509"
+    ],
+    "ux": [
+      "FR-3501",
+      "FR-3502",
+      "FR-3503",
+      "FR-3504",
+      "FR-3505",
+      "FR-3506",
+      "FR-3507",
+      "FR-3508",
+      "FR-3509"
+    ]
+  },
+  "frContentSnapshots": {
+    "2": {
+      "FR-3501": "825720b7af2ccd35",
+      "FR-3502": "96789a6ca93b3ea6",
+      "FR-3503": "beb12673bb6abc6d",
+      "FR-3504": "32b6bd0a9037d2fb",
+      "FR-3505": "71a79dee343fe0a4",
+      "FR-3506": "972eee653914027a",
+      "FR-3507": "4ec1d88592d66a8a",
+      "FR-3508": "e966a8ea5fa90b94",
+      "FR-3509": "0c37bcfe52b48a52"
+    },
+    "3": {
+      "FR-3501": "825720b7af2ccd35",
+      "FR-3502": "96789a6ca93b3ea6",
+      "FR-3503": "beb12673bb6abc6d",
+      "FR-3504": "32b6bd0a9037d2fb",
+      "FR-3505": "71a79dee343fe0a4",
+      "FR-3506": "972eee653914027a",
+      "FR-3507": "4ec1d88592d66a8a",
+      "FR-3508": "e966a8ea5fa90b94",
+      "FR-3509": "0c37bcfe52b48a52"
+    },
+    "4": {
+      "FR-3501": "825720b7af2ccd35",
+      "FR-3502": "96789a6ca93b3ea6",
+      "FR-3503": "beb12673bb6abc6d",
+      "FR-3504": "32b6bd0a9037d2fb",
+      "FR-3505": "71a79dee343fe0a4",
+      "FR-3506": "972eee653914027a",
+      "FR-3507": "4ec1d88592d66a8a",
+      "FR-3508": "e966a8ea5fa90b94",
+      "FR-3509": "0c37bcfe52b48a52"
+    },
+    "ux": {
+      "FR-3501": "825720b7af2ccd35",
+      "FR-3502": "96789a6ca93b3ea6",
+      "FR-3503": "beb12673bb6abc6d",
+      "FR-3504": "32b6bd0a9037d2fb",
+      "FR-3505": "71a79dee343fe0a4",
+      "FR-3506": "972eee653914027a",
+      "FR-3507": "4ec1d88592d66a8a",
+      "FR-3508": "e966a8ea5fa90b94",
+      "FR-3509": "0c37bcfe52b48a52"
+    }
+  }
+}

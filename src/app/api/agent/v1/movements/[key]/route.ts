@@ -16,10 +16,10 @@ import { agentUndo, agentUpdate, toAgentMovement } from "@/server/data/agentRepo
 
 // @aitri-trace FR-ID: FR-3411, US-ID: US-3411, AC-ID: AC-3411a, TC-ID: TC-AGT-110h, TC-AGT-112f, TC-AGT-117e
 const patchHandler = withAgent<AgentPatchInput>({ schema: agentPatchSchema }, async ({ ownerId, params, body }) => {
-  const { result, nodes } = await agentUpdate(ownerId, params.key, body);
+  const { result, view } = await agentUpdate(ownerId, params.key, body);
   if (!result.ok) return writeRejection(result);
   syncHub.publish(ownerId, { revision: result.revision });
-  return json({ movement: toAgentMovement(result.movement, nodes), revision: result.revision });
+  return json({ movement: toAgentMovement(result.movement, view), revision: result.revision });
 });
 
 // @aitri-trace FR-ID: FR-3412, US-ID: US-3412, AC-ID: AC-3412a, TC-ID: TC-AGT-120h, TC-AGT-121h, TC-AGT-123f

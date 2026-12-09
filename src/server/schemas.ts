@@ -98,6 +98,8 @@ export const movementPatchSchema = z
     date: MOVEMENT_DATE.optional(),
     /** FR-2406: un ingreso fechado en la ventana de pago puede contarse en el ciclo que ABRE. */
     countInOpeningCycle: z.boolean().optional(),
+    /** FR-3504: el periodo donde cuenta el movimiento; manda sobre `countInOpeningCycle`. */
+    period: PERIOD_KEY.optional(),
     catId: z.string().min(1).max(64).optional(),
     subId: z.string().min(1).max(64).nullable().optional(),
   })

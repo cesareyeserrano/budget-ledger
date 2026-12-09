@@ -119,6 +119,22 @@ export async function loadOriginsIn(conn: DbLike, ownerId: string): Promise<Orig
 }
 
 /**
+ * El mes de la fecha más antigua entre los movimientos con fecha, o null. FR-3501: un ingreso diferido
+ * cuenta en un periodo POSTERIOR a su fecha; si es el dato más antiguo, el mes de su fecha queda antes
+ * de todos los periodos con datos y una tabla acotada por ellos no lo contendría («fecha fuera del
+ * calendario»). Se usa SOLO en los calendarios con los que se VALIDA el periodo de un movimiento: el
+ * calendario general (cierre, reubicación, inicio de historia) no cambia de cotas.
+ */
+function oldestMovementDateMonth(state: LedgerState): PeriodKey | null {
+  let oldest: PeriodKey | null = null;
+  for (const m of state.movements ?? []) {
+    const k = m.date?.slice(0, 7);
+    if (k && isPeriodKey(k) && (oldest === null || comparePeriods(k, oldest) < 0)) oldest = k;
+  }
+  return oldest;
+}
+
+/**
  * El calendario del dueño para un estado, con cotas que cubren sus datos y las claves extra.
  * En modo mes es `MONTH_CALENDAR`, así que todo lo anterior a la feature sigue igual.
  *
@@ -703,7 +719,7 @@ export function periodMismatches(state: LedgerState, calBase: Calendar, prev?: L
   // por los datos (que ignoran las celdas en cero) y por el mes de inicio; con el inicio lejos, una
   // celda en cero fuera de esa ventana caía fuera de la tabla y salía como «periodo inexistente».
   const cal = calBase.mode === "cycle" && validas.length > 0
-    ? calendarOf(state, validas[0], validas[validas.length - 1])
+    ? calendarOf(state, validas[0], validas[validas.length - 1], oldestMovementDateMonth(state))
     : calBase;
   if (validas.length > 0) {
     const allowed = new Set(cal.keys(monthOf(validas[0]!), monthOf(validas[validas.length - 1]!)));
@@ -1086,7 +1102,10 @@ export async function insertMovementWith<E>(
     // Feature ciclos (FR-2405, FR-2406, NFR-2408): el periodo tiene que ser el de la fecha (o el
     // ciclo que un ingreso abre dentro de la ventana). En ciclos la fecha es obligatoria.
     if (cal.mode === "cycle" && !input.date) return { periodMismatch: true as const, expected: null };
-    if (input.date && !isValidMovementPeriod(cal, { type: input.type, period: input.period, date: input.date })) {
+    // FR-3501: la validación usa una tabla que contiene también el mes de la fecha (un ingreso diferido
+    // la tiene antes de su periodo); el calendario de arriba, el del cierre, no cambia de cotas.
+    const calValida = input.date ? calendarOf(prev, input.period, input.date.slice(0, 7)) : cal;
+    if (input.date && !isValidMovementPeriod(calValida, { type: input.type, period: input.period, date: input.date })) {
       let expected: PeriodKey | null = null;
       try { expected = cal.periodForDate(input.date); } catch { expected = null; }
       return { periodMismatch: true as const, expected };
@@ -1186,7 +1205,7 @@ export async function insertMovementWith<E>(
 export type MovementWriteResult =
   | { ok: true; movement: Movement; revision: number }
   | { ok: false; notFound: true }
-  | { ok: false; rejected: "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "cell_already_changed" }
+  | { ok: false; rejected: "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "period_not_allowed" | "cell_already_changed" }
   | { ok: false; closedViolation: true; periods: PeriodKey[] }
   | { ok: false; negativeCell: true; cells: NegativeCell[] }
   | { ok: false; cellMismatch: true; cells: { nodeId: string; period: PeriodKey; cell: number; sum: number }[] }
@@ -1212,7 +1231,7 @@ async function writeMovement(
 /** Lo que puede devolver la mutación pura que se le pasa a `writeMovementWith`. */
 export type MovementMutation =
   | { state: LedgerState }
-  | { rejected: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "cell_already_changed" }
+  | { rejected: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "period_not_allowed" | "cell_already_changed" }
   | { rejected: "negative_cell"; cells: NegativeCell[] }
   | { rejected: ReserveVerdict };
 
@@ -1252,7 +1271,10 @@ export async function writeMovementWith(
     if (!head) return { ok: false, notFound: true };
     // BG-063: con la apertura guardada, igual que el PUT y el POST.
     const prev = { ...(await loadStateInTx(tx, ownerId)), ...openingFromRow(head) };
-    const cal = calendarOf(prev);
+    // FR-3506: el periodo de destino puede quedar más allá de los datos (un ingreso llevado a un ciclo
+    // lejano); el calendario tiene que contenerlo para poder validarlo.
+    const haciaDonde = opts.destino?.(prev) ?? null;
+    const cal = calendarOf(prev, haciaDonde);
 
     // Dueño: el movimiento se busca DENTRO del estado del owner, así que uno ajeno simplemente no
     // está — 404 indistinguible de inexistente, sin filtrar si existe en otra cuenta (NFR-2501).
@@ -1276,7 +1298,6 @@ export async function writeMovementWith(
       return { ok: false, closedViolation: true, periods: [actual.period] };
     }
 
-    const haciaDonde = opts.destino?.(prev) ?? null;
     const scope = haciaDonde
       ? unionScope(prev, closureScope(prev, actual.period), closureScope(prev, haciaDonde))
       : closureScope(prev, actual.period);
@@ -1361,7 +1382,12 @@ export async function writeMovementWith(
 export async function updateMovement(
   ownerId: string, id: string, patch: MovementPatch
 ): Promise<MovementWriteResult> {
-  return writeMovement(ownerId, id, (prev, cal, scope) => editMovement(prev, id, patch, cal, scope));
+  // FR-3504: un periodo pedido explícitamente puede estar fuera de los datos: se añade al rango que
+  // juzga la edición (sin esto, «2027-06» sin datos sería «fuera de rango»). Una FECHA fuera de rango
+  // sigue como antes (BG-102 es otro asunto).
+  const destino = (): PeriodKey | null => patch.period ?? null;
+  return writeMovementWith(ownerId, (state) => state.movements.find((m) => m.id === id),
+    (prev, cal, scope) => editMovement(prev, id, patch, cal, scope), { destino });
 }
 
 /**

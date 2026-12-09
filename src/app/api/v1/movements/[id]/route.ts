@@ -28,7 +28,7 @@ const getHandler = withApi({ auth: "required" }, async ({ userId, params }) => {
  *
  * @returns La respuesta de error del contrato.
  */
-function errorDe(res: Exclude<MovementWriteResult, { ok: true }>): Response {
+function errorDe(res: Exclude<MovementWriteResult, { ok: true }>, id?: string): Response {
   // 404 indistinguible: ni existe, ni es suyo. No se filtra cuál de las dos (NFR-2501, AC-505b).
   if ("notFound" in res) return apiError("not_found", "No encontrado", HTTP.NOT_FOUND);
   if ("closedViolation" in res) {
@@ -53,6 +53,11 @@ function errorDe(res: Exclude<MovementWriteResult, { ok: true }>): Response {
   if (res.rejected === "period_mismatch") {
     return json({ error: { code: "period_mismatch", detail: { ids: [] } } }, HTTP.UNPROCESSABLE);
   }
+  // FR-3501/FR-3504 (ADR-06): el periodo pedido no vale para este movimiento. El navegador ya conoce
+  // `period_mismatch`; se usa ese código, nombrando el movimiento.
+  if (res.rejected === "period_not_allowed") {
+    return json({ error: { code: "period_mismatch", detail: { ids: id ? [id] : [] } } }, HTTP.UNPROCESSABLE);
+  }
   // El monto no respeta el `kind` GUARDADO (manual <1, ajuste = 0). El borde no podía saberlo —el
   // kind no viaja en el cuerpo—, así que el 422 se emite aquí y NUNCA llega al CHECK de la base:
   // un payload malo es un 422, jamás un 500 (TC-DDC-312f).
@@ -63,7 +68,7 @@ const patchHandler = withApi<MovementPatchInput>(
   { auth: "required", mutation: true, schema: movementPatchSchema },
   async ({ userId, params, body }) => {
     const res = await updateMovement(userId, params.id, body);
-    if (!res.ok) return errorDe(res);
+    if (!res.ok) return errorDe(res, params.id);
     syncHub.publish(userId, { revision: res.revision }); // los demás dispositivos se enteran (FR-511)
     return json({ movement: res.movement, revision: res.revision });
   }

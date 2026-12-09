@@ -26,6 +26,7 @@ import {
 import { isAvailable, resolvedBalance, PLANNED_RETIRO_PREFIX } from "./reserve";
 import { closureOf } from "./closure";
 import { normalizeStartMonth } from "./opening";
+import { isBusinessDay } from "./holidays";
 
 // ── Fechas civiles como «YYYY-MM-DD» en UTC: cuatro operaciones, ninguna dependencia ────────────
 
@@ -86,8 +87,15 @@ function dayOf(iso: string): string {
 export const ANCHOR_DAY_MIN = 1;
 export const ANCHOR_DAY_MAX = 31;
 export const EOM_POLICIES: readonly EndOfMonthPolicy[] = ["last_day", "shift"];
-/** Ventana del ingreso adelantado (FR-2406): hasta 3 días antes del próximo día de pago. */
-export const OPENING_WINDOW_DAYS = 3;
+/**
+ * Ventana del ingreso adelantado (FR-2406, FR-3509): 3 días HÁBILES antes del próximo día de pago,
+ * más los fines de semana y festivos de Colombia que caigan entre ellos y el día de pago.
+ */
+export const OPENING_WINDOW_BUSINESS_DAYS = 3;
+/** Cuántos periodos posteriores al de la fecha ofrece la app para contar un ingreso (FR-3502). */
+export const COUNTS_IN_OPTIONS = 12;
+/** Tope de días hacia atrás al buscar los días hábiles de la ventana: ningún puente es tan largo. */
+const WINDOW_SEARCH_MAX_DAYS = 31;
 /** Cuántos ciclos lista la previsualización (FR-2403). */
 export const PREVIEW_CYCLES = 6;
 
@@ -393,10 +401,40 @@ export function calendarFor(state: Pick<LedgerState, "cycles">, bounds: { from: 
 // ── Asignación por fecha (FR-2405) y el ingreso adelantado (FR-2406) ─────────────────────────────
 
 /**
- * FR-2406. Si el movimiento es un INGRESO fechado dentro de los 3 días anteriores al próximo día de
- * pago, devuelve el ciclo que ese pago abre (la propuesta); si no, null. En modo mes, siempre null.
+ * FR-3509. El primer día de la ventana del pago adelantado: desde el día anterior a `nextStart`
+ * hacia atrás, el día en que se juntan 3 días hábiles. Todos los días entre ese y el anterior a
+ * `nextStart` están en la ventana, sean hábiles o no (un puente se suma).
  *
- * @aitri-trace FR-ID: FR-2406, US-ID: US-2406, AC-ID: AC-2419, TC-ID: TC-CIC-055e, TC-CIC-057f, TC-CIC-059e
+ * @param nextStart Inicio del ciclo siguiente, «YYYY-MM-DD».
+ * @returns «YYYY-MM-DD» del tercer día hábil hacia atrás.
+ * @throws Nunca.
+ *
+ * @aitri-trace FR-ID: FR-3509, US-ID: US-3509, AC-ID: AC-3509a, TC-ID: TC-ICF-081h, TC-ICF-083e, TC-ICF-084e, TC-ICF-085e
+ */
+export function openingWindowStart(nextStart: string): string {
+  let d = addDays(nextStart, -1);
+  let habiles = 0;
+  for (let i = 0; i < WINDOW_SEARCH_MAX_DAYS; i++) {
+    if (isBusinessDay(d)) habiles++;
+    if (habiles === OPENING_WINDOW_BUSINESS_DAYS) return d;
+    d = addDays(d, -1);
+  }
+  return d;
+}
+
+/**
+ * FR-2406 / FR-3509. Si un INGRESO cae en la ventana del pago adelantado (3 días hábiles antes del
+ * inicio del ciclo siguiente, más los no laborables intermedios), propone contarlo en ese ciclo. El
+ * defecto sigue siendo el ciclo de su fecha; esto solo propone. En modo mes nunca hay propuesta.
+ *
+ * @param cal Calendario vigente.
+ * @param type Tipo del movimiento.
+ * @param iso Fecha del movimiento («YYYY-MM-DD» o con hora).
+ * @returns La clave del ciclo que abre, o null.
+ * @throws Si la fecha cae fuera de la tabla del calendario (lo propaga `periodForDate`).
+ *
+ * @aitri-trace FR-ID: FR-2406, US-ID: US-2406, AC-ID: AC-2417, TC-ID: TC-CIC-055e, TC-CIC-057f, TC-CIC-059e
+ * @aitri-trace FR-ID: FR-3509, US-ID: US-3509, AC-ID: AC-3509c, TC-ID: TC-ICF-081h, TC-ICF-082e, TC-ICF-088f
  */
 export function proposeOpeningCycle(cal: Calendar, type: NodeType, iso: string): PeriodKey | null {
   if (cal.mode !== "cycle" || type !== "income") return null;
@@ -404,8 +442,8 @@ export function proposeOpeningCycle(cal: Calendar, type: NodeType, iso: string):
   const next = cal.next(p);
   const r = cal.rangeOf(next);
   if (!r) return null;
-  const diff = daysBetween(dayOf(iso), r.start);
-  return diff >= 1 && diff <= OPENING_WINDOW_DAYS ? next : null;
+  const day = dayOf(iso);
+  return day < r.start && day >= openingWindowStart(r.start) ? next : null;
 }
 
 /**
@@ -431,21 +469,100 @@ export function countsInOpeningCycle(
   }
 }
 
+/** ¿Existe la clave en el calendario? En modo mes no hay claves de transición. */
+function calendarHasKey(cal: Calendar, p: PeriodKey): boolean {
+  if (cal.mode === "month") return !isCycleKey(p);
+  return cal.rangeOf(p) !== null;
+}
+
 /**
- * FR-2405 / RV-01 / RV-02. El periodo de un movimiento es válido si es el de su fecha, o el ciclo
- * que abre (FR-2406) para un ingreso dentro de la ventana. Sin fecha: válido solo en modo mes.
+ * FR-3501. ¿Puede este movimiento contar en un periodo POSTERIOR al de su fecha? Solo un ingreso
+ * manual: los gastos y las operaciones de bolsillo van siempre por su fecha, y un ajuste
+ * (`kind: "adjustment"`) también, porque la reparación BG-079 depende de que un ajuste fuera de su
+ * periodo cuente como inválido.
+ */
+function canDefer(mv: { type: NodeType; kind?: Movement["kind"] }): boolean {
+  return mv.type === "income" && mv.kind !== "adjustment";
+}
+
+/**
+ * FR-2405 / FR-3501. El periodo de un movimiento es válido si es el de su fecha o, para un ingreso
+ * manual, cualquier periodo POSTERIOR que el calendario contenga (el ciclo que abre de FR-2406 es un
+ * caso de esto). Nunca uno anterior. Sin fecha: válido solo en modo mes. Es la ÚNICA regla: la usan
+ * el registro, la edición, el guardado completo y la puerta del agente.
+ *
+ * @param cal Calendario cuyas cotas contienen el periodo (el llamador lo amplía si hace falta).
+ * @param mv Tipo, periodo, fecha y (opcional) kind.
+ * @returns true si el periodo es válido para ese movimiento.
+ * @throws Nunca: una fecha que el calendario no ubica cuenta como inválida.
  *
  * @aitri-trace FR-ID: FR-2405, US-ID: US-2405, AC-ID: AC-2415, TC-ID: TC-CIC-046e, TC-CIC-049f
+ * @aitri-trace FR-ID: FR-3501, US-ID: US-3501, AC-ID: AC-3501a, TC-ID: TC-ICF-001h, TC-ICF-002f, TC-ICF-003f, TC-ICF-004e, TC-ICF-005e, TC-ICF-008e
  */
 export function isValidMovementPeriod(
-  cal: Calendar, mv: Pick<Movement, "type" | "period"> & { date?: string | undefined }
+  cal: Calendar,
+  mv: Pick<Movement, "type" | "period"> & { date?: string | undefined; kind?: Movement["kind"] }
 ): boolean {
   if (!isPeriodKey(mv.period)) return false;
   if (!mv.date) return cal.mode === "month";
   let p: PeriodKey;
   try { p = cal.periodForDate(mv.date); } catch { return false; }
   if (mv.period === p) return true;
-  return proposeOpeningCycle(cal, mv.type, mv.date) === mv.period;
+  return canDefer(mv) && comparePeriods(mv.period, p) > 0 && calendarHasKey(cal, mv.period);
+}
+
+/**
+ * FR-3501. ¿Cuenta el movimiento en un periodo posterior al de su fecha? (Un ingreso «diferido».)
+ *
+ * @param cal Calendario vigente.
+ * @param mv Movimiento.
+ * @returns true si es un ingreso manual con fecha cuyo periodo es posterior al de esa fecha.
+ * @throws Nunca.
+ *
+ * @aitri-trace FR-ID: FR-3504, US-ID: US-3504, AC-ID: AC-3504a, TC-ID: TC-ICF-030h
+ */
+export function isDeferred(
+  cal: Calendar, mv: Pick<Movement, "type" | "period"> & { date?: string | undefined; kind?: Movement["kind"] }
+): boolean {
+  if (!mv.date || !canDefer(mv)) return false;
+  try {
+    return comparePeriods(mv.period, cal.periodForDate(mv.date)) > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * FR-3502 / FR-3503. Los periodos que la app ofrece para contar un movimiento: el de su fecha y, si
+ * es un ingreso, los COUNTS_IN_OPTIONS siguientes del calendario. Solo los que están en `active`
+ * (el rango del cliente): uno fuera lo rechazaría la validación optimista.
+ *
+ * @param cal Calendario vigente.
+ * @param type Tipo del movimiento.
+ * @param iso Fecha del movimiento.
+ * @param active Periodos activos del cliente, en orden.
+ * @param n Cuántos posteriores (por defecto COUNTS_IN_OPTIONS).
+ * @returns Las claves en orden; vacío si la fecha no tiene periodo en el calendario.
+ * @throws Nunca.
+ *
+ * @aitri-trace FR-ID: FR-3502, US-ID: US-3502, AC-ID: AC-3502a, TC-ID: TC-ICF-018f
+ */
+export function countsInOptions(
+  cal: Calendar, type: NodeType, iso: string, active: readonly PeriodKey[], n = COUNTS_IN_OPTIONS
+): PeriodKey[] {
+  let p: PeriodKey;
+  try { p = cal.periodForDate(iso); } catch { return []; }
+  const activos = new Set(active);
+  if (!activos.has(p)) return [];
+  const out: PeriodKey[] = [p];
+  if (type !== "income") return out;
+  let k = p;
+  for (let i = 0; i < n; i++) {
+    k = cal.next(k);
+    if (!activos.has(k)) break;
+    out.push(k);
+  }
+  return out;
 }
 
 // ── Descomposición del Ejecutado (ADR-06) ───────────────────────────────────────────────────────
@@ -752,6 +869,7 @@ export function restoreParts(
  * @aitri-trace FR-ID: FR-2404, US-ID: US-2404, AC-ID: AC-2412, TC-ID: TC-CIC-030h, TC-CIC-035h, TC-CIC-036e, TC-CIC-172e, TC-CIC-175f
  * @aitri-trace FR-ID: FR-2404, US-ID: US-2404, AC-ID: AC-2439, TC-ID: TC-CIC-034e
  * @aitri-trace FR-ID: FR-2410, US-ID: US-2410, AC-ID: AC-2433, TC-ID: TC-CIC-093e, TC-CIC-180e, TC-CIC-183e, TC-CIC-184f
+ * @aitri-trace FR-ID: FR-3507, US-ID: US-3507, AC-ID: AC-3507a, TC-ID: TC-ICF-060h, TC-ICF-061e, TC-ICF-062e, TC-ICF-063f, TC-ICF-064e
  */
 export function relocate(
   state: LedgerState, from: Calendar, to: Calendar, todayISO: string, restore?: { restoreStartMonth: PeriodKey | null }
@@ -804,9 +922,20 @@ export function relocate(
     if (mv.date) {
       // Un ingreso que el usuario contó en el ciclo que abre (FR-2406) conserva esa decisión si la
       // ventana sigue existiendo en el calendario nuevo; si no, va por su fecha.
+      const porFecha = to.periodForDate(mv.date);
       const keptOpening = from.mode === "cycle" && mv.type === "income" && proposeOpeningCycle(from, mv.type, mv.date) === mv.period;
-      const proposed = keptOpening ? proposeOpeningCycle(to, mv.type, mv.date) : null;
-      k = proposed ?? to.periodForDate(mv.date);
+      if (keptOpening) {
+        k = proposeOpeningCycle(to, mv.type, mv.date) ?? porFecha;
+      } else if (isDeferred(from, mv)) {
+        // FR-3507: un ingreso diferido (contado en un periodo POSTERIOR a su fecha) conserva su periodo
+        // POR NOMBRE —«Junio 2027» sigue siendo junio— mientras siga siendo igual o posterior al de su
+        // fecha en el calendario nuevo. `mapDaylessKey` no sirve aquí: traduce por fechas, y al volver a
+        // modo mes el ciclo «2027-06» (21 may – 20 jun) pasaría a mayo.
+        const equivalente = calendarHasKey(to, mv.period) ? mv.period : monthOf(mv.period);
+        k = comparePeriods(equivalente, porFecha) >= 0 && isValidMovementPeriod(to, { ...mv, period: equivalente }) ? equivalente : porFecha;
+      } else {
+        k = porFecha;
+      }
     } else if (activating) {
       k = placeDateless(ctx!, leafOfMovement(mv), mv.period);
       origins.push({ subject: "movement", ref: mv.id, period: k, originPeriod: monthOf(mv.period), amount: 0 });
@@ -1182,8 +1311,15 @@ export function boundsFor(state: LedgerState, todayISO: string, horizonYears = 2
   const today = periodFromDate(todayISO) ?? todayISO.slice(0, 7);
   const declared = normalizeStartMonth(state.startMonth);
   const oldest = oldestKey(state);
+  // FR-3501: un ingreso diferido tiene su fecha ANTES de su periodo; la tabla tiene que contenerla.
+  // Solo para las cotas de la tabla: `oldestKey` también decide el mes de inicio al reubicar.
+  let oldestDate: PeriodKey | null = null;
+  for (const m of state.movements) {
+    const k = m.date?.slice(0, 7);
+    if (k && isPeriodKey(k) && (oldestDate === null || comparePeriods(k, oldestDate) < 0)) oldestDate = k;
+  }
   let from = today;
-  for (const c of [declared, oldest]) if (c && comparePeriods(monthOf(c), from) < 0) from = monthOf(c);
+  for (const c of [declared, oldest, oldestDate]) if (c && comparePeriods(monthOf(c), from) < 0) from = monthOf(c);
   let to = periodOf(periodYear(today) + horizonYears, 12);
   // BG-061: el horizonte no recorta lo que ya existe. Un movimiento fechado más allá (2030) quedaba
   // fuera de la tabla y la reubicación no podía ubicarlo.

@@ -1,0 +1,699 @@
+{
+  "project_name": "T-Ledger — ingreso-en-ciclo-futuro",
+  "project_summary": "Un ingreso puede contar en el periodo de su fecha o en cualquier periodo posterior, nunca en uno anterior, y el dueño lo elige desde la app (registrar y editar, escritorio y móvil) o desde la puerta del agente (registrar y corregir). La ventana del pago adelantado (FR-2406) deja de ser la única excepción y pasa a ser solo el caso en que la app y el agente proponen el ciclo que abre sin que nadie lo pida; y se cuenta en 3 días hábiles antes del corte, sumando los fines de semana y festivos de Colombia que caigan en medio. North Star KPI: cero ciclos con el salario contado dos veces (o ninguna vez) por un pago adelantado; hoy pasa 4-5 veces al año. JTBD: «cuando un ingreso llega antes de cuando lo voy a gastar, quiero contarlo en el ciclo donde lo voy a usar, sin perder la fecha real del banco». Guardrail: un ingreso o gasto registrado sin elegir ciclo sigue cayendo exactamente en el periodo de su fecha, en la app y en el agente, y ninguna cifra de Ejecutado, Balance o Disponible cambia para los datos existentes.",
+  "functional_requirements": [
+    {
+      "id": "FR-3501",
+      "title": "Regla única: un ingreso cuenta en el periodo de su fecha o en uno posterior",
+      "description": "Cuando cualquier vía (registro de la app, edición de la app, guardado completo, puerta del agente) pide guardar un movimiento con fecha en un periodo, el sistema lo acepta si el periodo es el de su fecha, o si el movimiento es un ingreso y el periodo es POSTERIOR al de su fecha en el calendario de la cuenta. Rechaza un periodo anterior al de la fecha y cualquier periodo distinto del de la fecha para un gasto o una operación de bolsillo. La regla vale en modo mes y en modo ciclo, y es UNA sola función del dominio que usan todas las vías. La fecha del banco nunca se modifica.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "En una cuenta en ciclos con corte el 21, un ingreso fechado 2026-11-10 es válido en 2026-11, 2026-12, 2027-01 y 2027-06",
+        "El mismo ingreso en 2026-10 (anterior al de su fecha) es inválido y la escritura se rechaza sin cambiar el libro (negativo)",
+        "Un gasto fechado 2026-11-10 solo es válido en 2026-11; en 2026-12 se rechaza (negativo)",
+        "Una operación de bolsillo fechada 2026-11-10 solo es válida en el periodo de su fecha (negativo)",
+        "En una cuenta en modo mes, un ingreso fechado 2026-11-28 es válido en 2026-11 y en 2027-02, e inválido en 2026-10 (edge)",
+        "Un ingreso en el ciclo que abre dentro de la ventana del pago adelantado (lo que FR-2406 ya permitía) sigue siendo válido (edge)",
+        "Un periodo posterior que el calendario de la cuenta no contiene (fuera del rango de años válido, o una clave de transición inexistente) se rechaza (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3502",
+      "title": "Registrar un ingreso en la app eligiendo el ciclo donde cuenta",
+      "description": "Cuando el dueño registra un ingreso desde la app (escritorio y móvil), el sistema le deja elegir el periodo donde cuenta entre el de su fecha (elegido por defecto) y los periodos posteriores que la app ofrece, y lo guarda en el elegido conservando la fecha. Si la fecha cae en la ventana del pago adelantado (FR-3509), la app sigue proponiendo sola el ciclo que abre (FR-2406).",
+      "priority": "MUST",
+      "type": "UX",
+      "acceptance_criteria": [
+        "Al registrar un ingreso fechado 2026-11-10 eligiendo junio de 2027, el movimiento se guarda en 2027-06 con fecha 2026-11-10, y el Ejecutado de la hoja sube en 2027-06 y no en 2026-11",
+        "Sin tocar la elección, el ingreso se guarda en el periodo de su fecha, igual que hoy (edge)",
+        "Para un gasto o una operación de bolsillo la elección no aparece (edge)",
+        "Con una fecha en la ventana de FR-3509, la propuesta del ciclo que abre sigue apareciendo y aceptarla guarda el ingreso en ese ciclo (edge)",
+        "Un periodo posterior que está cerrado no se puede elegir, o elegirlo muestra el aviso de periodo cerrado y no guarda (negativo)",
+        "La elección es usable a 375 px de ancho sin desbordar la hoja de registro, y a 1440 px en escritorio"
+      ]
+    },
+    {
+      "id": "FR-3503",
+      "title": "Ver y cambiar en el editor de la app el ciclo donde cuenta un ingreso",
+      "description": "Cuando el dueño abre un ingreso en el editor de la app (escritorio y móvil), el sistema muestra en qué periodo cuenta y, si no es el de su fecha, lo indica. Deja cambiarlo por el de su fecha o uno posterior y guarda el cambio sin tocar la fecha. La propuesta del ciclo que abre en la ventana de FR-3509 (BG-110) se mantiene.",
+      "priority": "MUST",
+      "type": "UX",
+      "acceptance_criteria": [
+        "Un ingreso fechado 2026-11-10 que cuenta en 2027-06 muestra en el editor que cuenta en junio de 2027",
+        "Cambiarlo a 2026-12 y guardar lo deja en 2026-12 con la misma fecha; el Ejecutado baja en 2027-06 y sube en 2026-12 por el mismo monto",
+        "Abrir el editor y guardar sin tocar nada no cambia el periodo (edge)",
+        "Elegir un periodo cerrado, o sacar el ingreso de un periodo cerrado, muestra el aviso de cierre y no guarda (negativo)",
+        "El editor de escritorio y el móvil ofrecen las mismas opciones para el mismo ingreso (edge)"
+      ]
+    },
+    {
+      "id": "FR-3504",
+      "title": "Editar un ingreso conserva el ciclo elegido",
+      "description": "Cuando se edita un ingreso (app o agente) sin pedir otro periodo, el sistema decide el periodo así. Si solo cambian el monto, la nota o la hoja, queda en el periodo donde estaba. Si cambia la fecha y el ingreso contaba en el periodo de su fecha anterior, sigue a la fecha nueva, como hoy. Si contaba en un periodo posterior, se queda en ese periodo mientras sea igual o posterior al de la fecha nueva; si la fecha nueva cae después, pasa al periodo de la fecha nueva.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Un ingreso del 2026-11-19 que cuenta en 2026-12: cambiarle la fecha al 2026-11-20 sin pedir periodo lo deja en 2026-12",
+        "Un ingreso del 2026-11-10 que cuenta en 2027-06: cambiarle el monto lo deja en 2027-06",
+        "Un ingreso del 2026-11-10 que cuenta en 2026-11 (por su fecha): cambiarle la fecha al 2026-12-05 en una cuenta con corte el 21 lo pasa a 2026-12, el periodo de la fecha nueva: sigue a la fecha (edge)",
+        "Un ingreso del 2026-11-10 que cuenta en 2026-12: cambiarle la fecha al 2027-01-15 (periodo 2027-01, posterior al elegido) lo pasa a 2027-01 (edge)",
+        "Si el periodo que resulta está cerrado, o el de origen lo está, la edición se rechaza con el código de cierre y el libro no cambia (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3505",
+      "title": "El agente registra un ingreso indicando el ciclo donde cuenta",
+      "description": "Cuando el agente registra un ingreso por su puerta (FR-3408) e indica un periodo, el sistema lo valida con la regla de FR-3501 y lo guarda en ese periodo con la fecha del banco. Si no indica periodo, el servidor lo deriva de la fecha como hoy. Un periodo anterior al de la fecha, o cualquier periodo para un gasto o una operación de bolsillo que no sea el de su fecha, se rechaza con un código propio y estable, y el libro no cambia.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Un ingreso fechado 2026-11-19 registrado con periodo 2026-12 devuelve 201 con el movimiento en 2026-12 y fecha 2026-11-19; el Ejecutado y el Disponible quedan iguales que si se hubiera registrado así desde la app",
+        "Un ingreso fechado 2026-11-10 registrado con periodo 2026-10 devuelve 422 con el código propio y el libro queda idéntico (negativo)",
+        "Un gasto registrado con un periodo distinto del de su fecha devuelve 422 con el código propio (negativo)",
+        "Un periodo mal formado devuelve 422 `invalid_payload` (negativo)",
+        "Un periodo posterior cerrado devuelve 422 `closed_period_violation` (negativo)",
+        "Repetir el mismo registro con la misma referencia y el mismo periodo devuelve 200 con el mismo movimiento; con la misma referencia y otro periodo devuelve 409 `reference_conflict` (edge, FR-3409)"
+      ]
+    },
+    {
+      "id": "FR-3506",
+      "title": "El agente corrige el ciclo donde cuenta un ingreso",
+      "description": "Cuando el agente corrige un ingreso registrado por él (FR-3411) e indica un periodo, con o sin otros campos, el sistema lo pasa a ese periodo si la regla de FR-3501 y los cierres lo permiten, y conserva la fecha. Sin periodo, aplica la regla de FR-3504. Un periodo inválido se rechaza con el mismo código propio de FR-3505.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Un ingreso del 2026-11-19 en 2026-11 corregido solo con periodo 2026-12 devuelve 200 con el movimiento en 2026-12 y la misma fecha",
+        "Corregido después con periodo 2026-11 vuelve al ciclo de su fecha (edge)",
+        "Corregido con periodo 2026-10 devuelve 422 con el código propio y el libro queda idéntico (negativo)",
+        "Un gasto corregido con un periodo distinto del de su fecha devuelve 422 con el código propio (negativo)",
+        "Un cuerpo con solo el periodo cuenta como cambio: no responde «Nada que cambiar» (edge)"
+      ]
+    },
+    {
+      "id": "FR-3507",
+      "title": "Cambiar el calendario no deshace en silencio un ingreso diferido",
+      "description": "Cuando el dueño cambia la configuración de periodos (activar ciclos, volver a mes, cambiar el día de corte), el sistema reubica cada ingreso que contaba en un periodo posterior al de su fecha en el periodo equivalente del calendario nuevo, mientras siga siendo igual o posterior al de su fecha en ese calendario. Si no lo es, lo deja en el periodo de su fecha. Los demás movimientos se reubican como hoy.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Un ingreso fechado 2026-11-10 que cuenta en 2027-06 en una cuenta en ciclos sigue en 2027-06 tras volver a modo mes",
+        "El mismo ingreso sigue en 2027-06 tras cambiar el día de corte del 21 al 15 (edge)",
+        "Un ingreso del ciclo que abre en la ventana sigue con la regla actual de reubicación de FR-2406 (edge)",
+        "Si el periodo equivalente queda antes del de su fecha en el calendario nuevo, el ingreso pasa al periodo de su fecha y la reubicación no se bloquea (edge)",
+        "Si la reubicación de un ingreso diferido lo llevaría a un periodo cerrado, el cambio de calendario se bloquea con el código de cierre, como hoy con cualquier dato (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3508",
+      "title": "El agente sabe dónde cuenta un ingreso y cuándo proponer el ciclo que abre",
+      "description": "Cuando la puerta del agente devuelve un movimiento (registrar, corregir, leer movimientos, leer por referencia), el sistema incluye, además del periodo donde cuenta, el periodo de su fecha y, si es un ingreso cuya fecha cae en la ventana de FR-3509, el ciclo que abre propuesto. Si no, la propuesta es nula. Así el agente sabe cuándo preguntar sin calcular ciclos (regla de FR-3417).",
+      "priority": "MUST",
+      "type": "reporting",
+      "acceptance_criteria": [
+        "Un ingreso del 2026-11-19 registrado sin periodo devuelve periodo 2026-11, periodo de su fecha 2026-11 y propuesta 2026-12",
+        "El mismo ingreso ya pasado a 2026-12 devuelve periodo 2026-12, periodo de su fecha 2026-11 y propuesta 2026-12 (edge)",
+        "Un ingreso del 2026-11-10 devuelve propuesta nula (negativo: fuera de la ventana)",
+        "Un gasto del 2026-11-19 devuelve propuesta nula (negativo)",
+        "En modo mes la propuesta siempre es nula (edge)",
+        "Los campos nuevos son aditivos: los campos que la respuesta ya tenía no cambian de nombre ni de valor"
+      ]
+    },
+    {
+      "id": "FR-3509",
+      "title": "La ventana de la propuesta del ciclo que abre se cuenta en días hábiles con festivos de Colombia",
+      "description": "Cuando el sistema decide si propone el ciclo que abre para un ingreso (registro y edición de la app, respuestas del agente de FR-3508, reubicación de FR-3507), cuenta la ventana así: desde el día anterior al inicio del ciclo siguiente retrocede hasta juntar 3 días hábiles. Un día hábil es de lunes a viernes y no es festivo de Colombia. La ventana va desde ese tercer día hábil hasta el día anterior al inicio, con todos los días intermedios, sean hábiles o no. Los festivos de Colombia (fijos, trasladados al lunes por la Ley Emiliani y los que dependen de la Pascua) se calculan en el dominio, sin servicio externo. La frontera del ciclo no cambia: sigue nominal.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Con corte el viernes 21-ago-2026: el 18, el 19 y el 20 de agosto están en la ventana; el 17 no",
+        "Con corte el sábado 21-nov-2026: el 18, el 19 y el 20 de noviembre están en la ventana; el 17 no (edge: coincide con la ventana anterior de 3 días de calendario)",
+        "Con corte el domingo 21-mar-2027: del 17 al 20 de marzo están en la ventana, el sábado 20 incluido; el 16 no (edge)",
+        "Con corte el lunes festivo 21-ago-2028 (Asunción trasladada): del 16 al 20 de agosto están en la ventana; el 15 no (edge)",
+        "Un festivo que cae dentro de los 3 días hábiles alarga la ventana un día más (edge)",
+        "Los festivos que dependen de la Pascua se calculan bien en años distintos: Jueves y Viernes Santo de 2026 son el 2 y el 3 de abril, y los de 2027 el 25 y el 26 de marzo",
+        "El inicio de cada ciclo, sus rangos visibles y el periodo de una fecha no cambian por los festivos (negativo: periodForDate da el mismo resultado que antes para todas las fechas)",
+        "Un gasto, una operación de bolsillo o una cuenta en modo mes nunca reciben propuesta (negativo)"
+      ]
+    }
+  ],
+  "user_personas": [
+    {
+      "role": "Dueño de la cuenta (Cesar)",
+      "tech_level": "high",
+      "goal": "Que cada ciclo muestre el ingreso con el que de verdad lo va a gastar, aunque el banco lo pague antes, sin falsear la fecha real.",
+      "pain_point": "Cuando el 21 cae en fin de semana el salario entra antes y un ciclo sale con dos salarios y el siguiente con ninguno; hoy lo corrige moviendo la fecha a mano en los dos Tonys, y un ingreso pensado para más adelante (una prima para junio) no tiene dónde ponerse."
+    },
+    {
+      "role": "Agente T-Agent (token de agente)",
+      "tech_level": "high",
+      "goal": "Registrar y corregir los ingresos que le llegan por el banco en el ciclo que el dueño decida, y saber cuándo preguntarle.",
+      "pain_point": "Su puerta deriva siempre el periodo de la fecha y no le dice cuándo un ingreso es candidato al ciclo que abre; tendría que calcular ciclos por su cuenta, que FR-3417 prohíbe."
+    }
+  ],
+  "user_stories": [
+    {
+      "id": "US-3501",
+      "requirement_id": "FR-3501",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que la app, el guardado y el agente apliquen la misma regla de en qué periodo puede contar un movimiento",
+      "so_that": "un ingreso diferido no se acepte por una vía y se rechace por otra",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3501a",
+          "given": "una cuenta en ciclos con corte el 21 y un ingreso fechado 2026-11-10",
+          "when": "se valida en 2026-11, 2026-12 y 2027-06",
+          "then": "los tres son válidos"
+        },
+        {
+          "id": "AC-3501b",
+          "given": "el mismo ingreso",
+          "when": "se valida en 2026-10",
+          "then": "es inválido"
+        },
+        {
+          "id": "AC-3501c",
+          "given": "un gasto fechado 2026-11-10",
+          "when": "se valida en 2026-12",
+          "then": "es inválido; solo 2026-11 es válido"
+        },
+        {
+          "id": "AC-3501d",
+          "given": "una cuenta en modo mes y un ingreso fechado 2026-11-28",
+          "when": "se valida en 2027-02 y en 2026-10",
+          "then": "2027-02 es válido y 2026-10 no"
+        },
+        {
+          "id": "AC-3501e",
+          "given": "un estado guardado con un ingreso del 2026-11-10 en 2027-06",
+          "when": "el navegador guarda el libro completo",
+          "then": "el guardado se acepta y no se marca ese movimiento como fuera de su periodo"
+        }
+      ]
+    },
+    {
+      "id": "US-3502",
+      "requirement_id": "FR-3502",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "elegir al registrar un ingreso en qué ciclo cuenta",
+      "so_that": "una prima de noviembre pensada para junio aparezca en junio",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3502a",
+          "given": "la hoja de registro con un ingreso de 1.000.000 fechado 2026-11-10",
+          "when": "elijo junio de 2027 y guardo",
+          "then": "el movimiento queda en 2027-06 con fecha 2026-11-10 y el Ejecutado de la hoja en 2027-06 sube 1.000.000"
+        },
+        {
+          "id": "AC-3502b",
+          "given": "la misma hoja",
+          "when": "guardo sin tocar la elección",
+          "then": "el movimiento queda en 2026-11"
+        },
+        {
+          "id": "AC-3502c",
+          "given": "la hoja de registro con un gasto",
+          "when": "miro el formulario",
+          "then": "la elección de ciclo no aparece"
+        },
+        {
+          "id": "AC-3502d",
+          "given": "un ingreso fechado 2026-11-19 en una cuenta con corte el 21",
+          "when": "acepto la propuesta del ciclo que abre",
+          "then": "queda en 2026-12, igual que hoy"
+        },
+        {
+          "id": "AC-3502e",
+          "given": "el ciclo 2026-12 cerrado",
+          "when": "intento elegirlo para un ingreso del 2026-11-10",
+          "then": "no se guarda y se ve el aviso de periodo cerrado"
+        },
+        {
+          "id": "AC-3502f",
+          "given": "el teléfono a 375 px",
+          "when": "abro el registro de un ingreso",
+          "then": "la elección de ciclo cabe sin desbordar la hoja"
+        }
+      ]
+    },
+    {
+      "id": "US-3503",
+      "requirement_id": "FR-3503",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "ver y cambiar en el editor dónde cuenta un ingreso",
+      "so_that": "pueda corregir un ingreso que el agente registró por su fecha",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3503a",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2027-06",
+          "when": "lo abro en el editor de escritorio o del teléfono",
+          "then": "el editor dice que cuenta en junio de 2027"
+        },
+        {
+          "id": "AC-3503b",
+          "given": "ese ingreso",
+          "when": "lo cambio a 2026-12 y guardo",
+          "then": "queda en 2026-12 con fecha 2026-11-10 y el Ejecutado se mueve de 2027-06 a 2026-12 por el mismo monto"
+        },
+        {
+          "id": "AC-3503c",
+          "given": "ese ingreso",
+          "when": "abro el editor y guardo sin tocar nada",
+          "then": "sigue en 2027-06"
+        },
+        {
+          "id": "AC-3503d",
+          "given": "2027-06 cerrado",
+          "when": "intento moverlo a 2026-12",
+          "then": "no se guarda y se ve el aviso de cierre"
+        }
+      ]
+    },
+    {
+      "id": "US-3504",
+      "requirement_id": "FR-3504",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que corregir el monto o la fecha de un ingreso no deshaga el ciclo que elegí",
+      "so_that": "no tenga que volver a elegirlo después de cada corrección",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3504a",
+          "given": "un ingreso del 2026-11-19 que cuenta en 2026-12",
+          "when": "le cambio la fecha al 2026-11-20 sin elegir ciclo",
+          "then": "sigue en 2026-12"
+        },
+        {
+          "id": "AC-3504b",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2027-06",
+          "when": "le cambio el monto",
+          "then": "sigue en 2027-06"
+        },
+        {
+          "id": "AC-3504c",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2026-11",
+          "when": "le cambio la fecha al 2026-12-05 en una cuenta con corte el 21",
+          "then": "pasa a 2026-12, el periodo de la fecha nueva"
+        },
+        {
+          "id": "AC-3504d",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2026-12",
+          "when": "le cambio la fecha al 2027-01-15",
+          "then": "pasa a 2027-01"
+        },
+        {
+          "id": "AC-3504e",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2026-12 y 2027-01 cerrado",
+          "when": "le cambio la fecha al 2027-01-15",
+          "then": "se rechaza con el código de cierre y el libro no cambia"
+        }
+      ]
+    },
+    {
+      "id": "US-3505",
+      "requirement_id": "FR-3505",
+      "as_a": "Agente T-Agent (token de agente)",
+      "i_want": "indicar el ciclo al registrar un ingreso",
+      "so_that": "cuando el dueño me dice «ponlo en el ciclo que viene» quede ahí desde el primer momento",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3505a",
+          "given": "una cuenta en ciclos con corte el 21",
+          "when": "registro un ingreso de 5.000.000 fechado 2026-11-19 con periodo 2026-12",
+          "then": "201, el movimiento queda en 2026-12 con fecha 2026-11-19 y el resumen de 2026-12 muestra 5.000.000 de ingreso"
+        },
+        {
+          "id": "AC-3505b",
+          "given": "la misma cuenta",
+          "when": "registro un ingreso fechado 2026-11-10 con periodo 2026-10",
+          "then": "422 con el código propio y la revisión del libro no cambia"
+        },
+        {
+          "id": "AC-3505c",
+          "given": "la misma cuenta",
+          "when": "registro un gasto fechado 2026-11-10 con periodo 2026-12",
+          "then": "422 con el código propio"
+        },
+        {
+          "id": "AC-3505d",
+          "given": "la misma cuenta",
+          "when": "registro un ingreso con periodo «2026-13»",
+          "then": "422 invalid_payload"
+        },
+        {
+          "id": "AC-3505e",
+          "given": "2026-12 cerrado",
+          "when": "registro un ingreso fechado 2026-11-19 con periodo 2026-12",
+          "then": "422 closed_period_violation"
+        },
+        {
+          "id": "AC-3505f",
+          "given": "un ingreso ya registrado con la referencia L900 y periodo 2026-12",
+          "when": "repito el registro con la misma referencia y periodo 2026-11",
+          "then": "409 reference_conflict"
+        }
+      ]
+    },
+    {
+      "id": "US-3506",
+      "requirement_id": "FR-3506",
+      "as_a": "Agente T-Agent (token de agente)",
+      "i_want": "cambiar el ciclo de un ingreso que ya registré",
+      "so_that": "cuando el dueño contesta «sí, cuéntalo en el que abre» lo pueda mover sin volver a registrarlo",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3506a",
+          "given": "un ingreso mío del 2026-11-19 en 2026-11",
+          "when": "lo corrijo con solo periodo 2026-12",
+          "then": "200, queda en 2026-12 con fecha 2026-11-19"
+        },
+        {
+          "id": "AC-3506b",
+          "given": "ese ingreso en 2026-12",
+          "when": "lo corrijo con periodo 2026-11",
+          "then": "200, vuelve a 2026-11"
+        },
+        {
+          "id": "AC-3506c",
+          "given": "ese ingreso",
+          "when": "lo corrijo con periodo 2026-10",
+          "then": "422 con el código propio y el libro no cambia"
+        },
+        {
+          "id": "AC-3506d",
+          "given": "un gasto mío",
+          "when": "lo corrijo con un periodo distinto del de su fecha",
+          "then": "422 con el código propio"
+        }
+      ]
+    },
+    {
+      "id": "US-3507",
+      "requirement_id": "FR-3507",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que cambiar el día de corte o el modo de periodos respete los ingresos que diferí",
+      "so_that": "no pierda en silencio una decisión que tomé",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3507a",
+          "given": "un ingreso del 2026-11-10 que cuenta en 2027-06 en ciclos",
+          "when": "vuelvo a modo mes",
+          "then": "sigue en 2027-06"
+        },
+        {
+          "id": "AC-3507b",
+          "given": "el mismo ingreso",
+          "when": "cambio el día de corte del 21 al 15",
+          "then": "sigue en 2027-06"
+        },
+        {
+          "id": "AC-3507c",
+          "given": "un ingreso diferido cuyo periodo equivalente queda antes del de su fecha en el calendario nuevo",
+          "when": "cambio el calendario",
+          "then": "pasa al periodo de su fecha y el cambio no se bloquea"
+        },
+        {
+          "id": "AC-3507d",
+          "given": "un ingreso diferido cuyo periodo equivalente está cerrado",
+          "when": "cambio el calendario",
+          "then": "el cambio se bloquea con el código de cierre"
+        }
+      ]
+    },
+    {
+      "id": "US-3508",
+      "requirement_id": "FR-3508",
+      "as_a": "Agente T-Agent (token de agente)",
+      "i_want": "que cada movimiento me diga dónde cuenta y si el ciclo que abre está en juego",
+      "so_that": "sepa cuándo preguntarle al dueño sin calcular ciclos",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3508a",
+          "given": "una cuenta con corte el 21",
+          "when": "registro un ingreso fechado 2026-11-19 sin periodo",
+          "then": "la respuesta trae periodo 2026-11, periodo de la fecha 2026-11 y propuesta 2026-12"
+        },
+        {
+          "id": "AC-3508b",
+          "given": "ese ingreso movido a 2026-12",
+          "when": "lo leo por su referencia",
+          "then": "periodo 2026-12, periodo de la fecha 2026-11 y propuesta 2026-12"
+        },
+        {
+          "id": "AC-3508c",
+          "given": "un ingreso del 2026-11-10 o un gasto del 2026-11-19",
+          "when": "lo leo",
+          "then": "la propuesta es nula"
+        },
+        {
+          "id": "AC-3508d",
+          "given": "una cuenta en modo mes",
+          "when": "leo cualquier movimiento",
+          "then": "la propuesta es nula"
+        }
+      ]
+    },
+    {
+      "id": "US-3509",
+      "requirement_id": "FR-3509",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que la propuesta del ciclo que abre cuente días hábiles y sume los fines de semana y festivos",
+      "so_that": "un salario pagado antes de un puente también me lo proponga en el ciclo que abre",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3509a",
+          "given": "una cuenta con corte el 21 y el 21-ago-2026 viernes",
+          "when": "registro un ingreso el 18-ago-2026",
+          "then": "la app propone el ciclo que abre; con fecha 17-ago-2026 no lo propone"
+        },
+        {
+          "id": "AC-3509b",
+          "given": "el 21-mar-2027 domingo",
+          "when": "registro un ingreso el 17-mar-2027",
+          "then": "la app propone el ciclo que abre; con fecha 16-mar-2027 no"
+        },
+        {
+          "id": "AC-3509c",
+          "given": "el 21-ago-2028 lunes festivo",
+          "when": "el agente registra un ingreso el 16-ago-2028",
+          "then": "la respuesta trae la propuesta del ciclo que abre; con fecha 15-ago-2028 la propuesta es nula"
+        },
+        {
+          "id": "AC-3509d",
+          "given": "cualquier fecha de 2026 a 2028",
+          "when": "se calcula su periodo",
+          "then": "es el mismo que antes de esta feature: los festivos no mueven la frontera"
+        }
+      ]
+    }
+  ],
+  "non_functional_requirements": [
+    {
+      "id": "NFR-3501",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Un ingreso o gasto registrado sin indicar periodo, desde la app o desde el agente, sigue cayendo en el periodo de su fecha, en modo mes y en modo ciclo (FR-2405, FR-3408).",
+      "acceptance_criteria": "Las pruebas vigentes de registro de ciclos (TC-CIC) y del agente (TC-AGT-08x) siguen en verde sin tocarlas; un registro del agente sin periodo con fecha 2026-11-10 queda en 2026-11."
+    },
+    {
+      "id": "NFR-3502",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "La propuesta del ciclo que abre sigue apareciendo (ahora con la ventana de FR-3509) al registrar y al editar (FR-2406, BG-110). Abrir y guardar sin tocar nada un ingreso que ya cuenta en el ciclo que abre no lo devuelve a su fecha, y editar su monto con el ciclo anterior cerrado sigue permitido (BG-099).",
+      "acceptance_criteria": "Las pruebas de tests/domain/bg-099-110-ingreso-en-el-ciclo-que-abre.test.ts y tests/integration/bg-110-editores-ofrecen-el-ciclo-que-abre.test.ts siguen en verde."
+    },
+    {
+      "id": "NFR-3503",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los gastos y las operaciones de bolsillo siguen contando solo en el periodo de su fecha, y las operaciones de bolsillo del agente siguen sin corregirse (se deshacen).",
+      "acceptance_criteria": "Un PATCH del agente sobre una operación de bolsillo sigue devolviendo 422 unsupported_type; un gasto no puede guardarse en otro periodo por ninguna vía."
+    },
+    {
+      "id": "NFR-3504",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "La idempotencia por referencia del agente (FR-3409) no cambia: el mismo registro repetido devuelve el mismo movimiento y una referencia con otro contenido devuelve 409.",
+      "acceptance_criteria": "Las pruebas vigentes de FR-3409 (TC-AGT-09x) siguen en verde sin tocarlas."
+    },
+    {
+      "id": "NFR-3505",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los esquemas de la puerta del agente siguen siendo estrictos (NFR-3411): un campo desconocido sigue dando 422, y el periodo solo se acepta con el nombre y formato documentados.",
+      "acceptance_criteria": "Un registro con un campo inventado devuelve 422 invalid_payload; las pruebas vigentes de NFR-3411 siguen en verde."
+    },
+    {
+      "id": "NFR-3506",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los guardias de cierre (closed_period_violation), de reglas de reserva (domain_rule_violation) y de hoja (invalid_target) responden igual en la app y en el agente.",
+      "acceptance_criteria": "Las pruebas vigentes de cierre-de-mes, reglas-en-el-servidor y tony-ledger que cubren esos códigos siguen en verde sin tocarlas."
+    },
+    {
+      "id": "NFR-3507",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los datos existentes no cambian de cifra: ningún Ejecutado, Balance ni Disponible de un libro guardado antes de esta feature cambia al cargarlo después.",
+      "acceptance_criteria": "Sobre un libro de prueba con ingresos por su fecha y en el ciclo que abre, el resumen de cada periodo es idéntico antes y después del cambio; no hay migración de datos."
+    },
+    {
+      "id": "NFR-3508",
+      "category": "Security",
+      "requirement": "El periodo que llega por la puerta del agente y por la API del navegador se valida en el servidor con el esquema estricto y con el calendario de la cuenta del token o de la sesión; nunca se confía en el cliente ni se resuelve contra otra cuenta.",
+      "acceptance_criteria": "Un periodo mal formado, de año fuera de rango o inexistente en el calendario devuelve 422 sin cambiar el libro; un periodo válido para otra cuenta no afecta a esa cuenta."
+    },
+    {
+      "id": "NFR-3509",
+      "category": "Observability",
+      "requirement": "No aplica: sin rutas, procesos ni trabajos nuevos; las rutas del agente que cambian ya registran cada petición con su estado.",
+      "acceptance_criteria": "Sin rutas nuevas en src/app/api."
+    },
+    {
+      "id": "NFR-3510",
+      "category": "CI/CD",
+      "requirement": "El pipeline de CI existente corre las pruebas nuevas sin cambios en el workflow.",
+      "acceptance_criteria": "El workflow de CI ejecuta test:run y test:e2e e incluye las pruebas nuevas por su patrón de archivo."
+    },
+    {
+      "id": "NFR-3511",
+      "category": "Usability",
+      "requirement": "La documentación de la puerta del agente describe el periodo opcional, el código de rechazo nuevo y los campos nuevos del movimiento, para que T-Agent se adapte sin leer el código.",
+      "acceptance_criteria": "docs/agent-api.md documenta el campo de periodo en el registro y la corrección, el código de rechazo y su condición, y los dos campos nuevos del movimiento con un ejemplo."
+    },
+    {
+      "id": "NFR-3512",
+      "category": "Reliability",
+      "requirement": "No aplica un healthcheck nuevo: no hay despliegue ni proceso nuevo; la app ya expone el suyo.",
+      "acceptance_criteria": "Sin cambios en la configuración de despliegue."
+    }
+  ],
+  "no_go_zone": [
+    "Que T-Agent pregunte al dueño y mande el periodo: es la parte 3 de BL-097 y va en el repositorio de T-Agent con su propio pipeline; aquí solo la puerta que lo permite.",
+    "Contar un gasto o una operación de bolsillo en otro periodo: el dueño habló solo de ingresos.",
+    "El ciclo por días hábiles (opción A de BL-097) y el modo automático para la hoja Salario (opción C): descartados por el dueño el 2026-11-30.",
+    "Contar un ingreso en un periodo anterior al de su fecha: el dueño fijó «siempre a futuro y no pasado».",
+    "Cambiar los rangos visibles de los ciclos o su frontera nominal (decisión del 10-sep-2026 en ciclos).",
+    "El Tony original (perfil ledger): no tiene ciclos.",
+    "Corregir el movimiento de UAT del 20-nov (L078), movido a mano al 21: es un cambio de datos que se hace cuando esto esté en UAT.",
+    "Una marca o filtro de «ingresos diferidos» en las listas, informes o el resumen: el editor muestra dónde cuenta; las listas no cambian en esta entrega.",
+    "Festivos de otros países o un calendario de festivos configurable: el dueño vive en Colombia; los festivos van fijos en el dominio.",
+    "Mover la frontera de los ciclos por días hábiles: solo cambia la ventana de la propuesta; la frontera sigue nominal (decisión del 10-sep-2026)."
+  ],
+  "constraints": [
+    "Una sola función del dominio decide si un periodo es válido para un movimiento; la app, el guardado completo y el agente la llaman, no la copian.",
+    "La fecha del banco no se modifica nunca para cambiar el periodo.",
+    "Sin migración de datos ni cambio de esquema de la base: el periodo ya se guarda por movimiento.",
+    "Las pruebas de ancho exigen holgura: Linux mide el texto unos 3 px más ancho que macOS."
+  ],
+  "technology_preferences": [
+    "Sin dependencias nuevas."
+  ],
+  "idea_provenance": {
+    "problem": "confirmed",
+    "users": "confirmed",
+    "baseline": "confirmed",
+    "success_metric": "confirmed",
+    "no_go_zone": "confirmed"
+  },
+  "idea_provenance_sources": {
+    "problem": "BL-097: el dueño eligió la opción B el 2026-11-30; el 2026-12-09 amplió en el chat: «no quiero que sea rígido; el usuario debería poder decidir si en diciembre, enero o junio, siempre que sea a futuro y no pasado», y eligió que se pueda desde el bot y desde la app. También el 2026-12-09: la ventana en días hábiles más los no laborales intermedios («si el 21 es domingo o lunes festivo, se suman esos días no laborales a los 3 días hábiles»).",
+    "users": "BL-097 nombra al dueño y a T-Agent; el dueño eligió «Bot y app» en el chat el 2026-12-09.",
+    "baseline": "Incidente de UAT del 20-nov-2026 registrado en BL-097 con el dueño; comprobado en el código el 2026-12-09: isValidMovementPeriod solo acepta el periodo de la fecha o el ciclo que abre, agentMovementSchema no admite periodo y agentPatchSchema tampoco.",
+    "success_metric": "Propuesto por el agente como Given/When/Then (salario del 19-nov en diciembre, prima del 10-nov en junio) y confirmado por el dueño en el chat el 2026-12-09 («sí, van así»).",
+    "no_go_zone": "Opciones A y C descartadas por el dueño el 2026-11-30; «nunca a pasado» dicho el 2026-12-09; solo ingresos, sin marca en las listas, selector de hasta 12 ciclos y festivos solo de Colombia confirmados por el dueño en el chat el 2026-12-09."
+  },
+  "idea_gaps": [
+    "[ASSUMPTION] La regla vale también en modo mes; el dueño habló de ciclos (la cuenta usa ciclos)."
+  ],
+  "coverage_map": [
+    {
+      "need": "Un ingreso puede contar en el periodo de su fecha o en uno posterior, nunca anterior (regla única)",
+      "disposition": "FR-3501"
+    },
+    {
+      "need": "Gastos y operaciones de bolsillo siguen solo en el periodo de su fecha",
+      "disposition": "NFR-3503"
+    },
+    {
+      "need": "Elegir el ciclo al registrar un ingreso en la app (escritorio y móvil)",
+      "disposition": "FR-3502"
+    },
+    {
+      "need": "La propuesta automática del ciclo que abre se mantiene",
+      "disposition": "NFR-3502"
+    },
+    {
+      "need": "La ventana de la propuesta se cuenta en 3 días hábiles, sumando fines de semana y festivos de Colombia",
+      "disposition": "FR-3509"
+    },
+    {
+      "need": "Ver y cambiar en el editor de la app dónde cuenta un ingreso",
+      "disposition": "FR-3503"
+    },
+    {
+      "need": "Editar monto, nota u hoja conserva el ciclo elegido",
+      "disposition": "FR-3504"
+    },
+    {
+      "need": "Cambiar la fecha sigue a la fecha o conserva el ciclo diferido según el caso",
+      "disposition": "FR-3504"
+    },
+    {
+      "need": "El agente indica el ciclo al registrar un ingreso",
+      "disposition": "FR-3505"
+    },
+    {
+      "need": "El agente cambia el ciclo al corregir, sin tocar otros campos",
+      "disposition": "FR-3506"
+    },
+    {
+      "need": "Un periodo anterior o inválido se rechaza con un código propio y el libro no cambia",
+      "disposition": "FR-3505"
+    },
+    {
+      "need": "El agente sabe dónde cuenta un ingreso y cuándo proponer el ciclo que abre",
+      "disposition": "FR-3508"
+    },
+    {
+      "need": "Los cierres siguen mandando: no contar en un ciclo cerrado ni sacar de uno cerrado",
+      "disposition": "NFR-3506"
+    },
+    {
+      "need": "Cambiar la configuración de periodos no deshace un ingreso diferido",
+      "disposition": "FR-3507"
+    },
+    {
+      "need": "Registrar sin indicar ciclo sigue cayendo en el periodo de la fecha",
+      "disposition": "NFR-3501"
+    },
+    {
+      "need": "Idempotencia por referencia del agente intacta",
+      "disposition": "NFR-3504"
+    },
+    {
+      "need": "Esquemas del agente estrictos",
+      "disposition": "NFR-3505"
+    },
+    {
+      "need": "Los datos existentes no cambian de cifra",
+      "disposition": "NFR-3507"
+    },
+    {
+      "need": "Documentar la puerta del agente para T-Agent",
+      "disposition": "NFR-3511"
+    },
+    {
+      "need": "Que T-Agent pregunte y mande el ciclo",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Ciclo por días hábiles y automático para Salario",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Corregir L078 en UAT",
+      "disposition": "out_of_scope"
+    }
+  ],
+  "original_brief": "## Feature\nEl dueño puede contar un ingreso en el ciclo de su fecha o en cualquier ciclo posterior, nunca en uno anterior. Lo elige desde la app (al registrar o editar) o desde el agente (al registrar o corregir). La ventana en que la app y el agente proponen solos el ciclo que abre (FR-2406) pasa de 3 días de calendario a 3 días hábiles antes del corte, y los fines de semana y festivos de Colombia que caigan en medio se suman a la ventana.\n\n## Problem / Why\nOrigen: BL-097. El 2026-11-30 Cesar eligió la opción B: manual, y el bot pregunta. El 2026-12-09 lo amplió: «no quiero que sea rígido; el usuario debería poder decidir si en diciembre, enero o junio, siempre que sea a futuro y no pasado».\n\nProblema 1, el salario adelantado. Cuando el 21 cae en fin de semana o festivo, el salario llega 1 a 3 días antes. El agente lo registra por su fecha, en el ciclo que cierra. Ese ciclo muestra dos salarios y el siguiente arranca sin ingreso. Pasó en UAT el 20-nov-2026 y ocurre unas 4 o 5 veces al año. La app ya pregunta al registrar, y desde BG-110 (commit 80ed500) también al editar. Pero la puerta del agente siempre deriva el periodo de la fecha (FR-3408), no acepta otra cosa, y al corregir la fecha de un ingreso lo devuelve al ciclo de su fecha.\n\nEl mismo día añadió: «los días antes deberían ser hábiles + calendario. Si el 21 es viernes, pero llega tres días antes hábiles, contaría desde el 18; pero si el 21 es domingo o lunes festivo, se suman esos días no laborales a los 3 días hábiles».\n\nProblema 2, la regla es rígida. Hoy solo hay dos opciones: el ciclo de la fecha, o el siguiente si cae en la ventana de 3 días. Un ingreso que el dueño quiere gastar más adelante no se puede asignar a ese ciclo. Por ejemplo, una prima de noviembre pensada para el gasto de junio, o un pago recibido el 10 que es del ciclo siguiente.\n\n## Target Users\n- El dueño de la cuenta (Cesar), desde la app (escritorio y móvil) y hablando con el agente.\n- El agente T-Agent (token de agente), que registra y corrige en nombre del dueño.\n\n## New Behavior\n- Regla del dominio: un ingreso puede contar en el periodo de su fecha o en cualquier periodo posterior del calendario de la cuenta. Nunca en uno anterior. La fecha del banco se conserva siempre.\n- Al registrar un ingreso desde la app, el dueño puede elegir en qué ciclo cuenta: el de su fecha o uno posterior. Si la fecha cae en la ventana del pago adelantado, la app sigue preguntando sola si cuenta en el ciclo que abre (FR-2406).\n- Al editar un ingreso en la app (escritorio y móvil), el editor muestra en qué ciclo cuenta y deja cambiarlo por el de su fecha o uno posterior.\n- Al registrar un ingreso, el agente puede indicar el ciclo donde cuenta. Si no lo indica, cuenta en el de su fecha, como hoy.\n- Al corregir un ingreso, el agente puede cambiar el ciclo donde cuenta sin tocar ningún otro campo.\n- Un ciclo anterior al de la fecha se rechaza con un código propio y estable, y el libro no cambia. También se rechaza cualquier ciclo distinto del de la fecha para un gasto o una operación de bolsillo.\n- Editar el monto, la nota o la hoja deja el ingreso en el ciclo elegido. Al cambiar la fecha:\n  - un ingreso que cuenta en el ciclo de su fecha sigue a la fecha, como hoy;\n  - un ingreso que cuenta en un ciclo posterior se queda en ese ciclo si sigue siendo igual o posterior al de la nueva fecha;\n  - si la nueva fecha cae después del ciclo elegido, pasa al ciclo de la nueva fecha.\n- La ventana de la propuesta del ciclo que abre se cuenta en días hábiles. Desde el día anterior al corte se retrocede hasta juntar 3 días hábiles (lunes a viernes que no sean festivos de Colombia). Todos los días entre ese tercer día hábil y el día anterior al corte están en la ventana, sean hábiles o no. Ejemplos: corte el viernes 21-ago-2026, ventana del 18 al 20; corte el domingo 21-mar-2027, ventana del 17 al 20; corte el lunes festivo 21-ago-2028, ventana del 16 al 20. Los festivos de Colombia (fijos, trasladados al lunes por la Ley Emiliani y los que dependen de la Pascua) se calculan en el dominio, sin servicio externo.\n- Cada movimiento que devuelve el agente lleva dos datos nuevos: en qué ciclo cuenta, y si la fecha cae en la ventana del pago adelantado, el ciclo que abre propuesto. Con eso el agente sabe cuándo preguntar sin calcular ciclos.\n- Los cierres siguen mandando: no se puede contar un ingreso en un ciclo cerrado, ni sacarlo de uno cerrado.\n\n## Success Criteria\n- Dado una cuenta en ciclos con corte el 21 y un salario fechado el 19-nov, cuando el agente lo registra indicando el ciclo 2026-12, entonces queda en 2026-12 con fecha 19-nov. El Ejecutado y el Disponible quedan iguales que si se hubiera registrado así desde la app.\n- Dado una prima fechada el 10-nov, cuando el dueño la registra desde la app eligiendo el ciclo de junio de 2027, entonces cuenta en 2027-06 y no en 2026-11, y conserva su fecha.\n- Dado ese mismo ingreso, cuando alguien pide contarlo en 2026-10 (anterior a su fecha), entonces recibe un rechazo con el código propio y el libro no cambia.\n- Dado un ingreso del 19-nov que ya cuenta en 2026-12, cuando el agente le corrige la fecha al 20-nov sin decir nada del ciclo, entonces sigue en 2026-12.\n- Dado una cuenta con corte el 21 y el 21-ago-2028 lunes festivo, cuando entra un ingreso el 16-ago-2028, entonces la app y el agente proponen el ciclo que abre. Uno del 15-ago-2028 no lo proponen.\n- Dado un ingreso del 19-nov registrado por su fecha, cuando el agente lo registra o lo lee, entonces la respuesta dice que cuenta en 2026-11 y que el ciclo que abre propuesto es 2026-12.\n\n## Touch Points\n- MODIFICA FR-2405 y FR-2406 (feature ciclos). La validez del periodo de un movimiento (`isValidMovementPeriod` en `src/domain/cycles.ts`) pasa de «el de su fecha, o el que abre dentro de la ventana» a «el de su fecha o uno posterior, para ingresos». La ventana queda solo como propuesta, y su cálculo (`proposeOpeningCycle`, `OPENING_WINDOW_DAYS`) pasa a días hábiles con festivos de Colombia. La frontera del ciclo sigue nominal (decisión del 10-sep-2026); solo cambia la ventana de la propuesta.\n- MODIFICA FR-2505 (editar un movimiento) y lo hecho en BG-110 y BG-099. Afecta a `editMovement` (`src/domain/adjust.ts`), `movementEditVerdict` (`src/domain/movementEditVerdict.ts`), `MovementEditor.tsx`, `mobile/MovementEditScreen.tsx` y `OpeningCycleChoice.tsx`.\n- MODIFICA el registro de la app: `Register.tsx` (escritorio y móvil) y el esquema del navegador (`src/server/schemas.ts`).\n- MODIFICA FR-3408 y FR-3411 (feature tony-ledger). El periodo del agente deja de salir siempre de la fecha. Afecta a `src/server/agent/schemas.ts`, `src/server/data/agentRepo.ts`, `src/server/agent/responses.ts` y `codes`, y a `docs/agent-api.md`.\n- AMPLÍA la forma del movimiento del agente (FR-3416), de forma aditiva.\n- REVISAR quién más usa `isValidMovementPeriod`: la reparación de ajustes de apertura (`repairOpeningAdjustmentDates`) y la validación del guardado completo (`ledgerRepo.ts`). Un cambio de configuración de ciclos no debe deshacer en silencio un ingreso diferido.\n\n## Must Not Break (Regression Boundary)\n- Un ingreso o gasto registrado sin indicar ciclo, desde la app o el agente, sigue cayendo en el periodo de su fecha, en modo mes y en modo ciclo (FR-2405, FR-3408).\n- La pregunta del ciclo que abre en la ventana del pago adelantado (FR-2406, BG-110) sigue apareciendo al registrar y al editar.\n- Editar sin tocar nada un ingreso que ya cuenta en el ciclo que abre no lo devuelve a su fecha (BG-110). Editar su monto con el ciclo anterior cerrado sigue permitido (BG-099).\n- Los gastos y las operaciones de bolsillo siguen contando solo en el periodo de su fecha.\n- La idempotencia por referencia del agente (FR-3409) no cambia.\n- Los esquemas del agente siguen siendo estrictos (NFR-3411): un campo desconocido da 422.\n- Los guardias de cierre, de reglas de reserva y de hoja siguen respondiendo igual en la app y en el agente.\n\n## Out of Scope\n- Que T-Agent pregunte y mande el ciclo. Es la parte 3 de BL-097 y va en el repositorio de T-Agent, con su propio pipeline.\n- Contar un gasto o una operación de bolsillo en otro periodo.\n- El ciclo por días hábiles (opción A) y el modo automático para la hoja Salario (opción C), descartados el 2026-11-30.\n- Cambiar los rangos visibles de los ciclos o su frontera nominal.\n- El Tony original (perfil `ledger`), que no tiene ciclos.\n- Corregir el movimiento de UAT del 20-nov (L078), que se movió a mano al 21. Se hace como cambio de datos cuando esto esté en UAT.\n\n## Assumptions\n- [ASSUMPTION] Los festivos son los de Colombia, fijos en el código y no configurables.\n- [ASSUMPTION] Solo ingresos. Cesar habló de ingresos; los gastos quedan como hoy.\n- [ASSUMPTION] La regla vale en modo mes y en modo ciclo, con el periodo de cada modo.\n- [ASSUMPTION] La app ofrece un rango acotado de ciclos posteriores (p. ej. hasta 12). El agente puede indicar cualquier periodo posterior que el calendario acepte.\n"
+}

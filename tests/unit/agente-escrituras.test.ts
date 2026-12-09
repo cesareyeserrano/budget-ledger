@@ -117,7 +117,9 @@ describe("FR-3403 — la cuenta no viaja en el cuerpo", () => {
 describe("FR-3411 — el cuerpo de una corrección", () => {
   it("TC-AGT-116f: el cuerpo de la corrección es estricto y no puede ir vacío", () => {
     // @aitri-tc TC-AGT-116f
-    const malos: unknown[] = [{}, { foo: 1 }, { amount: 0 }, { amount: 1.5 }, { period: "2026-11" }, { ref: "otra" }, { note: "x".repeat(281) }];
+    // Desde ingreso-en-ciclo-futuro (FR-3506) el periodo SÍ se puede corregir: `{ period: "2026-11" }` es un
+    // cuerpo válido (la regla la aplica el dominio). Sigue siendo malo un periodo mal formado.
+    const malos: unknown[] = [{}, { foo: 1 }, { amount: 0 }, { amount: 1.5 }, { period: "2026-13" }, { ref: "otra" }, { note: "x".repeat(281) }];
     for (const m of malos) expect(agentPatchSchema.safeParse(m).success, JSON.stringify(m).slice(0, 40)).toBe(false);
     for (const b of [{ amount: 1 }, { note: null }, { target: "s-mercado" }]) {
       expect(agentPatchSchema.safeParse(b).success, JSON.stringify(b)).toBe(true);

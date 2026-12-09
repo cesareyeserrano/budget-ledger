@@ -11,7 +11,7 @@
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CalendarClock, TriangleAlert } from "lucide-react";
-import { CELL_NOTE_MAX, countsInOpeningCycle, formatDay, isLeaf, movementEditVerdict, periodLabel } from "@/domain";
+import { CELL_NOTE_MAX, comparePeriods, formatDay, isClosed, isLeaf, movementEditVerdict, periodLabel } from "@/domain";
 import type { Movement, PeriodKey } from "@/domain/types";
 import { useActivePeriods, useCalendar, useLedgerStore } from "@/state/store";
 import { money, textoBorradoNegativo } from "./format";
@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { amountChars } from "@/lib/money";
 import { OpeningCycleChoice } from "./register/OpeningCycleChoice";
+import { CountsInSelect } from "./register/CountsInSelect";
 
 const DateCalendar = dynamic(() => import("./register/DateCalendar"), { ssr: false });
 
@@ -55,9 +56,9 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
   const [fecha, setFecha] = useState(movement.date ?? `${month}-01T12:00`);
   const [destino, setDestino] = useState(movement.target);
   const [abierto, setAbierto] = useState(false);
-  // FR-2406 / BG-110: editar un ingreso de la ventana del pago adelantado vuelve a hacer la pregunta del
-  // registro. Arranca con lo que el movimiento ya tiene, para que abrir y guardar no lo mueva.
-  const [enApertura, setEnApertura] = useState(() => countsInOpeningCycle(cal, movement));
+  // FR-3503: el periodo que el usuario ELIGIÓ en «Cuenta en» o en la propuesta del ciclo que abre; null
+  // = sin elección, y entonces manda la regla de FR-3504 (abrir y guardar no lo mueve).
+  const [elegido, setElegido] = useState<PeriodKey | null>(null);
 
   /** Las hojas del MISMO tipo: un gasto no se convierte en ingreso cambiándole la categoría. */
   const hojas = useMemo(
@@ -69,7 +70,11 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
   // que la pantalla de edición del teléfono decida con la misma función (presupuesto-movil, ADR-03):
   // monto entero (BG-076), cero = eliminar (FR-2505), la mutación real corrida en seco, y el destino
   // cerrado (FR-2507).
-  const v = movementEditVerdict(data, movement, { amount: monto, note: nota, date: fecha, target: destino, countInOpening: enApertura }, cal, periods);
+  // Una elección que quedó ANTES del periodo de la fecha nueva deja de valer (FR-3501: nunca a pasado).
+  let periodoDeFecha: PeriodKey | null = null;
+  try { periodoDeFecha = cal.periodForDate(fecha); } catch { periodoDeFecha = null; }
+  const elegidoVigente = elegido !== null && periodoDeFecha !== null && comparePeriods(elegido, periodoDeFecha) >= 0 ? elegido : null;
+  const v = movementEditVerdict(data, movement, { amount: monto, note: nota, date: fecha, target: destino, ...(elegidoVigente ? { period: elegidoVigente } : {}) }, cal, periods);
   const errorMonto = v.amountError;
   const notaLarga = v.noteTooLong;
   const eliminar = monto !== "" && v.amount === 0;
@@ -186,10 +191,23 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
 
       {v.openingProposal && v.datePeriod && (
         <OpeningCycleChoice cal={cal} date={fecha} proposal={v.openingProposal} datePeriod={v.datePeriod}
-          value={v.countsInOpening} onChange={setEnApertura} testIdPrefix="edit-" />
+          value={v.countsInOpening ? true : v.targetPeriod === v.datePeriod ? false : null}
+          onChange={(en) => setElegido(en ? v.openingProposal : v.datePeriod)} testIdPrefix="edit-" />
       )}
 
-      {destinoCerrado && destinoPeriodo && (
+      {movement.type === "income" && v.datePeriod && v.targetPeriod && (
+        <CountsInSelect cal={cal} options={v.countsInOptions} value={v.targetPeriod} datePeriod={v.datePeriod} date={fecha}
+          isClosed={(p) => isClosed(data.closure, p)} onChange={setElegido} disabled={v.sourceClosed}
+          testIdPrefix="edit-" compact />
+      )}
+      {v.sourceClosed && (
+        <span data-testid="edit-closed-warning" className="flex items-start gap-1 text-caption" style={{ color: "var(--error)" }}>
+          <TriangleAlert size={12} strokeWidth={1.5} className="flex-none mt-[2px]" aria-hidden="true" />
+          {periodLabel(movement.period)} está cerrado. Para cambiar sus movimientos, reábrelo desde el cierre de mes.
+        </span>
+      )}
+
+      {destinoCerrado && destinoPeriodo && !v.sourceClosed && (
         <span data-testid="edit-closed-warning" className="flex items-start gap-1 text-caption" style={{ color: "var(--error)" }}>
           <TriangleAlert size={12} strokeWidth={1.5} className="flex-none mt-[2px]" aria-hidden="true" />
           {periodLabel(destinoPeriodo)} está cerrado. Para cambiar sus movimientos, reábrelo desde el cierre de mes.
@@ -228,7 +246,9 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
       {otroRechazo && (
         <span data-testid="edit-reject-warning" className="flex items-start gap-1 text-caption" style={{ color: "var(--error)" }}>
           <TriangleAlert size={12} strokeWidth={1.5} className="flex-none mt-[2px]" aria-hidden="true" />
-          {otroRechazo === "period_mismatch"
+          {otroRechazo === "period_not_allowed"
+            ? "Ese ingreso no puede contar en un periodo anterior a su fecha."
+            : otroRechazo === "period_mismatch"
             ? "Esa fecha no cae en ningún mes abierto."
             : otroRechazo === "invalid_target"
               ? "Esa categoría no admite este movimiento."

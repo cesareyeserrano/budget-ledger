@@ -20,7 +20,7 @@ import { isAvailable, reserveLeafIds, resolvedBalance, undoReserveOp } from "@/d
 import { isClosed } from "@/domain/closure";
 import { isPeriodKey, monthOf } from "@/domain/periods";
 import { PERIOD_KEY, isCalendarDay } from "@/domain/validation";
-import type { Calendar } from "@/domain/cycles";
+import { isValidMovementPeriod, MONTH_CALENDAR, proposeOpeningCycle, type Calendar } from "@/domain/cycles";
 import type { LedgerNode, LedgerState, Movement, NodeLevel, NodeType, PeriodKey, PeriodMode } from "@/domain";
 import type { AgentMovementInput, AgentPatchInput } from "../agent/schemas";
 import { REF_KEY_PREFIX } from "../agent/schemas";
@@ -78,6 +78,13 @@ export interface AgentMovement {
   /** Referencia de origen y quién lo registró; null en un movimiento registrado a mano. */
   ref: string | null;
   agent: { id: string; name: string } | null;
+  /** FR-3508: el periodo de su fecha con el calendario de la cuenta; null sin fecha o si no se ubica. */
+  datePeriod: PeriodKey | null;
+  /**
+   * FR-3508: si es un ingreso cuya fecha cae en la ventana del pago adelantado (FR-3509), el ciclo que
+   * abre; si no, null. Con esto el agente sabe cuándo preguntarle al dueño, sin calcular ciclos.
+   */
+  openingCycle: PeriodKey | null;
 }
 
 /** Un periodo del calendario de la cuenta, con su rango de fechas y si está cerrado. */
@@ -120,13 +127,52 @@ export type AgentReadError = "no_ledger" | "invalid_period" | "invalid_date" | "
 
 const DIAS_DEL_MES_BASE = 1;
 
+/** Lo que hace falta para presentar movimientos al agente: los nodos y el calendario de la cuenta. */
+export interface AgentView {
+  nodes: LedgerNode[];
+  cal: Calendar;
+}
+
+/**
+ * La vista con la que se presentan los movimientos de una respuesta: UN calendario por respuesta,
+ * con cotas que contienen los periodos dados (FR-3508).
+ * @param state estado de la cuenta
+ * @param periods periodos (o meses de fechas) que el calendario tiene que contener
+ * @returns nodos y calendario
+ */
+export function agentView(state: LedgerState, ...periods: (PeriodKey | null | undefined)[]): AgentView {
+  return { nodes: state.nodes, cal: calendarOf(state, ...periods) };
+}
+
+/** El mes de una fecha «YYYY-MM-DD…», o null si no es una clave válida. */
+function monthOfDate(date: string | null | undefined): PeriodKey | null {
+  if (!date) return null;
+  const k = date.slice(0, 7);
+  return PERIOD_KEY.safeParse(k).success ? k : null;
+}
+
 /**
  * Traduce un movimiento del dominio a la forma del agente.
  * @param m el movimiento
- * @param nodes los nodos de la cuenta, para resolver el nombre de la hoja
- * @returns el movimiento con `targetName`, `ref` y `agent`
+ * @param view los nodos (para nombrar la hoja) y el calendario de la cuenta (para `datePeriod` y
+ *   `openingCycle`)
+ * @returns el movimiento con `targetName`, `ref`, `agent`, `datePeriod` y `openingCycle`
+ * @throws Nunca: una fecha que el calendario no ubica deja los dos campos en null.
+ * @aitri-trace FR-ID: FR-3508, US-ID: US-3508, AC-ID: AC-3508a, TC-ID: TC-ICF-070h, TC-ICF-072f, TC-ICF-074h, TC-ICF-075e
  */
-export function toAgentMovement(m: Movement, nodes: LedgerNode[]): AgentMovement {
+export function toAgentMovement(m: Movement, view: AgentView): AgentMovement {
+  const { nodes, cal } = view;
+  let datePeriod: PeriodKey | null = null;
+  let openingCycle: PeriodKey | null = null;
+  if (m.date) {
+    try {
+      datePeriod = cal.periodForDate(m.date);
+      openingCycle = proposeOpeningCycle(cal, m.type, m.date);
+    } catch {
+      datePeriod = null;
+      openingCycle = null;
+    }
+  }
   return {
     id: m.id,
     type: m.type,
@@ -140,6 +186,8 @@ export function toAgentMovement(m: Movement, nodes: LedgerNode[]): AgentMovement
     to: m.to ?? null,
     ref: m.origin?.ref ?? null,
     agent: m.origin ? { id: m.origin.agentId, name: m.origin.agentName } : null,
+    datePeriod,
+    openingCycle,
   };
 }
 
@@ -240,9 +288,10 @@ export async function agentMovements(
     if (!findNode(state.nodes, nodeId)) return "not_found";
     delSubarbol = new Set(subtreeIds(state.nodes, nodeId));
   }
-  const movements = state.movements
-    .filter((m) => m.period === period && (delSubarbol === null || delSubarbol.has(m.target)))
-    .map((m) => toAgentMovement(m, state.nodes));
+  const lista = state.movements.filter((m) => m.period === period && (delSubarbol === null || delSubarbol.has(m.target)));
+  // Un calendario para toda la respuesta, que contiene el periodo y los meses de todas las fechas.
+  const view = agentView(state, period, ...lista.map((m) => monthOfDate(m.date)));
+  const movements = lista.map((m) => toAgentMovement(m, view));
   return { period, movements };
 }
 
@@ -258,7 +307,7 @@ export async function agentMovementByRef(ownerId: string, ref: string): Promise<
   const loaded = await loadLedger(ownerId);
   if (!loaded) return "no_ledger";
   const mv = loaded.state.movements.find((m) => m.origin?.ref === ref);
-  return mv ? toAgentMovement(mv, loaded.state.nodes) : "not_found";
+  return mv ? toAgentMovement(mv, agentView(loaded.state, mv.period, monthOfDate(mv.date))) : "not_found";
 }
 
 /**
@@ -338,12 +387,15 @@ export type AgentInsertEarly =
   | { kind: "existing"; movement: Movement; revision: number }
   | { kind: "conflict"; movement: Movement }
   | { kind: "invalid_date" }
-  | { kind: "invalid_target" };
+  | { kind: "invalid_target" }
+  /** FR-3505: el periodo pedido no vale para este movimiento (anterior a su fecha, o no es un ingreso). */
+  | { kind: "period_not_allowed"; datePeriod: PeriodKey; period: PeriodKey };
 
 /** Lo que devuelve registrar por la puerta del agente, con los nodos para nombrar la hoja. */
 export interface AgentInsertOutcome {
   result: InsertMovementResult | { early: AgentInsertEarly };
-  nodes: LedgerNode[];
+  /** Nodos y calendario para presentar el movimiento (el creado o el que ya existía). */
+  view: AgentView;
 }
 
 /**
@@ -362,10 +414,15 @@ function pocketTarget(from: string, to: string): string {
   return isAvailable(to) ? from : to;
 }
 
-/** ¿El registro que llega es EL MISMO que el ya guardado con esa referencia? La nota no cuenta. */
+/**
+ * ¿El registro que llega es EL MISMO que el ya guardado con esa referencia? La nota no cuenta. El
+ * periodo solo cuenta si el registro lo pide (FR-3505): un reintento sin periodo de un ingreso que el
+ * dueño ya movió de ciclo en la app sigue siendo el mismo registro.
+ */
 function mismoRegistro(guardado: Movement, body: AgentMovementInput): boolean {
   if (guardado.type !== body.type || guardado.amount !== body.amount || (guardado.date ?? null) !== body.date) return false;
   if (body.type === "transfer") return guardado.from === body.from && guardado.to === body.to;
+  if (body.period !== undefined && guardado.period !== body.period) return false;
   return guardado.target === body.target;
 }
 
@@ -385,15 +442,27 @@ function mismoRegistro(guardado: Movement, body: AgentMovementInput): boolean {
  * @aitri-trace FR-ID: FR-3410, US-ID: US-3410, AC-ID: AC-3410a, TC-ID: TC-AGT-100h, TC-AGT-103f, TC-AGT-104f, TC-AGT-105f
  */
 export async function agentInsert(ownerId: string, who: AgentIdentity, body: AgentMovementInput): Promise<AgentInsertOutcome> {
-  let nodes: LedgerNode[] = [];
+  let view: AgentView = { nodes: [], cal: MONTH_CALENDAR };
   const result = await insertMovementWith<AgentInsertEarly>(ownerId, (prev, revision): InsertPlan<AgentInsertEarly> => {
-    nodes = prev.nodes;
     const guardado = prev.movements.find((m) => m.origin?.ref === body.ref);
     if (guardado) {
+      view = agentView(prev, guardado.period, monthOfDate(guardado.date));
       return { early: mismoRegistro(guardado, body) ? { kind: "existing", movement: guardado, revision } : { kind: "conflict", movement: guardado } };
     }
-    const period = periodOfDate(prev, body.date);
-    if (!period) return { early: { kind: "invalid_date" } };
+    const derivado = periodOfDate(prev, body.date);
+    view = agentView(prev, derivado, monthOfDate(body.date));
+    if (!derivado) return { early: { kind: "invalid_date" } };
+    let period: PeriodKey = derivado;
+    // FR-3505: un periodo pedido distinto del de la fecha se valida con la regla única (FR-3501), con
+    // un calendario que lo contiene. Lo demás (cierre, reglas de reserva) lo juzga el repositorio.
+    if (body.type !== "transfer" && body.period !== undefined && body.period !== derivado) {
+      const cal = calendarOf(prev, body.period, derivado);
+      if (!isValidMovementPeriod(cal, { type: body.type, period: body.period, date: body.date })) {
+        return { early: { kind: "period_not_allowed", datePeriod: derivado, period: body.period } };
+      }
+      period = body.period;
+      view = agentView(prev, period, monthOfDate(body.date));
+    }
 
     const origin = { ref: body.ref, agentId: who.tokenId, agentName: who.tokenName };
     const comun = { amount: body.amount, period, date: body.date, ...(body.note !== undefined ? { note: body.note } : {}) };
@@ -405,7 +474,7 @@ export async function agentInsert(ownerId: string, who: AgentIdentity, body: Age
     if (!nodo) return { early: { kind: "invalid_target" } };
     return { input: { type: body.type, ...targetToCatSub(nodo), ...comun }, origin };
   });
-  return { result, nodes };
+  return { result, view };
 }
 
 /**
@@ -421,10 +490,10 @@ export function locateByKey(key: string): (state: LedgerState) => Movement | und
   return (state) => state.movements.find((m) => m.id === key);
 }
 
-/** Lo que devuelve corregir o deshacer, con los nodos para nombrar la hoja. */
+/** Lo que devuelve corregir o deshacer, con nodos y calendario para presentar el movimiento. */
 export interface AgentWriteOutcome {
   result: MovementWriteResult;
-  nodes: LedgerNode[];
+  view: AgentView;
 }
 
 /**
@@ -440,16 +509,17 @@ export interface AgentWriteOutcome {
  * @aitri-trace FR-ID: FR-3411, US-ID: US-3411, AC-ID: AC-3411a, TC-ID: TC-AGT-110h, TC-AGT-111e, TC-AGT-115f, TC-AGT-117e
  */
 export async function agentUpdate(ownerId: string, key: string, patch: AgentPatchInput): Promise<AgentWriteOutcome> {
-  let nodes: LedgerNode[] = [];
+  let estado: LedgerState | null = null;
   const result = await writeMovementWith(
     ownerId,
     locateByKey(key),
     (prev, cal, scope, actual) => {
-      nodes = prev.nodes;
+      estado = prev;
       const cambio: MovementPatch = {
         ...(patch.amount !== undefined ? { amount: patch.amount } : {}),
         ...(patch.date !== undefined ? { date: patch.date } : {}),
         ...(patch.note !== undefined ? { note: patch.note } : {}),
+        ...(patch.period !== undefined ? { period: patch.period } : {}),
       };
       if (patch.target !== undefined) {
         const nodo = findNode(prev.nodes, patch.target);
@@ -460,12 +530,16 @@ export async function agentUpdate(ownerId: string, key: string, patch: AgentPatc
     },
     {
       soloDeAgente: true,
-      // Corregir la fecha puede llevar el movimiento a un periodo que aún no tiene datos (el 1 de
-      // enero de un año sin plan): se añade al rango, igual que hace el registro.
-      destino: (prev) => (patch.date !== undefined ? periodOfDate(prev, patch.date) : null),
+      // Corregir la fecha —o pedir otro periodo (FR-3506)— puede llevar el movimiento a un periodo que
+      // aún no tiene datos (el 1 de enero de un año sin plan): se añade al rango, igual que el registro.
+      destino: (prev) => patch.period ?? (patch.date !== undefined ? periodOfDate(prev, patch.date) : null),
     }
   );
-  return { result, nodes };
+  const base = estado as LedgerState | null;
+  const view = base
+    ? agentView(base, result.ok ? result.movement.period : null, result.ok ? monthOfDate(result.movement.date) : null)
+    : { nodes: [], cal: MONTH_CALENDAR };
+  return { result, view };
 }
 
 /**
@@ -479,15 +553,15 @@ export async function agentUpdate(ownerId: string, key: string, patch: AgentPatc
  * @aitri-trace FR-ID: FR-3412, US-ID: US-3412, AC-ID: AC-3412a, TC-ID: TC-AGT-120h, TC-AGT-121h, TC-AGT-125e, TC-AGT-126e
  */
 export async function agentUndo(ownerId: string, key: string): Promise<AgentWriteOutcome> {
-  let nodes: LedgerNode[] = [];
+  let view: AgentView = { nodes: [], cal: MONTH_CALENDAR };
   const result = await writeMovementWith(
     ownerId,
     locateByKey(key),
-    (prev, _cal, scope, actual) => {
-      nodes = prev.nodes;
+    (prev, cal, scope, actual) => {
+      view = { nodes: prev.nodes, cal };
       return actual.type === "transfer" ? undoReserveOp(prev, actual.id, scope) : deleteMovement(prev, actual.id);
     },
     { soloDeAgente: true, bolsillos: true }
   );
-  return { result, nodes };
+  return { result, view };
 }

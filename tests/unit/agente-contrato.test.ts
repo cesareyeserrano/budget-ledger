@@ -80,7 +80,8 @@ describe("FR-3419 — el contrato documentado", () => {
   it("TC-AGT-192e: todos los códigos de rechazo que el servidor emite están documentados", () => {
     // @aitri-tc TC-AGT-192e
     const doc = leer("docs/agent-api.md");
-    expect(AGENT_ERROR_CODES).toHaveLength(16);
+    // 17 desde ingreso-en-ciclo-futuro (FR-3505): `period_not_allowed`.
+    expect(AGENT_ERROR_CODES).toHaveLength(17);
     const tabla = doc.slice(doc.indexOf("## Errors"));
     const faltan = AGENT_ERROR_CODES.filter((c) => !tabla.includes(`| \`${c}\` |`));
     expect(faltan).toEqual([]);

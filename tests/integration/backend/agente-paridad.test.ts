@@ -280,7 +280,8 @@ describe("NFR-3410 / NFR-3411 / NFR-3412 — seguridad de la superficie", () => 
   it("TC-AGT-250f: cuerpo con campos de más, tipos erróneos o demasiado grande", async () => {
     // @aitri-tc TC-AGT-250f
     const c = await cuenta("admin@admin.com");
-    const conPeriodo = await registrar(c, { ...gasto("L1"), period: OCT });
+    // Desde ingreso-en-ciclo-futuro (FR-3505) `period` es un campo del contrato; el campo de más es otro.
+    const conPeriodo = await registrar(c, { ...gasto("L1"), periodo: OCT });
     const tiposMalos = await registrar(c, { type: "expense", target: null, amount: ["50000"], date: "2026-10-10", ref: "L2" });
     for (const res of [conPeriodo, tiposMalos]) {
       expect(res.status).toBe(422);

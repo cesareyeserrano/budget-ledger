@@ -7,7 +7,7 @@
  * Dependencies: zod, @/domain/validation
  */
 import { z } from "zod";
-import { MOVEMENT_DATE, amountSchema } from "@/domain/validation";
+import { MOVEMENT_DATE, PERIOD_KEY, amountSchema } from "@/domain/validation";
 
 /** Longitud máxima de un id de nodo o de un extremo De→A. */
 export const AGENT_ID_MAX = 64;
@@ -34,12 +34,19 @@ const nodeId = z.string().min(1).max(AGENT_ID_MAX).refine(textoLimpio, MSG_TEXTO
 const ref = z.string().min(1).max(AGENT_REF_MAX).refine(textoLimpio, MSG_TEXTO);
 const note = z.string().max(AGENT_NOTE_MAX).refine(textoLimpio, MSG_TEXTO).nullable().optional();
 
-/** Registrar un gasto o un ingreso. El periodo NO viaja: lo deriva el servidor de la fecha. */
+/**
+ * Registrar un gasto o un ingreso. Sin `period`, el servidor lo deriva de la fecha (FR-3408). Con él,
+ * el servidor lo valida con la regla única (FR-3501, FR-3505): para un ingreso, el de su fecha o uno
+ * posterior; para un gasto, solo el de su fecha.
+ */
 const gastoOIngreso = z
-  .object({ type: z.enum(["expense", "income"]), target: nodeId, amount: amountSchema, date: MOVEMENT_DATE, note, ref })
+  .object({
+    type: z.enum(["expense", "income"]), target: nodeId, amount: amountSchema, date: MOVEMENT_DATE,
+    period: PERIOD_KEY.optional(), note, ref,
+  })
   .strict();
 
-/** Registrar una operación de bolsillo: reservar, sacar o mover (extremos De→A). */
+/** Registrar una operación de bolsillo: reservar, sacar o mover (extremos De→A). Sin `period`: va por su fecha. */
 const bolsillo = z
   .object({ type: z.literal("transfer"), from: nodeId, to: nodeId, amount: amountSchema, date: MOVEMENT_DATE, note, ref })
   .strict();
@@ -47,17 +54,19 @@ const bolsillo = z
 /**
  * Cuerpo de POST /api/agent/v1/movements.
  * @aitri-trace FR-ID: FR-3408, US-ID: US-3408, AC-ID: AC-3408c, TC-ID: TC-AGT-085f, TC-AGT-036f, TC-AGT-094f
+ * @aitri-trace FR-ID: FR-3505, US-ID: US-3505, AC-ID: AC-3505d, TC-ID: TC-ICF-043f, TC-ICF-113h, TC-ICF-114e
  */
 export const agentMovementSchema = z.union([gastoOIngreso, bolsillo]);
 export type AgentMovementInput = z.infer<typeof agentMovementSchema>;
 
 /**
- * Cuerpo de PATCH /api/agent/v1/movements/{key}: al menos un campo, y solo estos cuatro. Ni el
- * periodo ni la referencia se pueden cambiar.
+ * Cuerpo de PATCH /api/agent/v1/movements/{key}: al menos un campo, y solo estos cinco. La referencia
+ * no se puede cambiar; el periodo sí (FR-3506), con la regla única.
  * @aitri-trace FR-ID: FR-3411, US-ID: US-3411, AC-ID: AC-3411c, TC-ID: TC-AGT-116f
+ * @aitri-trace FR-ID: FR-3506, US-ID: US-3506, AC-ID: AC-3506a, TC-ID: TC-ICF-054e
  */
 export const agentPatchSchema = z
-  .object({ amount: amountSchema.optional(), date: MOVEMENT_DATE.optional(), note, target: nodeId.optional() })
+  .object({ amount: amountSchema.optional(), date: MOVEMENT_DATE.optional(), note, target: nodeId.optional(), period: PERIOD_KEY.optional() })
   .strict()
   .refine((p) => Object.keys(p).length > 0, "Nada que cambiar");
 export type AgentPatchInput = z.infer<typeof agentPatchSchema>;

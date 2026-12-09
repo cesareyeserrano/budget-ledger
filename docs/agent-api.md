@@ -78,7 +78,9 @@ an agent that keeps hammering while limited (more than the limit per minute) nev
   "from": null,
   "to": null,
   "ref": "L300",
-  "agent": { "id": "agt_example", "name": "Agent-L" }
+  "agent": { "id": "agt_example", "name": "Agent-L" },
+  "datePeriod": "2026-10",
+  "openingCycle": null
 }
 ```
 
@@ -87,6 +89,16 @@ an agent that keeps hammering while limited (more than the limit per minute) nev
 - `from` / `to`: only for `transfer` — a pocket id or `"@disponible"` (the available balance).
 - `ref` and `agent`: `null` for a movement the owner registered by hand.
 - `amount` is always an integer, in the account's currency unit.
+- `period`: where the movement **counts**. Usually the period of its date; an income can count in a
+  later one (see `POST` and `PATCH`).
+- `datePeriod`: the period of its `date` with the account's calendar (`null` without a date). When
+  `period` is later than `datePeriod`, the income was moved forward on purpose.
+- `openingCycle`: for an **income** whose date falls in the early-payday window, the cycle that
+  opens with that payday — the cycle the owner may want it counted in; otherwise `null`. The window is
+  the **3 business days** before the cycle starts, plus any weekend days and Colombian public holidays
+  in between (if the 21st is a Monday holiday, it starts on the Wednesday before). Always `null` in
+  calendar-month mode and for expenses and pocket operations. Use it to know **when to ask** the
+  owner «does this count in the cycle that opens?» — never compute cycles yourself.
 
 ## Operations
 
@@ -143,8 +155,14 @@ A pocket operation — reserve, withdraw or move:
 | a pocket | `@disponible` | **withdraw** |
 | a pocket | another pocket | **move** |
 
-- **The period is never sent.** The server derives it from `date` with the account's own calendar
-  (calendar month, or pay cycle). A movement always lands in the period of its date.
+- **`period` is optional.** Without it the server derives it from `date` with the account's own
+  calendar (calendar month, or pay cycle): the movement lands in the period of its date.
+- With `period` (`YYYY-MM`, or a transition key `YYYY-MMt` that exists in the account's calendar),
+  an **income** counts in that period: the period of its date or **any later one**, never an earlier
+  one. The bank date in `date` is kept as is. To count a salary paid early in the cycle that opens,
+  send the `openingCycle` value of the movement. An expense accepts only the period of its date.
+  A pocket operation does not accept `period` at all (`422 invalid_payload`).
+  Anything else answers `422 period_not_allowed`, with `error.detail` `{ datePeriod, period }`.
 - `date`: `YYYY-MM-DD` (a time, `YYYY-MM-DDTHH:mm`, is accepted too). The period comes from the
   **day as written**, with no time-zone conversion: send the local day of the transaction, never a
   UTC timestamp — `2026-11-01T00:30:00Z` lands in November even if it was still 31 October locally.
@@ -163,7 +181,7 @@ transaction id plus the account. It is unique per account among the movements th
 | Situation | Answer |
 |---|---|
 | No movement has that `ref` | `201`, created |
-| A movement has that `ref` and the same type, leaf (or `from`/`to`), amount and date | `200` with the existing movement. Nothing is written. The note is not compared. |
+| A movement has that `ref` and the same type, leaf (or `from`/`to`), amount and date — and, if the body sends `period`, the same period | `200` with the existing movement. Nothing is written. The note is not compared; without `period` in the body, the period is not compared either. |
 | A movement has that `ref` with different content | `409 reference_conflict`, with the existing movement in `error.detail.movement` |
 
 So a retry after a network error is safe: send the same body again. Two simultaneous requests with
@@ -183,8 +201,15 @@ retry a movement the owner may have had time to review.
 { "amount": 45000 }
 ```
 
-At least one of `amount`, `date`, `note`, `target`. Nothing else: the period and the reference cannot
-be changed. Answers `200` with `{ "movement": …, "revision": n }`.
+At least one of `amount`, `date`, `note`, `target`, `period`. Nothing else: the reference cannot be
+changed. Answers `200` with `{ "movement": …, "revision": n }`.
+
+- `period` alone is a valid body: `{ "period": "2026-12" }` moves an income to the cycle that opens
+  (or to any later period, or back to the period of its date) without touching its date. Same rule
+  as `POST`; a period that does not fit answers `422 period_not_allowed`.
+- Without `period`, changing the `date` of an income that counts in a later period **keeps** that
+  period while it is still the period of the new date or later; otherwise the income moves to the
+  period of the new date. Changing only `amount`, `note` or `target` never moves it.
 
 - **Only movements recorded by an agent.** A movement the owner registered by hand answers `404`.
 - A pocket operation cannot be corrected (`422 unsupported_type`): undo it and record it again.
@@ -282,6 +307,7 @@ A rejected write changes nothing: no movement, no cell, no revision.
 | `negative_cell` | 422 | The change would leave a cell below zero. |
 | `cell_movement_mismatch` | 422 | The change would leave a cell different from the sum of its movements. |
 | `cell_already_changed` | 422 | Undoing a reserve whose cell the owner already lowered in the app. |
+| `period_not_allowed` | 422 | The `period` sent does not fit the movement: an income counts in the period of its date or a later one; an expense only in the period of its date; or the period does not exist in the account's calendar. On `POST`, `error.detail` is `{ datePeriod, period }`. |
 | `internal_error` | 500 | Unexpected failure. Nothing was written; retry with the same `ref`. |
 
 ## What the agent cannot do

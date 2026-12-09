@@ -22,7 +22,8 @@ type Cal = ReturnType<typeof useCalendar>;
  * @param date Fecha escrita, «YYYY-MM-DDTHH:mm».
  * @param proposal Ciclo que abre el pago (lo que devuelve `proposeOpeningCycle`).
  * @param datePeriod Ciclo de la fecha: la opción «Mantener en …».
- * @param value true si se cuenta en el ciclo que abre.
+ * @param value true si se cuenta en el ciclo que abre; false si en el de su fecha; null si en otro
+ *   periodo posterior elegido en «Cuenta en» (FR-3502): ninguna de las dos opciones queda marcada.
  * @param onChange Recibe la elección.
  * @param testIdPrefix Prefijo de los testids; vacío en el registro, «edit-» en los editores.
  * @throws Nunca.
@@ -36,7 +37,7 @@ export function OpeningCycleChoice({
   date: string;
   proposal: PeriodKey;
   datePeriod: PeriodKey;
-  value: boolean;
+  value: boolean | null;
   onChange: (countInOpening: boolean) => void;
   testIdPrefix?: string;
 }) {
@@ -47,12 +48,12 @@ export function OpeningCycleChoice({
         <span>Este ingreso cae {proposalDays(cal, date, proposal)} antes de tu día de pago ({anchorDayOf(cal)}). ¿Es el salario que abre {periodMonthLabel(monthOf(proposal))}?</span>
       </p>
       <div role="radiogroup" aria-label="Ciclo del ingreso" className="flex flex-col gap-1 sm:inline-flex sm:flex-row sm:overflow-hidden sm:rounded-(--radius-sm) sm:border sm:border-border">
-        <button type="button" role="radio" aria-checked={!value} data-testid={`${testIdPrefix}proposal-keep`} onClick={() => onChange(false)}
-          className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${!value ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
+        <button type="button" role="radio" aria-checked={value === false} data-testid={`${testIdPrefix}proposal-keep`} onClick={() => onChange(false)}
+          className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${value === false ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
           Mantener en {periodMonthLabel(monthOf(datePeriod))}
         </button>
-        <button type="button" role="radio" aria-checked={value} data-testid={`${testIdPrefix}proposal-accept`} onClick={() => onChange(true)}
-          className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${value ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
+        <button type="button" role="radio" aria-checked={value === true} data-testid={`${testIdPrefix}proposal-accept`} onClick={() => onChange(true)}
+          className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${value === true ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
           Contar en {periodMonthLabel(monthOf(proposal))} · {cal.rangeLabel(proposal)}
         </button>
       </div>

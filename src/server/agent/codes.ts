@@ -10,6 +10,6 @@
 export const AGENT_ERROR_CODES = [
   "unauthorized", "not_found", "rate_limited", "payload_too_large", "invalid_payload", "invalid_target",
   "invalid_period", "invalid_date", "closed_period_violation", "domain_rule_violation", "reference_conflict",
-  "unsupported_type", "negative_cell", "cell_movement_mismatch", "cell_already_changed", "internal_error",
+  "unsupported_type", "negative_cell", "cell_movement_mismatch", "cell_already_changed", "period_not_allowed", "internal_error",
 ] as const;
 export type AgentErrorCode = (typeof AGENT_ERROR_CODES)[number];
