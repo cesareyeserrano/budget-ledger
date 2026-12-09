@@ -1298,9 +1298,13 @@
         {
           "at": "2026-12-09T14:13:48.968Z",
           "text": "2026-12-09: la parte de la app esta hecha como bugs (decision de Cesar): BG-110 (los editores de escritorio y movil ofrecen contar el ingreso en el ciclo que abre, FR-2406) y BG-099 (editarlo con el ciclo anterior cerrado), commit 80ed500. Falta la puerta del agente (countInOpeningCycle en POST/PATCH, cambia FR-3408) y que T-Agent pregunte: ambas como feature."
+        },
+        {
+          "at": "2026-12-09T22:31:10.032Z",
+          "text": "2026-12-09: parte 2 hecha como feature ingreso-en-ciclo-futuro (commits 5fab467..948fd3e en develop): period opcional en POST/PATCH del agente, datePeriod y openingCycle en cada movimiento, selector Cuenta en en la app, ventana en 3 dias habiles con festivos de Colombia, y un ingreso puede contar en cualquier ciclo posterior (decision de Cesar). Falta la parte 3 (T-Agent pregunta y manda period) y corregir L078 en UAT."
         }
       ],
-      "updatedAt": "2026-12-09T14:13:48.968Z"
+      "updatedAt": "2026-12-09T22:31:10.032Z"
     },
     {
       "id": "BL-098",
