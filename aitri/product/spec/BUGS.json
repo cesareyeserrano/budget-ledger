@@ -9012,7 +9012,7 @@
       "actual_result": "movementEditVerdict.ts:115-123 recalcula el periodo desde la fecha; con countInOpeningCycle el periodo guardado es el siguiente, asi que una edicion sin cambio de fecha se juzga como mudanza a un ciclo cerrado (canSave=false). Tomar el periodo de dry.state, o movement.period si la fecha no cambia. Va con BL-097.",
       "environment": "develop @ 60597dc",
       "severity": "medium",
-      "status": "fixed",
+      "status": "verified",
       "fr": null,
       "tc_reference": null,
       "phase_detected": null,
@@ -9020,7 +9020,7 @@
       "evidence": "aitri/product/spec/AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BUG-37",
       "reported_by": "aitri audit 2026-12-03",
       "created_at": "2026-12-08T18:11:36.003Z",
-      "updated_at": "2026-12-09T13:41:11.363Z",
+      "updated_at": "2026-12-09T14:13:48.788Z",
       "resolution": "Los editores (MovementEditor y MovementEditScreen) hacen la pregunta del pago adelantado con OpeningCycleChoice; editMovement aplica countInOpeningCycle sin cambio de fecha y movementEditVerdict resuelve el periodo con la misma regla. Regresion: tests/domain/bg-099-110-ingreso-en-el-ciclo-que-abre.test.ts y tests/integration/bg-110-editores-ofrecen-el-ciclo-que-abre.test.ts.",
       "fix_commit_sha": "80ed5009f23132491d8fe120483b055a1b7734f8",
       "fix_at": "2026-12-09T13:41:11.363Z"
@@ -9234,7 +9234,7 @@
       "actual_result": "Solo Register ofrece la propuesta al crear. MovementEditor (escritorio) y MovementEditScreen (movil) no la muestran, y editMovement (adjust.ts:362-371) solo aplica countInOpeningCycle si cambia la fecha. Un ingreso registrado por fecha (p. ej. por T-Agent) no se puede pasar al ciclo que abre desde la app. Ver BL-097 y BG-099.",
       "environment": "develop @ 09aa8de",
       "severity": "medium",
-      "status": "fixed",
+      "status": "verified",
       "fr": null,
       "tc_reference": null,
       "phase_detected": null,
@@ -9242,7 +9242,7 @@
       "evidence": "aitri/features/ciclos/spec/01_REQUIREMENTS.json FR-2406; backlog BL-097",
       "reported_by": "sesion 2026-12-09",
       "created_at": "2026-12-09T13:35:03.035Z",
-      "updated_at": "2026-12-09T13:41:11.441Z",
+      "updated_at": "2026-12-09T14:13:48.856Z",
       "resolution": "Los editores (MovementEditor y MovementEditScreen) hacen la pregunta del pago adelantado con OpeningCycleChoice; editMovement aplica countInOpeningCycle sin cambio de fecha y movementEditVerdict resuelve el periodo con la misma regla. Regresion: tests/domain/bg-099-110-ingreso-en-el-ciclo-que-abre.test.ts y tests/integration/bg-110-editores-ofrecen-el-ciclo-que-abre.test.ts.",
       "fix_commit_sha": "80ed5009f23132491d8fe120483b055a1b7734f8",
       "fix_at": "2026-12-09T13:41:11.441Z"
@@ -9256,7 +9256,7 @@
       "actual_result": "tests/e2e/cierre-de-mes.spec.ts:216 calcula siguiente = P(AHORA.getMonth() + 2) y P no pasa de ano: en diciembre da 2026-13, el PUT responde 422 invalid_payload y la prueba falla con sus reintentos. Hizo caer el verify-run de la raiz del 2026-12-09 (exit 1 sin TC de la raiz en rojo).",
       "environment": "develop @ 80ed500, 2026-12-09",
       "severity": "low",
-      "status": "open",
+      "status": "verified",
       "fr": null,
       "tc_reference": null,
       "phase_detected": null,
@@ -9264,8 +9264,10 @@
       "evidence": "test-results/cierre-de-mes-TC-CDM-094e-*/error-context.md",
       "reported_by": "sesion 2026-12-09",
       "created_at": "2026-12-09T13:57:48.934Z",
-      "updated_at": "2026-12-09T13:57:48.934Z",
-      "resolution": null
+      "updated_at": "2026-12-09T14:13:48.913Z",
+      "resolution": "tests/e2e/cierre-de-mes.spec.ts calcula el mes siguiente con Date (pasa a enero del ano siguiente). cierre-de-mes.spec.ts 13/13 el 2026-12-09.",
+      "fix_commit_sha": "58594a3770a0a3aa9033d4e078493a55126f282c",
+      "fix_at": "2026-12-09T13:58:34.082Z"
     }
   ]
 }

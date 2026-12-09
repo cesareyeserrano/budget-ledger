@@ -1294,9 +1294,13 @@
         {
           "at": "2026-12-08T18:12:10.950Z",
           "text": "Auditoria 2026-12-03: (a) BG-099 va con esta entrada: un ingreso ya contado en el ciclo que abre no se puede editar una vez cerrado el ciclo anterior (movementEditVerdict.ts:115-123). (b) Al implementar B, el PATCH del agente tambien debe aceptar countInOpeningCycle: hoy agentPatchSchema no lo tiene y corregir la fecha devuelve el ingreso al ciclo de su fecha (adjust.ts:367-368)."
+        },
+        {
+          "at": "2026-12-09T14:13:48.968Z",
+          "text": "2026-12-09: la parte de la app esta hecha como bugs (decision de Cesar): BG-110 (los editores de escritorio y movil ofrecen contar el ingreso en el ciclo que abre, FR-2406) y BG-099 (editarlo con el ciclo anterior cerrado), commit 80ed500. Falta la puerta del agente (countInOpeningCycle en POST/PATCH, cambia FR-3408) y que T-Agent pregunte: ambas como feature."
         }
       ],
-      "updatedAt": "2026-12-08T18:12:10.950Z"
+      "updatedAt": "2026-12-09T14:13:48.968Z"
     },
     {
       "id": "BL-098",
