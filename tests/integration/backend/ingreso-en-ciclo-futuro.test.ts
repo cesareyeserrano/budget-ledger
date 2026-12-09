@@ -224,8 +224,8 @@ describe("FR-3505 · el agente registra con periodo", () => {
 
   it("TC-ICF-047e: paridad: el mismo ingreso por el agente y por el navegador da las mismas cifras", async () => {
     // @aitri-tc TC-ICF-047e
-    const a = await cuenta("a@ejemplo.com");
-    const b = await cuenta("b@ejemplo.com");
+    const a = await cuenta("a@example.com");
+    const b = await cuenta("b@example.com");
     await creado(a, ingreso("L904", "2026-11-19", { period: "2026-12" }));
     const res = await apiMovsPOST(apiReq("/api/v1/movements", {
       method: "POST", cookie: b.cookie, origin: ORIGIN,
@@ -490,8 +490,8 @@ describe("Regresiones de las puertas (NFR-3501, 3503-3508)", () => {
 
   it("TC-ICF-122h: el periodo solo afecta a la cuenta del token", async () => {
     // @aitri-tc TC-ICF-122h
-    const a = await cuenta("a@ejemplo.com");
-    const b = await cuenta("b@ejemplo.com");
+    const a = await cuenta("a@example.com");
+    const b = await cuenta("b@example.com");
     const antesB = await volcado(b.userId);
     await creado(a, ingreso("L960", "2026-11-19", { period: "2026-12" }));
     expect(await celda(a.userId, "c-salario", "2026-12")).toBe(5_000_000);
@@ -523,8 +523,8 @@ describe("Regresiones de las puertas (NFR-3501, 3503-3508)", () => {
 
   it("TC-ICF-125e: cambiar el periodo de un movimiento de otro usuario: 404", async () => {
     // @aitri-tc TC-ICF-125e
-    const a = await cuenta("a@ejemplo.com");
-    const b = await cuenta("b@ejemplo.com");
+    const a = await cuenta("a@example.com");
+    const b = await cuenta("b@example.com");
     const idA = await ingresoManual(a, "2026-11", "2026-11-10T12:00");
     const antes = await volcado(a.userId);
     const res = await patchNavegador(a, idA, { period: "2026-12" }, b.cookie);
