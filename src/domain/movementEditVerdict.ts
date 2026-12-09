@@ -13,7 +13,7 @@ import {
   type DeleteMovementResult, type EditResult, type MovementPatch, type NegativeCell,
 } from "./adjust";
 import { isClosed } from "./closure";
-import type { Calendar } from "./cycles";
+import { countsInOpeningCycle, proposeOpeningCycle, type Calendar } from "./cycles";
 import { CELL_NOTE_MAX } from "./reserve";
 import type { LedgerState, Movement, PeriodKey } from "./types";
 
@@ -26,6 +26,11 @@ export interface MovementDraft {
   date: string;
   /** Id de la hoja destino. */
   target: string;
+  /**
+   * FR-2406: contar el ingreso en el ciclo que abre su día de pago. Solo pesa si la fecha escrita cae
+   * en la ventana del pago adelantado. Sin él, se conserva lo que el movimiento ya tiene.
+   */
+  countInOpening?: boolean;
 }
 
 /** Motivos de rechazo del ensayo que NO son una celda negativa. */
@@ -46,8 +51,17 @@ interface VerdictBase {
   negative: NegativeCell | null;
   /** Otro motivo de rechazo del ensayo, o null. */
   otherReject: OtherReject | null;
-  /** Periodo al que corresponde la fecha escrita; null si no cae en ninguno. */
+  /**
+   * Periodo en el que quedaría el movimiento: el de la fecha escrita, o el ciclo que abre si el
+   * ingreso se cuenta ahí (FR-2406). null si la fecha no cae en ningún periodo.
+   */
   targetPeriod: PeriodKey | null;
+  /** Periodo de la fecha escrita, sin la propuesta; null si no cae en ninguno. */
+  datePeriod: PeriodKey | null;
+  /** FR-2406: el ciclo que abre el pago, si la fecha escrita cae en su ventana; si no, null. */
+  openingProposal: PeriodKey | null;
+  /** FR-2406: con la propuesta a la vista, si el ingreso quedaría contado en el ciclo que abre. */
+  countsInOpening: boolean;
   /** Periodo al que PASARÍA el movimiento si cambia; null si se queda donde está. */
   movesTo: PeriodKey | null;
   /** El periodo de destino está cerrado. */
@@ -98,11 +112,27 @@ export function movementEditVerdict(
   const amountOk =
     draft.amount !== "" && !amountError && Number.isInteger(amount) && (erase || (isAdjustment ? amount !== 0 : amount >= 1));
 
+  // FR-2406 / BG-099 / BG-110. El periodo NO se rederiva de la fecha a ciegas: un ingreso contado en el
+  // ciclo que abre tiene su fecha en el ciclo anterior, y rederivarlo lo daba por «mudanza» aunque nadie
+  // tocara la fecha (con ese ciclo cerrado, ni el monto se podía corregir). Se resuelve con la misma regla
+  // que aplica `editMovement`: con propuesta, cuenta la elección; sin ella, la fecha manda.
+  let datePeriod: PeriodKey | null = null;
+  try {
+    datePeriod = cal.periodForDate(draft.date);
+  } catch {
+    datePeriod = null;
+  }
+  const openingProposal = datePeriod !== null ? proposeOpeningCycle(cal, movement.type, draft.date) : null;
+  const sameDate = draft.date === movement.date;
+  const choice = draft.countInOpening ?? (sameDate && countsInOpeningCycle(cal, movement));
+  const countsInOpening = openingProposal !== null && choice;
+
   const patch: MovementPatch = {
     amount,
     note: draft.note.trim() === "" ? null : draft.note,
     date: draft.date,
     ...(draft.target !== movement.target ? { catId: draft.target } : {}),
+    ...(openingProposal !== null ? { countInOpeningCycle: countsInOpening } : {}),
   };
 
   const dry = amountOk && !noteTooLong
@@ -112,18 +142,16 @@ export function movementEditVerdict(
   const negative = rejected && rejected.rejected === "negative_cell" ? rejected.cells[0] : null;
   const otherReject = rejected && rejected.rejected !== "negative_cell" ? rejected.rejected : null;
 
-  let targetPeriod: PeriodKey | null = null;
-  try {
-    targetPeriod = cal.periodForDate(draft.date);
-  } catch {
-    targetPeriod = null;
-  }
+  // El mismo periodo que dejaría `editMovement`: con propuesta, la elección; sin ella y con la misma
+  // fecha, el que ya tiene; con otra fecha, el de esa fecha.
+  const targetPeriod: PeriodKey | null =
+    openingProposal !== null ? (countsInOpening ? openingProposal : datePeriod) : sameDate ? movement.period : datePeriod;
   const changesPeriod = targetPeriod !== null && targetPeriod !== movement.period;
   const targetClosed = targetPeriod !== null && changesPeriod && isClosed(state.closure, targetPeriod);
   const canSave = amountOk && !noteTooLong && !targetClosed && dry !== null && !("rejected" in dry);
 
   const base: VerdictBase = {
-    amount, amountError, noteTooLong, patch, negative, otherReject, targetPeriod,
+    amount, amountError, noteTooLong, patch, negative, otherReject, targetPeriod, datePeriod, openingProposal, countsInOpening,
     movesTo: changesPeriod ? targetPeriod : null, targetClosed, canSave,
   };
   if (!amountOk) return { ...base, kind: "invalid", reason: "amount", dry: null };

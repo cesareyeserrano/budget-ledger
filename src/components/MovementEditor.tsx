@@ -11,13 +11,14 @@
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CalendarClock, TriangleAlert } from "lucide-react";
-import { CELL_NOTE_MAX, formatDay, isLeaf, movementEditVerdict, periodLabel } from "@/domain";
+import { CELL_NOTE_MAX, countsInOpeningCycle, formatDay, isLeaf, movementEditVerdict, periodLabel } from "@/domain";
 import type { Movement, PeriodKey } from "@/domain/types";
 import { useActivePeriods, useCalendar, useLedgerStore } from "@/state/store";
 import { money, textoBorradoNegativo } from "./format";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { amountChars } from "@/lib/money";
+import { OpeningCycleChoice } from "./register/OpeningCycleChoice";
 
 const DateCalendar = dynamic(() => import("./register/DateCalendar"), { ssr: false });
 
@@ -54,6 +55,9 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
   const [fecha, setFecha] = useState(movement.date ?? `${month}-01T12:00`);
   const [destino, setDestino] = useState(movement.target);
   const [abierto, setAbierto] = useState(false);
+  // FR-2406 / BG-110: editar un ingreso de la ventana del pago adelantado vuelve a hacer la pregunta del
+  // registro. Arranca con lo que el movimiento ya tiene, para que abrir y guardar no lo mueva.
+  const [enApertura, setEnApertura] = useState(() => countsInOpeningCycle(cal, movement));
 
   /** Las hojas del MISMO tipo: un gasto no se convierte en ingreso cambiándole la categoría. */
   const hojas = useMemo(
@@ -65,7 +69,7 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
   // que la pantalla de edición del teléfono decida con la misma función (presupuesto-movil, ADR-03):
   // monto entero (BG-076), cero = eliminar (FR-2505), la mutación real corrida en seco, y el destino
   // cerrado (FR-2507).
-  const v = movementEditVerdict(data, movement, { amount: monto, note: nota, date: fecha, target: destino }, cal, periods);
+  const v = movementEditVerdict(data, movement, { amount: monto, note: nota, date: fecha, target: destino, countInOpening: enApertura }, cal, periods);
   const errorMonto = v.amountError;
   const notaLarga = v.noteTooLong;
   const eliminar = monto !== "" && v.amount === 0;
@@ -178,6 +182,11 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
         <span data-testid="edit-note-counter" className="tabular self-end text-caption" style={{ color: notaLarga ? "var(--error)" : "var(--fg-muted)" }}>
           {nota.length}/{CELL_NOTE_MAX}
         </span>
+      )}
+
+      {v.openingProposal && v.datePeriod && (
+        <OpeningCycleChoice cal={cal} date={fecha} proposal={v.openingProposal} datePeriod={v.datePeriod}
+          value={v.countsInOpening} onChange={setEnApertura} testIdPrefix="edit-" />
       )}
 
       {destinoCerrado && destinoPeriodo && (

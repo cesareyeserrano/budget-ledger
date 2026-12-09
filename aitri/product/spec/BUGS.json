@@ -9222,6 +9222,26 @@
       "created_at": "2026-12-08T18:11:36.887Z",
       "updated_at": "2026-12-08T18:11:36.887Z",
       "resolution": null
+    },
+    {
+      "id": "BG-110",
+      "title": "El editor de movimientos no ofrece contar un ingreso en el ciclo que abre (FR-2406)",
+      "description": "",
+      "steps_to_reproduce": [],
+      "expected_result": "FR-2406 (feature ciclos), tercer criterio: editar un ingreso fechado en la ventana de 3 dias antes del dia de pago vuelve a ofrecer la propuesta de contarlo en el ciclo que abre.",
+      "actual_result": "Solo Register ofrece la propuesta al crear. MovementEditor (escritorio) y MovementEditScreen (movil) no la muestran, y editMovement (adjust.ts:362-371) solo aplica countInOpeningCycle si cambia la fecha. Un ingreso registrado por fecha (p. ej. por T-Agent) no se puede pasar al ciclo que abre desde la app. Ver BL-097 y BG-099.",
+      "environment": "develop @ 09aa8de",
+      "severity": "medium",
+      "status": "open",
+      "fr": null,
+      "tc_reference": null,
+      "phase_detected": null,
+      "detected_by": "manual",
+      "evidence": "aitri/features/ciclos/spec/01_REQUIREMENTS.json FR-2406; backlog BL-097",
+      "reported_by": "sesion 2026-12-09",
+      "created_at": "2026-12-09T13:35:03.035Z",
+      "updated_at": "2026-12-09T13:35:03.035Z",
+      "resolution": null
     }
   ]
 }

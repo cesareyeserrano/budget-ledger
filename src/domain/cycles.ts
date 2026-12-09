@@ -409,6 +409,29 @@ export function proposeOpeningCycle(cal: Calendar, type: NodeType, iso: string):
 }
 
 /**
+ * FR-2406. ¿El movimiento YA está contado en el ciclo que abre? Es un ingreso cuya fecha cae en la
+ * ventana del pago adelantado y cuyo periodo es el ciclo siguiente al de esa fecha. Los editores
+ * arrancan su elección con esto, para que abrir y guardar sin tocar nada no lo devuelva a su fecha.
+ *
+ * @param cal Calendario vigente.
+ * @param mv Movimiento (tipo, periodo y fecha).
+ * @returns true si el periodo guardado es la propuesta de su fecha; false en cualquier otro caso.
+ * @throws Nunca: una fecha fuera del calendario cuenta como «no».
+ *
+ * @aitri-trace FR-ID: FR-2406, US-ID: US-2406, TC-ID: BG-110
+ */
+export function countsInOpeningCycle(
+  cal: Calendar, mv: Pick<Movement, "type" | "period"> & { date?: string | undefined }
+): boolean {
+  if (!mv.date) return false;
+  try {
+    return cal.periodForDate(mv.date) !== mv.period && proposeOpeningCycle(cal, mv.type, mv.date) === mv.period;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * FR-2405 / RV-01 / RV-02. El periodo de un movimiento es válido si es el de su fecha, o el ciclo
  * que abre (FR-2406) para un ingreso dentro de la ventana. Sin fecha: válido solo en modo mes.
  *

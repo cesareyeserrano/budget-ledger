@@ -359,7 +359,10 @@ export function editMovement(
 
   const date = patch.date ?? mv.date;
   let period = mv.period;
-  if (date !== undefined && date !== mv.date) {
+  // El periodo se recalcula si cambia la fecha O si el parche dice dónde contar el ingreso. Antes solo
+  // con la fecha: un ingreso registrado por su fecha no se podía pasar al ciclo que abre sin tocarla,
+  // y FR-2406 pide que editarlo vuelva a ofrecer la propuesta (BG-110).
+  if (date !== undefined && (date !== mv.date || patch.countInOpeningCycle !== undefined)) {
     let derivado: PeriodKey | null = null;
     try { derivado = cal.periodForDate(date); } catch { derivado = null; }
     // FR-2406: un ingreso fechado en la ventana de pago puede contarse en el ciclo que abre, si el

@@ -8,8 +8,6 @@ import { parsePesos } from "@/lib/money";
 import { nowForInput, periodKeyFromDate } from "@/lib/date";
 import { proposeOpeningCycle } from "@/domain/cycles";
 import { movementTargetOk } from "@/domain/mutations";
-import { periodMonthLabel, monthOf } from "@/domain/periods";
-import { Info } from "lucide-react";
 import { cycleLabel } from "../cycleText";
 import { money } from "@/components/format";
 import { blockMessage } from "@/components/reserveText";
@@ -18,6 +16,7 @@ import { TypeToggle } from "./TypeToggle";
 import { CategoryRow, type LeafSelection } from "./CategoryRow";
 import { ReserveRow, type ReserveEnds } from "./ReserveRow";
 import { DateTimeField } from "./DateTimeField";
+import { OpeningCycleChoice } from "./OpeningCycleChoice";
 import { NoteField } from "./NoteField";
 import { SaveButton } from "./SaveButton";
 import { ConfirmOverlay } from "./ConfirmOverlay";
@@ -220,39 +219,12 @@ export function Register() {
         </p>
       )}
       {proposal && !outOfRange && (
-        <div data-testid="opening-proposal" className="flex flex-col gap-2 rounded-(--radius-sm) border border-border-strong p-3">
-          <p className="caption flex items-start gap-2 text-fg-secondary">
-            <Info size={14} data-icon="info" className="mt-0.5 shrink-0" aria-hidden />
-            <span>Este ingreso cae {proposalDays(cal, date, proposal)} antes de tu día de pago ({anchorDayOf(cal)}). ¿Es el salario que abre {periodMonthLabel(monthOf(proposal))}?</span>
-          </p>
-          <div role="radiogroup" aria-label="Ciclo del ingreso" className="flex flex-col gap-1 sm:inline-flex sm:flex-row sm:overflow-hidden sm:rounded-(--radius-sm) sm:border sm:border-border">
-            <button type="button" role="radio" aria-checked={!countInOpening} data-testid="proposal-keep" onClick={() => setCountInOpening(false)}
-              className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${!countInOpening ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
-              Mantener en {periodMonthLabel(monthOf(derivedPeriod ?? month))}
-            </button>
-            <button type="button" role="radio" aria-checked={countInOpening} data-testid="proposal-accept" onClick={() => setCountInOpening(true)}
-              className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${countInOpening ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
-              Contar en {periodMonthLabel(monthOf(proposal))} · {cal.rangeLabel(proposal)}
-            </button>
-          </div>
-        </div>
+        <OpeningCycleChoice cal={cal} date={date} proposal={proposal} datePeriod={derivedPeriod ?? month}
+          value={countInOpening} onChange={setCountInOpening} />
       )}
       <NoteField value={note} onChange={setNote} />
 
       <SaveButton type={type} disabled={!saveEnabled || confirm !== null} onClick={onSave} />
     </div>
   );
-}
-
-/** «1 día» / «3 días» entre la fecha del ingreso y el inicio del ciclo propuesto (FR-2406). */
-function proposalDays(cal: ReturnType<typeof useCalendar>, iso: string, proposal: string): string {
-  const start = cal.rangeOf(proposal)?.start;
-  if (!start) return "";
-  const n = Math.round((Date.parse(`${start}T00:00:00Z`) - Date.parse(`${iso.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
-  return `${n} ${n === 1 ? "día" : "días"}`;
-}
-/** El día de pago vigente, para el texto de la propuesta. */
-function anchorDayOf(cal: ReturnType<typeof useCalendar>): number | string {
-  const vs = cal.config.versions.filter((v) => v.mode === "cycle");
-  return vs[vs.length - 1]?.anchorDay ?? "";
 }

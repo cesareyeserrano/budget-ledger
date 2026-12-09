@@ -10,7 +10,7 @@
 
 import { useMemo, useState } from "react";
 import { CalendarClock, TriangleAlert } from "lucide-react";
-import { catSubOf, findNode, firstDayOf, formatDay, movementEditVerdict, periodLabel } from "@/domain";
+import { catSubOf, countsInOpeningCycle, findNode, firstDayOf, formatDay, movementEditVerdict, periodLabel } from "@/domain";
 import type { LedgerNode, Movement } from "@/domain/types";
 import { signOf } from "@/domain/sign";
 import { useActivePeriods, useCalendar, useLedgerStore, type MovementEditOutcome } from "@/state/store";
@@ -20,6 +20,7 @@ import { AmountDisplay } from "../register/AmountDisplay";
 import { CategoryRow, type LeafSelection } from "../register/CategoryRow";
 import { DateTimeField } from "../register/DateTimeField";
 import { NoteField } from "../register/NoteField";
+import { OpeningCycleChoice } from "../register/OpeningCycleChoice";
 import { SaveButton } from "../register/SaveButton";
 import { Button } from "../ui/button";
 import { DetailHeader } from "./DetailHeader";
@@ -77,6 +78,8 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
       note: movement.note ?? "",
       date: movement.date ?? `${firstDayOf(movement.period).slice(0, 10)}${NOON}`,
       sel: target ? catSubOf(target) : { catId: movement.catId, subId: movement.subId },
+      // FR-2406 / BG-110: la elección del pago adelantado arranca con lo que el ingreso ya tiene.
+      inOpening: countsInOpeningCycle(cal, movement),
     };
     // Solo al abrir: el borrador no se reinicia cuando el estado cambia por otra pantalla.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,17 +88,18 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
   const [note, setNote] = useState(initial.note);
   const [date, setDate] = useState(initial.date);
   const [sel, setSel] = useState<LeafSelection>(initial.sel);
+  const [inOpening, setInOpening] = useState(initial.inOpening);
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   // Lo tecleado no es un monto (una letra, una coma): el campo lo dice y no se puede guardar.
   const [amountInvalid, setAmountInvalid] = useState(false);
 
   const target = sel.subId ?? sel.catId;
-  const verdict = movementEditVerdict(data, movement, { amount: amountText, note, date, target }, cal, periods);
+  const verdict = movementEditVerdict(data, movement, { amount: amountText, note, date, target, countInOpening: inOpening }, cal, periods);
   const erase = amountText !== "" && verdict.amount === 0;
   const unchanged =
     amountText === initial.amount && note === initial.note && date === initial.date &&
-    target === (initial.sel.subId ?? initial.sel.catId);
+    target === (initial.sel.subId ?? initial.sel.catId) && verdict.countsInOpening === initial.inOpening;
   const canSubmit = verdict.canSave && !unchanged && !amountInvalid;
 
   const done = (message: string) => {
@@ -177,6 +181,12 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
 
         <div data-testid="mb-edit-date">
           <DateTimeField value={date} onChange={touch(setDate)} />
+          {verdict.openingProposal && verdict.datePeriod && (
+            <div className="mt-2">
+              <OpeningCycleChoice cal={cal} date={date} proposal={verdict.openingProposal} datePeriod={verdict.datePeriod}
+                value={verdict.countsInOpening} onChange={touch(setInOpening)} testIdPrefix="mb-edit-" />
+            </div>
+          )}
           {verdict.movesTo && !verdict.targetClosed && (
             <p data-testid="mb-edit-moves" className="caption mt-1.5 flex items-center gap-1.5" style={{ color: "var(--alert-soft)" }}>
               <CalendarClock size={14} strokeWidth={1.5} className="flex-none" aria-hidden />
