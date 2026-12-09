@@ -213,7 +213,10 @@ test("TC-CDM-094e: un mes cerrado SIN datos se pinta como columna cerrada", asyn
   // @aitri-tc TC-CDM-094e
   await page.setViewportSize(DESK);
   const enCurso = P(AHORA.getMonth() + 1);
-  const siguiente = P(AHORA.getMonth() + 2);
+  // BG-111: el mes siguiente pasa de año. Con `P(mes + 2)` diciembre daba «AAAA-13» y el PUT de abajo
+  // respondía 422; la prueba solo caía en diciembre.
+  const sig = new Date(AHORA.getFullYear(), AHORA.getMonth() + 1, 1);
+  const siguiente = `${sig.getFullYear()}-${String(sig.getMonth() + 1).padStart(2, "0")}`;
 
   // Ledger sin NADA en el mes en curso ni antes: es el escenario de BG-001.
   await seedLedger(page, { nodes: NODES, actuals: {}, budgets: {} });
