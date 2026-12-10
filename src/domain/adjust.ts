@@ -7,7 +7,8 @@
 //               con lo que ya suman sus movimientos. Nada aquí escribe ni conoce la UI.
 // Dependencias: ./types, ./periods, ./tree, ./detail (movementSum), ./cycles (Calendar).
 
-import { isValidMovementPeriod, proposeOpeningCycle, type Calendar } from "./cycles";
+import { isDeferred, isValidMovementPeriod, proposeOpeningCycle, type Calendar } from "./cycles";
+import { comparePeriods } from "./periods";
 import { monthOf } from "./periods";
 import type { LedgerState, Movement, PeriodKey } from "./types";
 import { catSubOf, findNode, isLeaf } from "./tree";
@@ -253,6 +254,12 @@ export interface MovementPatch {
   date?: string;
   /** FR-2406: un ingreso fechado en la ventana de pago puede contarse en el ciclo que ABRE. */
   countInOpeningCycle?: boolean;
+  /**
+   * FR-3504 / FR-3506: el periodo donde cuenta el movimiento, elegido explícitamente. Para un ingreso
+   * vale el de su fecha o uno posterior (FR-3501); para lo demás, solo el de su fecha. Manda sobre
+   * `countInOpeningCycle`.
+   */
+  period?: PeriodKey;
   catId?: string;
   subId?: string | null;
 }
@@ -260,7 +267,7 @@ export interface MovementPatch {
 /** Lo que devuelve `editMovement`: el estado nuevo, o el primer motivo por el que no se puede. */
 export type EditResult =
   | { state: LedgerState; deleted?: true }
-  | { rejected: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" }
+  | { rejected: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "period_not_allowed" }
   | { rejected: "negative_cell"; cells: NegativeCell[] };
 
 /** Lo que devuelve `deleteMovement`. (`DeleteResult` a secas ya es de `mutations`: borrar un NODO.) */
@@ -286,9 +293,10 @@ function bumpCell(state: LedgerState, target: string, period: PeriodKey, delta: 
  * Editar un movimiento: monto, nota, fecha y categoría (FR-2505).
  *
  * Resta el monto viejo de su celda, aplica el parche y suma el nuevo en la celda de DESTINO — que
- * puede ser otra hoja (cambió la categoría) u otro periodo (cambió la fecha). El periodo no se
- * recibe: se DERIVA de la fecha con el calendario del dueño, igual que al registrar, para que no
- * existan dos fuentes del mismo dato que puedan discrepar (FR-2405).
+ * puede ser otra hoja (cambió la categoría) u otro periodo (cambió la fecha o se pidió otro). Sin
+ * `patch.period` el periodo se DERIVA de la fecha con el calendario del dueño (FR-2405), salvo que el
+ * ingreso ya estuviera diferido y siga cabiendo (FR-3504); con `patch.period`, se valida con la
+ * regla única (FR-3501).
  *
  * El orden de los rechazos es el del contrato y no es casual: primero lo que ni siquiera identifica
  * al movimiento, después lo que el movimiento ES, y solo al final lo que el cambio PROVOCA. Así el
@@ -306,6 +314,7 @@ function bumpCell(state: LedgerState, target: string, period: PeriodKey, delta: 
  * @throws Nunca.
  *
  * @aitri-trace FR-ID: FR-2505, US-ID: US-2505, AC-ID: AC-2505a, TC-ID: TC-DDC-081h, TC-DDC-084e, TC-DDC-089f, TC-DDC-092f, TC-DDC-097f
+ * @aitri-trace FR-ID: FR-3504, US-ID: US-3504, AC-ID: AC-3504a, TC-ID: TC-ICF-030h, TC-ICF-031h, TC-ICF-032e, TC-ICF-033e, TC-ICF-035f, TC-ICF-036e, TC-ICF-037e
  */
 export function editMovement(
   state: LedgerState, id: string, patch: MovementPatch, cal: Calendar, periods: readonly PeriodKey[]
@@ -359,17 +368,29 @@ export function editMovement(
 
   const date = patch.date ?? mv.date;
   let period = mv.period;
-  if (date !== undefined && date !== mv.date) {
+  if (patch.period !== undefined) {
+    // FR-3504 / FR-3506: el periodo pedido explícitamente manda. Se valida contra la fecha RESULTANTE
+    // con la regla única (FR-3501); si no vale, el motivo es propio y distinto de una fecha inválida.
+    if (!isValidMovementPeriod(cal, { type: mv.type, kind: mv.kind, period: patch.period, ...(date ? { date } : {}) })) {
+      return { rejected: "period_not_allowed" };
+    }
+    period = patch.period;
+  } else if (date !== undefined && (date !== mv.date || patch.countInOpeningCycle !== undefined)) {
+    // El periodo se recalcula si cambia la fecha O si el parche dice dónde contar el ingreso (BG-110).
     let derivado: PeriodKey | null = null;
     try { derivado = cal.periodForDate(date); } catch { derivado = null; }
     // FR-2406: un ingreso fechado en la ventana de pago puede contarse en el ciclo que abre, si el
     // usuario lo pidió. Es la MISMA regla que valida el servidor al registrar, no una copia.
     const apertura = patch.countInOpeningCycle ? proposeOpeningCycle(cal, mv.type, date) : null;
-    period = apertura ?? derivado ?? mv.period;
+    // FR-3504: sin indicación, un ingreso que contaba en un periodo POSTERIOR a su fecha anterior
+    // conserva ese periodo mientras siga siendo igual o posterior al de la fecha nueva.
+    const conserva = patch.countInOpeningCycle === undefined && derivado !== null && isDeferred(cal, mv)
+      && comparePeriods(mv.period, derivado) >= 0;
+    period = conserva ? mv.period : (apertura ?? derivado ?? mv.period);
     if (derivado === null && apertura === null) return { rejected: "period_mismatch" };
   }
   if (!periods.includes(period)) return { rejected: "period_mismatch" };
-  if (!isValidMovementPeriod(cal, { type: mv.type, period, ...(date ? { date } : {}) })) {
+  if (!isValidMovementPeriod(cal, { type: mv.type, kind: mv.kind, period, ...(date ? { date } : {}) })) {
     return { rejected: "period_mismatch" };
   }
 

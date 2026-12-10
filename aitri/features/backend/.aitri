@@ -17,130 +17,9 @@
   "projectName": "backend",
   "createdAt": "2026-07-11T02:14:41.264Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-10-11T00:39:19.417Z",
+  "updatedAt": "2026-12-10T01:52:59.279Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-10-05T15:06:24.068Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-05T15:17:21.831Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-05T22:13:38.681Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-05T22:13:50.416Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-06T00:03:00.800Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-06T00:03:12.766Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-06T13:56:15.219Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-06T13:56:27.261Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-06T18:07:12.627Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-06T18:07:24.559Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T15:22:44.588Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-07T15:22:56.724Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T17:40:20.996Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-10-07T17:40:28.083Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T19:57:14.922Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
     {
       "at": "2026-10-07T19:57:33.603Z",
       "event": "verify-complete",
@@ -175,6 +54,119 @@
     },
     {
       "at": "2026-10-11T00:39:19.400Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-10-16T02:32:16.936Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-10-16T02:33:29.981Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-10-16T02:33:41.644Z",
+      "event": "approved",
+      "phase": 4
+    },
+    {
+      "at": "2026-10-16T02:33:48.513Z",
+      "event": "completed",
+      "phase": 5
+    },
+    {
+      "at": "2026-10-16T02:33:49.743Z",
+      "event": "approved",
+      "phase": 5,
+      "version": "1.0.0",
+      "version_source": null
+    },
+    {
+      "at": "2026-10-16T02:46:18.078Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-10-16T02:52:59.325Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-11-30T14:39:03.061Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-11-30T14:39:07.758Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-09T14:13:39.955Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-09T14:13:43.433Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-09T22:20:10.309Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-09T22:20:19.115Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-10T01:52:55.987Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-10T01:52:59.268Z",
       "event": "verify-complete",
       "phase": "verify",
       "passed": 86,
@@ -254,7 +246,7 @@
     ]
   },
   "verifyPassed": true,
-  "verifyRanRef": "c389eb49aa70160efb9a2ae8f1e58a10dd24e2d3",
+  "verifyRanRef": "02eb3f8aaec64c77706163a17388a505a43ce05a",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -288,14 +280,26 @@
       "FR-513": "bab0df1ae14824f7"
     }
   },
-  "verifyResultsHash": "498600ef2d0a67b71aec1d860185a2f76eb0738a59ab32833f1b4b1b01f9f526",
-  "verifyRanAt": "2026-10-11T00:39:05.262Z",
+  "releaseHistory": [
+    {
+      "version": "1.0.0",
+      "version_source": null,
+      "at": "2026-10-05T01:32:58.956Z"
+    },
+    {
+      "version": "1.0.0",
+      "version_source": null,
+      "at": "2026-10-16T02:33:49.742Z"
+    }
+  ],
+  "verifyResultsHash": "b317401ca776c510671c41b158c38ddaa7876f088ec15ac7c30e5f5ecf3f54aa",
+  "verifyRanAt": "2026-12-10T01:52:55.957Z",
   "lastVerifyRun": {
     "passed": 86,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-10-11T00:39:05.262Z"
+    "at": "2026-12-10T01:52:55.957Z"
   },
   "verifySummary": {
     "total": 86,
@@ -306,12 +310,5 @@
     "skipped_no_marker": 0,
     "manual": 0,
     "manual_verified": 1
-  },
-  "releaseHistory": [
-    {
-      "version": "1.0.0",
-      "version_source": null,
-      "at": "2026-10-05T01:32:58.956Z"
-    }
-  ]
+  }
 }

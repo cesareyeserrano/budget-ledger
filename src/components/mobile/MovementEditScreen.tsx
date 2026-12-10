@@ -10,8 +10,8 @@
 
 import { useMemo, useState } from "react";
 import { CalendarClock, TriangleAlert } from "lucide-react";
-import { catSubOf, findNode, firstDayOf, formatDay, movementEditVerdict, periodLabel } from "@/domain";
-import type { LedgerNode, Movement } from "@/domain/types";
+import { catSubOf, comparePeriods, findNode, firstDayOf, formatDay, isClosed, movementEditVerdict, periodLabel } from "@/domain";
+import type { LedgerNode, Movement, PeriodKey } from "@/domain/types";
 import { signOf } from "@/domain/sign";
 import { useActivePeriods, useCalendar, useLedgerStore, type MovementEditOutcome } from "@/state/store";
 import { withRange } from "../cycleText";
@@ -20,6 +20,8 @@ import { AmountDisplay } from "../register/AmountDisplay";
 import { CategoryRow, type LeafSelection } from "../register/CategoryRow";
 import { DateTimeField } from "../register/DateTimeField";
 import { NoteField } from "../register/NoteField";
+import { OpeningCycleChoice } from "../register/OpeningCycleChoice";
+import { CountsInSelect } from "../register/CountsInSelect";
 import { SaveButton } from "../register/SaveButton";
 import { Button } from "../ui/button";
 import { DetailHeader } from "./DetailHeader";
@@ -32,6 +34,7 @@ const NOON = "T12:00";
 /** Texto de un rechazo que no es celda negativa, igual que en el editor de escritorio. */
 const REJECT_TEXT: Record<string, string> = {
   period_mismatch: "Esa fecha no cae en ningún mes abierto.",
+  period_not_allowed: "Ese ingreso no puede contar en un periodo anterior a su fecha.",
   invalid_target: "Esa categoría no admite este movimiento.",
   closed: "Ese mes está cerrado.",
 };
@@ -85,17 +88,22 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
   const [note, setNote] = useState(initial.note);
   const [date, setDate] = useState(initial.date);
   const [sel, setSel] = useState<LeafSelection>(initial.sel);
+  // FR-3503: el periodo ELEGIDO en «Cuenta en» o en la propuesta; null = sin elección (FR-3504 manda).
+  const [elegido, setElegido] = useState<PeriodKey | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   // Lo tecleado no es un monto (una letra, una coma): el campo lo dice y no se puede guardar.
   const [amountInvalid, setAmountInvalid] = useState(false);
 
   const target = sel.subId ?? sel.catId;
-  const verdict = movementEditVerdict(data, movement, { amount: amountText, note, date, target }, cal, periods);
+  let periodoDeFecha: PeriodKey | null = null;
+  try { periodoDeFecha = cal.periodForDate(date); } catch { periodoDeFecha = null; }
+  const elegidoVigente = elegido !== null && periodoDeFecha !== null && comparePeriods(elegido, periodoDeFecha) >= 0 ? elegido : null;
+  const verdict = movementEditVerdict(data, movement, { amount: amountText, note, date, target, ...(elegidoVigente ? { period: elegidoVigente } : {}) }, cal, periods);
   const erase = amountText !== "" && verdict.amount === 0;
   const unchanged =
     amountText === initial.amount && note === initial.note && date === initial.date &&
-    target === (initial.sel.subId ?? initial.sel.catId);
+    target === (initial.sel.subId ?? initial.sel.catId) && verdict.targetPeriod === movement.period;
   const canSubmit = verdict.canSave && !unchanged && !amountInvalid;
 
   const done = (message: string) => {
@@ -177,6 +185,20 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
 
         <div data-testid="mb-edit-date">
           <DateTimeField value={date} onChange={touch(setDate)} />
+          {verdict.openingProposal && verdict.datePeriod && (
+            <div className="mt-2">
+              <OpeningCycleChoice cal={cal} date={date} proposal={verdict.openingProposal} datePeriod={verdict.datePeriod}
+                value={verdict.countsInOpening ? true : verdict.targetPeriod === verdict.datePeriod ? false : null}
+                onChange={(en) => touch(setElegido)(en ? verdict.openingProposal : verdict.datePeriod)} testIdPrefix="mb-edit-" />
+            </div>
+          )}
+          {movement.type === "income" && verdict.datePeriod && verdict.targetPeriod && (
+            <div className="mt-3">
+              <CountsInSelect cal={cal} options={verdict.countsInOptions} value={verdict.targetPeriod} datePeriod={verdict.datePeriod}
+                date={date} isClosed={(p) => isClosed(data.closure, p)} onChange={touch(setElegido)}
+                disabled={verdict.sourceClosed} testIdPrefix="mb-edit-" />
+            </div>
+          )}
           {verdict.movesTo && !verdict.targetClosed && (
             <p data-testid="mb-edit-moves" className="caption mt-1.5 flex items-center gap-1.5" style={{ color: "var(--alert-soft)" }}>
               <CalendarClock size={14} strokeWidth={1.5} className="flex-none" aria-hidden />
