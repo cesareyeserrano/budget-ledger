@@ -17,25 +17,9 @@
   "projectName": "backend",
   "createdAt": "2026-07-11T02:14:41.264Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-12-09T22:20:19.128Z",
+  "updatedAt": "2026-12-10T01:52:59.279Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-10-07T17:40:28.083Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T19:57:14.922Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 86,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
     {
       "at": "2026-10-07T19:57:33.603Z",
       "event": "verify-complete",
@@ -171,6 +155,22 @@
       "phase": "verify",
       "passed": 86,
       "failed": 0
+    },
+    {
+      "at": "2026-12-10T01:52:55.987Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-10T01:52:59.268Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 86,
+      "failed": 0
     }
   ],
   "cascadedPhases": [],
@@ -246,7 +246,7 @@
     ]
   },
   "verifyPassed": true,
-  "verifyRanRef": "c649c9347b09940da7afa090c07606a1ab6d6b38",
+  "verifyRanRef": "02eb3f8aaec64c77706163a17388a505a43ce05a",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -292,14 +292,14 @@
       "at": "2026-10-16T02:33:49.742Z"
     }
   ],
-  "verifyResultsHash": "a4452410305129b8db93681ab1a6ebb7e575b831f6fe76d663130d3604332d1d",
-  "verifyRanAt": "2026-12-09T22:20:10.268Z",
+  "verifyResultsHash": "b317401ca776c510671c41b158c38ddaa7876f088ec15ac7c30e5f5ecf3f54aa",
+  "verifyRanAt": "2026-12-10T01:52:55.957Z",
   "lastVerifyRun": {
     "passed": 86,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-12-09T22:20:10.268Z"
+    "at": "2026-12-10T01:52:55.957Z"
   },
   "verifySummary": {
     "total": 86,
