@@ -2036,14 +2036,14 @@
       "priority": "high",
       "preconditions": [],
       "given": "cuenta en ciclos corte 21 con token de agente válido",
-      "when": "GET /period?date=2026-11-10 y, aparte, date=2026-02-30",
-      "then": "10-nov → 200 con incomeOpeningCycle null; 30-feb → 400 invalid_date como antes",
+      "when": "GET /period?date=2026-11-10",
+      "then": "200 con period «2026-11» e incomeOpeningCycle null",
       "steps": [
         "Preparar el escenario de «given»",
         "Ejecutar la acción de «when»",
         "Verificar «then» y el resultado esperado"
       ],
-      "expected_result": "null y 400 invalid_date",
+      "expected_result": "incomeOpeningCycle null para el 10-nov",
       "test_data": {}
     },
     {
@@ -2065,6 +2065,27 @@
         "Verificar «then» y el resultado esperado"
       ],
       "expected_result": "null / 2028-09 / null",
+      "test_data": {}
+    },
+    {
+      "id": "TC-ICF-093f",
+      "requirement_id": "FR-3510",
+      "user_story_id": "US-3510",
+      "ac_id": "AC-3510d",
+      "title": "Una fecha inválida sigue respondiendo 400 invalid_date",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta en ciclos corte 21 con token de agente válido",
+      "when": "GET /api/agent/v1/period?date=2026-02-30 y, aparte, date=2026-13-01",
+      "then": "400 con error.code «invalid_date» en las dos, sin campo incomeOpeningCycle",
+      "steps": [
+        "Preparar el escenario de «given»",
+        "Ejecutar la acción de «when»",
+        "Verificar «then» y el resultado esperado"
+      ],
+      "expected_result": "400 invalid_date ×2",
       "test_data": {}
     }
   ]

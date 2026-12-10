@@ -547,15 +547,24 @@ describe("FR-3510 · la consulta de periodo propone el ciclo que abre", () => {
     });
   });
 
-  it("TC-ICF-091f: fuera de la ventana no propone nada y una fecha inválida sigue en 400", async () => {
+  it("TC-ICF-091f: fuera de la ventana no propone nada", async () => {
     // @aitri-tc TC-ICF-091f
     const c = await cuenta("admin@admin.com");
     const fuera = await periodo(c, "2026-11-10");
     expect(fuera.status).toBe(200);
     expect(await fuera.json()).toMatchObject({ period: "2026-11", incomeOpeningCycle: null });
-    const mala = await periodo(c, "2026-02-30");
-    expect(mala.status).toBe(400);
-    expect((await mala.json()).error.code).toBe("invalid_date");
+  });
+
+  it("TC-ICF-093f: una fecha inválida sigue respondiendo 400 invalid_date", async () => {
+    // @aitri-tc TC-ICF-093f
+    const c = await cuenta("admin@admin.com");
+    for (const date of ["2026-02-30", "2026-13-01"]) {
+      const res = await periodo(c, date);
+      expect(res.status, date).toBe(400);
+      const cuerpo = await res.json();
+      expect(cuerpo.error.code).toBe("invalid_date");
+      expect(cuerpo).not.toHaveProperty("incomeOpeningCycle");
+    }
   });
 
   it("TC-ICF-092e: en modo mes nunca propone; con el 21 en lunes festivo la ventana empieza el 16", async () => {

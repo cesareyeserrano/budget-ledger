@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-12-09T21:15:16.021Z",
+  "executed_at": "2026-12-10T01:18:29.677Z",
   "test_runner": "../../../unit.sh",
   "exit_code": 0,
   "e2e_exit_code": 0,
@@ -23,7 +23,7 @@
     {
       "tc_id": "TC-ICF-004e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3501 · la regla única del periodo válido > TC-ICF-004e: en modo mes la regla usa el mes de la fecha 1ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3501 · la regla única del periodo válido > TC-ICF-004e: en modo mes la regla usa el mes de la fecha 0ms"
     },
     {
       "tc_id": "TC-ICF-005e",
@@ -33,12 +33,12 @@
     {
       "tc_id": "TC-ICF-006h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-006h: el guardado completo acepta un ingreso diferido y lo conserva tras releer 149ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-006h: el guardado completo acepta un ingreso diferido y lo conserva tras releer 157ms"
     },
     {
       "tc_id": "TC-ICF-007f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-007f: el guardado completo rechaza un ingreso en un periodo anterior a su fecha 66ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-007f: el guardado completo rechaza un ingreso en un periodo anterior a su fecha 73ms"
     },
     {
       "tc_id": "TC-ICF-008e",
@@ -48,92 +48,92 @@
     {
       "tc_id": "TC-ICF-009e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3501 · la regla única del periodo válido > TC-ICF-009e: 3000 movimientos de escala real sin falsos rechazos; solo los gastos movidos caen 13ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3501 · la regla única del periodo válido > TC-ICF-009e: 3000 movimientos de escala real sin falsos rechazos; solo los gastos movidos caen 9ms"
     },
     {
       "tc_id": "TC-ICF-010h",
       "status": "pass",
-      "notes": "✓  442 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:139:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-010h: registrar un ingreso eligiendo junio de 2027 lo cuenta allí y conserva la fecha (1.0s)"
+      "notes": "✓  442 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:139:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-010h: registrar un ingreso eligiendo junio de 2027 lo cuenta allí y conserva la fecha (968ms)"
     },
     {
       "tc_id": "TC-ICF-011e",
       "status": "pass",
-      "notes": "✓  443 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:157:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-011e: sin tocar la elección, el ingreso cuenta en el periodo de su fecha (884ms)"
+      "notes": "✓  443 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:157:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-011e: sin tocar la elección, el ingreso cuenta en el periodo de su fecha (820ms)"
     },
     {
       "tc_id": "TC-ICF-012e",
       "status": "pass",
-      "notes": "✓  444 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:170:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-012e: para un gasto o un bolsillo la elección no aparece (844ms)"
+      "notes": "✓  444 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:170:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-012e: para un gasto o un bolsillo la elección no aparece (804ms)"
     },
     {
       "tc_id": "TC-ICF-013e",
       "status": "pass",
-      "notes": "✓  445 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:183:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-013e: la propuesta del ciclo que abre y el selector son el mismo valor (1.0s)"
+      "notes": "✓  445 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:183:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-013e: la propuesta del ciclo que abre y el selector son el mismo valor (988ms)"
     },
     {
       "tc_id": "TC-ICF-014f",
       "status": "pass",
-      "notes": "✓  446 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:199:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-014f: un periodo cerrado aparece deshabilitado y guardar en él no procede (972ms)"
+      "notes": "✓  446 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:199:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-014f: un periodo cerrado aparece deshabilitado y guardar en él no procede (1.1s)"
     },
     {
       "tc_id": "TC-ICF-015h",
       "status": "pass",
-      "notes": "✓  447 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:221:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-015h: a 375 px el selector cabe sin desbordar (703ms)"
+      "notes": "✓  447 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:221:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-015h: a 375 px el selector cabe sin desbordar (654ms)"
     },
     {
       "tc_id": "TC-ICF-016e",
       "status": "pass",
-      "notes": "✓  448 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:240:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-016e: cambiar la fecha conserva o reinicia la elección según la regla (1.6s)"
+      "notes": "✓  448 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:240:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-016e: cambiar la fecha conserva o reinicia la elección según la regla (1.5s)"
     },
     {
       "tc_id": "TC-ICF-017h",
       "status": "pass",
-      "notes": "✓  449 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:253:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-017h: contraste y tamaño del control según los tokens (1.4s)"
+      "notes": "✓  449 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:253:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-017h: contraste y tamaño del control según los tokens (1.3s)"
     },
     {
       "tc_id": "TC-ICF-018f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3502 · las opciones del selector «Cuenta en» > TC-ICF-018f: su fecha + 12 siguientes para un ingreso, solo la suya para un gasto, recortado a lo activo 0ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3502 · las opciones del selector «Cuenta en» > TC-ICF-018f: su fecha + 12 siguientes para un ingreso, solo la suya para un gasto, recortado a lo activo 1ms"
     },
     {
       "tc_id": "TC-ICF-019e",
       "status": "pass",
-      "notes": "✓  450 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:270:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-019e: con la fecha fuera del rango el selector se deshabilita (1.3s)"
+      "notes": "✓  450 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:270:7 › FR-3502 · registrar un ingreso eligiendo el ciclo › TC-ICF-019e: con la fecha fuera del rango el selector se deshabilita (1.2s)"
     },
     {
       "tc_id": "TC-ICF-020h",
       "status": "pass",
-      "notes": "✓  451 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:287:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-020h: el editor de escritorio muestra dónde cuenta un ingreso diferido (471ms)"
+      "notes": "✓  451 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:287:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-020h: el editor de escritorio muestra dónde cuenta un ingreso diferido (416ms)"
     },
     {
       "tc_id": "TC-ICF-021h",
       "status": "pass",
-      "notes": "✓  452 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:298:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-021h: cambiar el ciclo en el editor mueve el ingreso sin cambiar la fecha (595ms)"
+      "notes": "✓  452 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:298:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-021h: cambiar el ciclo en el editor mueve el ingreso sin cambiar la fecha (571ms)"
     },
     {
       "tc_id": "TC-ICF-022e",
       "status": "pass",
-      "notes": "✓  453 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:314:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-022e: abrir y guardar sin tocar nada no mueve el ingreso (524ms)"
+      "notes": "✓  453 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:314:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-022e: abrir y guardar sin tocar nada no mueve el ingreso (450ms)"
     },
     {
       "tc_id": "TC-ICF-023f",
       "status": "pass",
-      "notes": "✓  454 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:330:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-023f: con el ciclo de origen cerrado no se puede mover y se avisa (523ms)"
+      "notes": "✓  454 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:330:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-023f: con el ciclo de origen cerrado no se puede mover y se avisa (451ms)"
     },
     {
       "tc_id": "TC-ICF-024e",
       "status": "pass",
-      "notes": "✓  455 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:348:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-024e: el editor del teléfono ofrece las mismas opciones que el de escritorio (893ms)"
+      "notes": "✓  455 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:348:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-024e: el editor del teléfono ofrece las mismas opciones que el de escritorio (791ms)"
     },
     {
       "tc_id": "TC-ICF-025h",
       "status": "pass",
-      "notes": "✓  456 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:374:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-025h: en el teléfono, cambiar el ciclo habilita Guardar y mueve el ingreso (740ms)"
+      "notes": "✓  456 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:374:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-025h: en el teléfono, cambiar el ciclo habilita Guardar y mueve el ingreso (676ms)"
     },
     {
       "tc_id": "TC-ICF-026f",
       "status": "pass",
-      "notes": "✓  457 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:389:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-026f: opciones de ciclos cerrados deshabilitadas en el editor (581ms)"
+      "notes": "✓  457 [chromium] › tests/e2e/ingreso-en-ciclo-futuro.spec.ts:389:7 › FR-3503 · ver y cambiar el ciclo en los editores › TC-ICF-026f: opciones de ciclos cerrados deshabilitadas en el editor (504ms)"
     },
     {
       "tc_id": "TC-ICF-030h",
@@ -153,12 +153,12 @@
     {
       "tc_id": "TC-ICF-033e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3504 · editar conserva el ciclo elegido > TC-ICF-033e: si la fecha nueva cae después del ciclo elegido, pasa al de la fecha nueva 0ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3504 · editar conserva el ciclo elegido > TC-ICF-033e: si la fecha nueva cae después del ciclo elegido, pasa al de la fecha nueva 5ms"
     },
     {
       "tc_id": "TC-ICF-034f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-034f: editar con el ciclo resultante cerrado se rechaza y el libro no cambia 89ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-034f: editar con el ciclo resultante cerrado se rechaza y el libro no cambia 84ms"
     },
     {
       "tc_id": "TC-ICF-035f",
@@ -178,52 +178,52 @@
     {
       "tc_id": "TC-ICF-038e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-038e: el periodo elegido desde el navegador sobrevive a la relectura 69ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3501 / FR-3504 · la puerta del navegador > TC-ICF-038e: el periodo elegido desde el navegador sobrevive a la relectura 66ms"
     },
     {
       "tc_id": "TC-ICF-040h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-040h: el agente registra un ingreso en el ciclo que abre 71ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-040h: el agente registra un ingreso en el ciclo que abre 67ms"
     },
     {
       "tc_id": "TC-ICF-041f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-041f: un periodo anterior a la fecha devuelve period_not_allowed 61ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-041f: un periodo anterior a la fecha devuelve period_not_allowed 59ms"
     },
     {
       "tc_id": "TC-ICF-042f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-042f: un gasto con otro periodo devuelve period_not_allowed 57ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-042f: un gasto con otro periodo devuelve period_not_allowed 54ms"
     },
     {
       "tc_id": "TC-ICF-043f",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-043f: periodos mal formados y period en un bolsillo se rechazan 6ms"
+      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-043f: periodos mal formados y period en un bolsillo se rechazan 3ms"
     },
     {
       "tc_id": "TC-ICF-044f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-044f: un periodo elegido cerrado devuelve closed_period_violation 66ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-044f: un periodo elegido cerrado devuelve closed_period_violation 60ms"
     },
     {
       "tc_id": "TC-ICF-045e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-045e: idempotencia con periodo: repetir da 200, otro periodo da 409 70ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-045e: idempotencia con periodo: repetir da 200, otro periodo da 409 67ms"
     },
     {
       "tc_id": "TC-ICF-046e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-046e: un gasto con period igual al de su fecha se acepta 58ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-046e: un gasto con period igual al de su fecha se acepta 54ms"
     },
     {
       "tc_id": "TC-ICF-047e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-047e: paridad: el mismo ingreso por el agente y por el navegador da las mismas cifras 98ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3505 · el agente registra con periodo > TC-ICF-047e: paridad: el mismo ingreso por el agente y por el navegador da las mismas cifras 93ms"
     },
     {
       "tc_id": "TC-ICF-050h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-050h: el agente pasa un ingreso al ciclo que abre solo con period 64ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-050h: el agente pasa un ingreso al ciclo que abre solo con period 61ms"
     },
     {
       "tc_id": "TC-ICF-051e",
@@ -233,27 +233,27 @@
     {
       "tc_id": "TC-ICF-052f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-052f: corregir a un periodo anterior devuelve period_not_allowed 68ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-052f: corregir a un periodo anterior devuelve period_not_allowed 64ms"
     },
     {
       "tc_id": "TC-ICF-053f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-053f: corregir el periodo de un gasto devuelve period_not_allowed 59ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-053f: corregir el periodo de un gasto devuelve period_not_allowed 58ms"
     },
     {
       "tc_id": "TC-ICF-054e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-054e: agentPatchSchema acepta period solo y sigue rechazando el cuerpo vacío 4ms"
+      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-054e: agentPatchSchema acepta period solo y sigue rechazando el cuerpo vacío 1ms"
     },
     {
       "tc_id": "TC-ICF-055e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-055e: corregir a un ciclo lejano sin datos amplía el rango 65ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3506 · el agente corrige el periodo > TC-ICF-055e: corregir a un ciclo lejano sin datos amplía el rango 61ms"
     },
     {
       "tc_id": "TC-ICF-060h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3507 · cambiar el calendario respeta los ingresos diferidos > TC-ICF-060h: volver a modo mes conserva un ingreso diferido 2ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3507 · cambiar el calendario respeta los ingresos diferidos > TC-ICF-060h: volver a modo mes conserva un ingreso diferido 1ms"
     },
     {
       "tc_id": "TC-ICF-061e",
@@ -273,7 +273,7 @@
     {
       "tc_id": "TC-ICF-064e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3507 · cambiar el calendario respeta los ingresos diferidos > TC-ICF-064e: un ingreso del ciclo que abre sigue la regla de la ventana 1ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > FR-3507 · cambiar el calendario respeta los ingresos diferidos > TC-ICF-064e: un ingreso del ciclo que abre sigue la regla de la ventana 0ms"
     },
     {
       "tc_id": "TC-ICF-070h",
@@ -283,27 +283,27 @@
     {
       "tc_id": "TC-ICF-071e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-071e: tras pasarlo, la lectura por referencia lo refleja 65ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-071e: tras pasarlo, la lectura por referencia lo refleja 61ms"
     },
     {
       "tc_id": "TC-ICF-072f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-072f: fuera de la ventana o en un gasto la propuesta es nula 61ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-072f: fuera de la ventana o en un gasto la propuesta es nula 59ms"
     },
     {
       "tc_id": "TC-ICF-073e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-073e: en modo mes la propuesta siempre es nula 47ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-073e: en modo mes la propuesta siempre es nula 51ms"
     },
     {
       "tc_id": "TC-ICF-074h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-074h: la lista de un periodo trae los campos nuevos y conserva los viejos 67ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3508 · el agente ve dónde cuenta y la propuesta > TC-ICF-074h: la lista de un periodo trae los campos nuevos y conserva los viejos 65ms"
     },
     {
       "tc_id": "TC-ICF-075e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3508 · presentar un movimiento al agente > TC-ICF-075e: una fecha que el calendario no ubica da nulos sin lanzar 2ms"
+      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3508 · presentar un movimiento al agente > TC-ICF-075e: una fecha que el calendario no ubica da nulos sin lanzar 5ms"
     },
     {
       "tc_id": "TC-ICF-080h",
@@ -358,7 +358,7 @@
     {
       "tc_id": "TC-ICF-101h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-101h: agente sin periodo: cae en el periodo de su fecha 58ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-101h: agente sin periodo: cae en el periodo de su fecha 55ms"
     },
     {
       "tc_id": "TC-ICF-102e",
@@ -368,17 +368,17 @@
     {
       "tc_id": "TC-ICF-103f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-103f: el navegador sigue rechazando un gasto fuera de su periodo 54ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-103f: el navegador sigue rechazando un gasto fuera de su periodo 57ms"
     },
     {
       "tc_id": "TC-ICF-104h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts > NFR-3502 · lo que ya hacía el pago adelantado sigue igual > TC-ICF-104h: editor: un ingreso del ciclo que abre no se mueve al abrir y guardar 637ms"
+      "notes": "✓ |app| tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts > NFR-3502 · lo que ya hacía el pago adelantado sigue igual > TC-ICF-104h: editor: un ingreso del ciclo que abre no se mueve al abrir y guardar 534ms"
     },
     {
       "tc_id": "TC-ICF-105e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts > NFR-3502 · lo que ya hacía el pago adelantado sigue igual > TC-ICF-105e: registro: la propuesta aparece dentro de la ventana hábil y no fuera 112ms"
+      "notes": "✓ |app| tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts > NFR-3502 · lo que ya hacía el pago adelantado sigue igual > TC-ICF-105e: registro: la propuesta aparece dentro de la ventana hábil y no fuera 91ms"
     },
     {
       "tc_id": "TC-ICF-106f",
@@ -398,22 +398,22 @@
     {
       "tc_id": "TC-ICF-109f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-109f: el navegador rechaza mover un gasto de periodo 59ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-109f: el navegador rechaza mover un gasto de periodo 74ms"
     },
     {
       "tc_id": "TC-ICF-110h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-110h: mismo registro dos veces: un solo movimiento 59ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-110h: mismo registro dos veces: un solo movimiento 57ms"
     },
     {
       "tc_id": "TC-ICF-111e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-111e: dos registros simultáneos con la misma referencia dejan uno 60ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-111e: dos registros simultáneos con la misma referencia dejan uno 56ms"
     },
     {
       "tc_id": "TC-ICF-112f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-112f: misma referencia con otro monto: 409 60ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-112f: misma referencia con otro monto: 409 58ms"
     },
     {
       "tc_id": "TC-ICF-113h",
@@ -423,7 +423,7 @@
     {
       "tc_id": "TC-ICF-114e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-114e: campos parecidos pero desconocidos se rechazan 1ms"
+      "notes": "✓ |app| tests/unit/ingreso-en-ciclo-futuro-agente.test.ts > FR-3505 / FR-3506 / NFR-3505 · los esquemas con period > TC-ICF-114e: campos parecidos pero desconocidos se rechazan 0ms"
     },
     {
       "tc_id": "TC-ICF-115f",
@@ -433,17 +433,17 @@
     {
       "tc_id": "TC-ICF-116h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-116h: registrar en un periodo cerrado sin period sigue dando closed_period_violation 63ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-116h: registrar en un periodo cerrado sin period sigue dando closed_period_violation 58ms"
     },
     {
       "tc_id": "TC-ICF-117e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-117e: la regla de reserva sigue respondiendo domain_rule_violation 49ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-117e: la regla de reserva sigue respondiendo domain_rule_violation 50ms"
     },
     {
       "tc_id": "TC-ICF-118f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-118f: hoja inválida: sigue invalid_target aunque venga period 55ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-118f: hoja inválida: sigue invalid_target aunque venga period 51ms"
     },
     {
       "tc_id": "TC-ICF-119h",
@@ -453,22 +453,22 @@
     {
       "tc_id": "TC-ICF-120e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > Regresiones de dominio (NFR-3501, NFR-3502, NFR-3503, NFR-3507) > TC-ICF-120e: BG-079 intacto: un ajuste de apertura de INGRESO fuera de su ciclo se repara 1ms"
+      "notes": "✓ |app| tests/domain/ingreso-en-ciclo-futuro.test.ts > Regresiones de dominio (NFR-3501, NFR-3502, NFR-3503, NFR-3507) > TC-ICF-120e: BG-079 intacto: un ajuste de apertura de INGRESO fuera de su ciclo se repara 0ms"
     },
     {
       "tc_id": "TC-ICF-121f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-121f: el guardado completo sigue rechazando un gasto movido 65ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-121f: el guardado completo sigue rechazando un gasto movido 54ms"
     },
     {
       "tc_id": "TC-ICF-122h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-122h: el periodo solo afecta a la cuenta del token 88ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-122h: el periodo solo afecta a la cuenta del token 83ms"
     },
     {
       "tc_id": "TC-ICF-123f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-123f: entradas adversas en period: 422 sin tocar el libro 62ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-123f: entradas adversas en period: 422 sin tocar el libro 55ms"
     },
     {
       "tc_id": "TC-ICF-124f",
@@ -478,7 +478,22 @@
     {
       "tc_id": "TC-ICF-125e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-125e: cambiar el periodo de un movimiento de otro usuario: 404 86ms"
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > Regresiones de las puertas (NFR-3501, 3503-3508) > TC-ICF-125e: cambiar el periodo de un movimiento de otro usuario: 404 81ms"
+    },
+    {
+      "tc_id": "TC-ICF-090h",
+      "status": "pass",
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3510 · la consulta de periodo propone el ciclo que abre > TC-ICF-090h: GET /period propone el ciclo que abre para una fecha de la ventana 50ms"
+    },
+    {
+      "tc_id": "TC-ICF-091f",
+      "status": "pass",
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3510 · la consulta de periodo propone el ciclo que abre > TC-ICF-091f: fuera de la ventana no propone nada y una fecha inválida sigue en 400 53ms"
+    },
+    {
+      "tc_id": "TC-ICF-092e",
+      "status": "pass",
+      "notes": "✓ |backend| tests/integration/backend/ingreso-en-ciclo-futuro.test.ts > FR-3510 · la consulta de periodo propone el ciclo que abre > TC-ICF-092e: en modo mes nunca propone; con el 21 en lunes festivo la ventana empieza el 16 71ms"
     }
   ],
   "fr_coverage": [
@@ -549,6 +564,14 @@
     {
       "fr_id": "FR-3509",
       "tests_passing": 10,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "FR-3510",
+      "tests_passing": 3,
       "tests_failing": 0,
       "tests_skipped": 0,
       "tests_manual": 0,
@@ -933,11 +956,47 @@
       "tests_skipped": 0,
       "tests_manual": 0,
       "status": "covered"
+    },
+    {
+      "ac_id": "AC-3510a",
+      "fr_id": "FR-3510",
+      "tests_passing": 1,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "ac_id": "AC-3510b",
+      "fr_id": "FR-3510",
+      "tests_passing": 1,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "ac_id": "AC-3510c",
+      "fr_id": "FR-3510",
+      "tests_passing": 1,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "ac_id": "AC-3510d",
+      "fr_id": "FR-3510",
+      "tests_passing": 0,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "untested"
     }
   ],
   "summary": {
-    "total": 95,
-    "passed": 95,
+    "total": 98,
+    "passed": 98,
     "failed": 0,
     "skipped": 0,
     "skipped_e2e": 0,
@@ -953,7 +1012,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 3276,
+      "duration_ms": 3121,
       "output": "> t-ledger@0.0.1-beta typecheck\n> tsc --noEmit && tsc -p tsconfig.e2e.json"
     },
     {
@@ -962,7 +1021,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 4287,
+      "duration_ms": 3715,
       "output": "> t-ledger@0.0.1-beta lint\n> eslint . --ignore-pattern '.next-*/**' --ignore-pattern '.claude/worktrees/**'"
     },
     {
@@ -971,7 +1030,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 175,
+      "duration_ms": 168,
       "output": "✅ design-tokens: color por significado, escalas respetadas, sin huérfanos"
     },
     {
@@ -980,7 +1039,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 2077,
+      "duration_ms": 2402,
       "output": "✅ security-config: la postura endurecida se mantiene (headers, cookies, rate-limit, rutas con sesión, bindings, secretos, correos, deps)"
     },
     {
@@ -989,7 +1048,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 1643,
+      "duration_ms": 1430,
       "output": "[secret-scan] patrones: sin secretos.\n[secret-scan] gitleaks no está instalado: solo corrieron los patrones (el CI sí lo exige)."
     },
     {
@@ -998,8 +1057,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 99651,
-      "output": "th]: Reset Password: User not found\n\nstderr | tests/integration/backend/saldo-de-bolsillo-fallo.test.ts > NFR-3007 · una conversión fallida no deja escrituras parciales > TC-SDB-163f: una conversión fallida no deja escrituras parciales\n[ledger] no se pudo repartir los retiros planeados (FR-3006): Error: fallo simulado de la conversión\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
+      "duration_ms": 93729,
+      "output": " WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recovery-rate-limit.test.ts > BG-015 — la fachada de recuperación aplica el límite que el NFR declara > BG-015d: el correo se normaliza — cambiar mayúsculas no estrena cubo\n2026-12-10T01:13:59.079Z WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
     },
     {
       "name": "smoke",
@@ -1007,7 +1066,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 1287,
+      "duration_ms": 18653,
       "output": "200)\n[smoke] OK   el JavaScript de la página se sirve (/_next/static/chunks/webpack-5ef55edffe3d09e0.js -> 200)\n[smoke] OK   gating sin sesión (/api/v1/ledger -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements/smoke-probe -> 401)\n[smoke] OK   gating sin sesión (/api/v1/sync/stream -> 401)\n[smoke] OK   header Content-Security-Policy\n[smoke] OK   header Strict-Transport-Security\n[smoke] OK   header X-Content-Type-Options\n[smoke] OK   header X-Frame-Options\n[smoke] OK   header Referrer-Policy\n[smoke] OK   sin X-Powered-By\n[smoke] OK"
     },
     {
@@ -1016,14 +1075,14 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 269283,
-      "output": "ar-acceso.spec.ts:424:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (153ms)\n  ✓  798 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:7 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (290ms)\n  ✓  800 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.1s)\n\n  800 passed (4.5m)"
+      "duration_ms": 249422,
+      "output": "ar-acceso.spec.ts:424:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (135ms)\n  ✓  798 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:7 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (248ms)\n  ✓  800 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.1s)\n\n  800 passed (4.1m)"
     }
   ],
   "timings": {
-    "runner_ms": 92998,
-    "e2e_ms": 268346,
-    "gates_ms": 381712,
-    "total_ms": 743140
+    "runner_ms": 88906,
+    "e2e_ms": 244618,
+    "gates_ms": 372666,
+    "total_ms": 706268
   }
 }

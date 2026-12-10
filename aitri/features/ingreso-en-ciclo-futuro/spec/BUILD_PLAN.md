@@ -29,7 +29,8 @@ Plan generation 1 (2026-12-09). Three epics in dependency order: the domain rule
 ## EP-04 — La consulta de periodo propone el ciclo que abre (re-apertura del 2026-12-09)   [status: done]
   Delivers:    US-3510
   FRs:         FR-3510
-  Makes pass:  TC-ICF-090h, TC-ICF-091f, TC-ICF-092e
+  Makes pass:  TC-ICF-090h, TC-ICF-091f, TC-ICF-092e, TC-ICF-093f
   Build steps: skeleton → persistence/integrations → hardening
   Why here:    added after the feature was sealed: the owner chose that T-Agent asks in the FIRST notice, before recording, so the agent needs the proposal from GET /period.
   Evidence (2026-12-09): backend `ingreso-en-ciclo-futuro.test.ts` + `agente-lecturas.test.ts` 60/60. TC-AGT-170h compared the whole /period response; updated with the additive `incomeOpeningCycle: null` and the reason written in place. docs/agent-api.md documents the field.
+  Follow-up: verify-complete flagged AC-3510d with no TC of its own (the invalid-date check lived inside TC-ICF-091f, traced to AC-3510b); split into TC-ICF-093f.
