@@ -16,115 +16,115 @@
     "aitri/features/ingreso-en-ciclo-futuro/DEPLOYMENT.md"
   ],
   "environment_variables": [],
-  "verification_summary": "98/98 TCs en verde (82 unit/integración + 16 de navegador; 0 fallos, 0 saltados) y 8/8 quality gates (typecheck, lint, design-tokens, security-config, secret-scan, coverage, smoke, e2e). verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e. Re-apertura del 2026-12-09 por FR-3510; antes, un verify-run degradado por carga y con correos de prueba de dominio real se descartó (corregido en c887d36).",
+  "verification_summary": "99/99 TCs en verde (83 unit/integración + 16 de navegador; 0 fallos, 0 saltados) y 8/8 quality gates (typecheck, lint, design-tokens, security-config, secret-scan, coverage, smoke, e2e). verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e. Re-apertura del 2026-12-09 por FR-3510; antes, un verify-run degradado por carga y con correos de prueba de dominio real se descartó (corregido en c887d36).",
   "requirement_compliance": [
     {
       "id": "FR-3501",
       "title": "Regla única: un ingreso cuenta en el periodo de su fecha o en uno posterior",
       "level": "complete",
-      "evidence": "9 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-001h, TC-ICF-002f, TC-ICF-003f, TC-ICF-004e, TC-ICF-005e, TC-ICF-006h, TC-ICF-007f, TC-ICF-008e, TC-ICF-009e."
+      "evidence": "9 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-001h, TC-ICF-002f, TC-ICF-003f, TC-ICF-004e, TC-ICF-005e, TC-ICF-006h, TC-ICF-007f, TC-ICF-008e, TC-ICF-009e."
     },
     {
       "id": "FR-3502",
       "title": "Registrar un ingreso en la app eligiendo el ciclo donde cuenta",
       "level": "partial",
-      "evidence": "10 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-010h, TC-ICF-011e, TC-ICF-012e, TC-ICF-013e, TC-ICF-014f, TC-ICF-015h, TC-ICF-016e, TC-ICF-017h, TC-ICF-018f, TC-ICF-019e. Parcial por la deuda declarada: The register keeps the «Ciclo · Mes · rango» line (testid register-cycle) for incomes too, with the «Cuenta en» selector below it. The approved UX spec said the selector REPLACES that line for an income."
+      "evidence": "10 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-010h, TC-ICF-011e, TC-ICF-012e, TC-ICF-013e, TC-ICF-014f, TC-ICF-015h, TC-ICF-016e, TC-ICF-017h, TC-ICF-018f, TC-ICF-019e. Parcial por la deuda declarada: The register keeps the «Ciclo · Mes · rango» line (testid register-cycle) for incomes too, with the «Cuenta en» selector below it. The approved UX spec said the selector REPLACES that line for an income."
     },
     {
       "id": "FR-3503",
       "title": "Ver y cambiar en el editor de la app el ciclo donde cuenta un ingreso",
       "level": "partial",
-      "evidence": "7 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-020h, TC-ICF-021h, TC-ICF-022e, TC-ICF-023f, TC-ICF-024e, TC-ICF-025h, TC-ICF-026f. Parcial por la deuda declarada: When the period an income counts in is closed, the desktop and mobile Detail do not open the editor at all (existing FR-2507 behavior) and show the closed notice instead; the disabled «Cuenta en» state of the UX spec for a closed ORIGIN is implemented (verdict.sourceClosed) but is not reachable from the UI. TC-ICF-023f asserts the notice and the absence of edit actions."
+      "evidence": "7 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-020h, TC-ICF-021h, TC-ICF-022e, TC-ICF-023f, TC-ICF-024e, TC-ICF-025h, TC-ICF-026f. Parcial por la deuda declarada: When the period an income counts in is closed, the desktop and mobile Detail do not open the editor at all (existing FR-2507 behavior) and show the closed notice instead; the disabled «Cuenta en» state of the UX spec for a closed ORIGIN is implemented (verdict.sourceClosed) but is not reachable from the UI. TC-ICF-023f asserts the notice and the absence of edit actions."
     },
     {
       "id": "FR-3504",
       "title": "Editar un ingreso conserva el ciclo elegido",
       "level": "partial",
-      "evidence": "9 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-030h, TC-ICF-031h, TC-ICF-032e, TC-ICF-033e, TC-ICF-034f, TC-ICF-035f, TC-ICF-036e, TC-ICF-037e, TC-ICF-038e. Parcial por la deuda declarada: The calendars used for VALIDATION (snapshot save and insert) span the oldest movement date month; the calendar used by a single-movement edit (writeMovementWith) does not. A deferred income that is the oldest datum of an account AND dated more than 3 months before every other datum could be rejected when its period is edited through PATCH."
+      "evidence": "9 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-030h, TC-ICF-031h, TC-ICF-032e, TC-ICF-033e, TC-ICF-034f, TC-ICF-035f, TC-ICF-036e, TC-ICF-037e, TC-ICF-038e. Parcial por la deuda declarada: The calendars used for VALIDATION (snapshot save and insert) span the oldest movement date month; the calendar used by a single-movement edit (writeMovementWith) does not. A deferred income that is the oldest datum of an account AND dated more than 3 months before every other datum could be rejected when its period is edited through PATCH."
     },
     {
       "id": "FR-3505",
       "title": "El agente registra un ingreso indicando el ciclo donde cuenta",
       "level": "complete",
-      "evidence": "8 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-040h, TC-ICF-041f, TC-ICF-042f, TC-ICF-043f, TC-ICF-044f, TC-ICF-045e, TC-ICF-046e, TC-ICF-047e."
+      "evidence": "8 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-040h, TC-ICF-041f, TC-ICF-042f, TC-ICF-043f, TC-ICF-044f, TC-ICF-045e, TC-ICF-046e, TC-ICF-047e."
     },
     {
       "id": "FR-3506",
       "title": "El agente corrige el ciclo donde cuenta un ingreso",
       "level": "complete",
-      "evidence": "6 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-050h, TC-ICF-051e, TC-ICF-052f, TC-ICF-053f, TC-ICF-054e, TC-ICF-055e."
+      "evidence": "6 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-050h, TC-ICF-051e, TC-ICF-052f, TC-ICF-053f, TC-ICF-054e, TC-ICF-055e."
     },
     {
       "id": "FR-3507",
       "title": "Cambiar el calendario no deshace en silencio un ingreso diferido",
       "level": "complete",
-      "evidence": "5 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-060h, TC-ICF-061e, TC-ICF-062e, TC-ICF-063f, TC-ICF-064e."
+      "evidence": "5 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-060h, TC-ICF-061e, TC-ICF-062e, TC-ICF-063f, TC-ICF-064e."
     },
     {
       "id": "FR-3508",
       "title": "El agente sabe dónde cuenta un ingreso y cuándo proponer el ciclo que abre",
       "level": "complete",
-      "evidence": "6 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-070h, TC-ICF-071e, TC-ICF-072f, TC-ICF-073e, TC-ICF-074h, TC-ICF-075e."
+      "evidence": "6 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-070h, TC-ICF-071e, TC-ICF-072f, TC-ICF-073e, TC-ICF-074h, TC-ICF-075e."
     },
     {
       "id": "FR-3509",
       "title": "La ventana de la propuesta del ciclo que abre se cuenta en días hábiles con festivos de Colombia",
       "level": "complete",
-      "evidence": "10 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-080h, TC-ICF-081h, TC-ICF-082e, TC-ICF-083e, TC-ICF-084e, TC-ICF-085e, TC-ICF-086e, TC-ICF-087f, TC-ICF-088f, TC-ICF-089e."
+      "evidence": "10 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-080h, TC-ICF-081h, TC-ICF-082e, TC-ICF-083e, TC-ICF-084e, TC-ICF-085e, TC-ICF-086e, TC-ICF-087f, TC-ICF-088f, TC-ICF-089e."
     },
     {
       "id": "FR-3510",
       "title": "El agente sabe, antes de registrar, si un ingreso con esa fecha abriría el ciclo siguiente",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-090h, TC-ICF-091f, TC-ICF-092e. Re-apertura del 2026-12-09: GET /period?date= devuelve incomeOpeningCycle con la misma regla de la ventana hábil; TC-AGT-170h ajustada por el campo aditivo."
+      "evidence": "4 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-090h, TC-ICF-091f, TC-ICF-092e, TC-ICF-093f. Re-apertura del 2026-12-09: GET /period?date= devuelve incomeOpeningCycle con la misma regla de la ventana hábil; TC-AGT-170h ajustada por el campo aditivo."
     },
     {
       "id": "NFR-3501",
       "title": "Un ingreso o gasto registrado sin indicar periodo, desde la app o desde el agente, sigue cayendo en el periodo de su fecha, en modo mes y en",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-101h, TC-ICF-102e, TC-ICF-103f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-101h, TC-ICF-102e, TC-ICF-103f."
     },
     {
       "id": "NFR-3502",
       "title": "La propuesta del ciclo que abre sigue apareciendo (ahora con la ventana de FR-3509) al registrar y al editar (FR-2406, BG-110). Abrir y guar",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-104h, TC-ICF-105e, TC-ICF-106f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-104h, TC-ICF-105e, TC-ICF-106f."
     },
     {
       "id": "NFR-3503",
       "title": "Los gastos y las operaciones de bolsillo siguen contando solo en el periodo de su fecha, y las operaciones de bolsillo del agente siguen sin",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-107h, TC-ICF-108e, TC-ICF-109f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-107h, TC-ICF-108e, TC-ICF-109f."
     },
     {
       "id": "NFR-3504",
       "title": "La idempotencia por referencia del agente (FR-3409) no cambia: el mismo registro repetido devuelve el mismo movimiento y una referencia con ",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-110h, TC-ICF-111e, TC-ICF-112f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-110h, TC-ICF-111e, TC-ICF-112f."
     },
     {
       "id": "NFR-3505",
       "title": "Los esquemas de la puerta del agente siguen siendo estrictos (NFR-3411): un campo desconocido sigue dando 422, y el periodo solo se acepta c",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-113h, TC-ICF-114e, TC-ICF-115f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-113h, TC-ICF-114e, TC-ICF-115f."
     },
     {
       "id": "NFR-3506",
       "title": "Los guardias de cierre (closed_period_violation), de reglas de reserva (domain_rule_violation) y de hoja (invalid_target) responden igual en",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-116h, TC-ICF-117e, TC-ICF-118f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-116h, TC-ICF-117e, TC-ICF-118f."
     },
     {
       "id": "NFR-3507",
       "title": "Los datos existentes no cambian de cifra: ningún Ejecutado, Balance ni Disponible de un libro guardado antes de esta feature cambia al carga",
       "level": "complete",
-      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-119h, TC-ICF-120e, TC-ICF-121f."
+      "evidence": "3 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-119h, TC-ICF-120e, TC-ICF-121f."
     },
     {
       "id": "NFR-3508",
       "title": "El periodo que llega por la puerta del agente y por la API del navegador se valida en el servidor con el esquema estricto y con el calendari",
       "level": "complete",
-      "evidence": "4 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 59a4a29, exit 0 del runner y del e2e): TC-ICF-122h, TC-ICF-123f, TC-ICF-124f, TC-ICF-125e. Además, el gate security-config (RQ-SEC) y secret-scan en verde."
+      "evidence": "4 TCs en verde (verify-run 2026-12-09 con Node 22 sobre 8884809, exit 0 del runner y del e2e): TC-ICF-122h, TC-ICF-123f, TC-ICF-124f, TC-ICF-125e. Además, el gate security-config (RQ-SEC) y secret-scan en verde."
     },
     {
       "id": "NFR-3509",
