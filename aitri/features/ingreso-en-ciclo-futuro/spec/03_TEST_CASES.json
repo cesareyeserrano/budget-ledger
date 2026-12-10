@@ -2003,6 +2003,69 @@
       ],
       "expected_result": "404",
       "test_data": {}
+    },
+    {
+      "id": "TC-ICF-090h",
+      "requirement_id": "FR-3510",
+      "user_story_id": "US-3510",
+      "ac_id": "AC-3510a",
+      "title": "GET /period propone el ciclo que abre para una fecha de la ventana",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta en ciclos corte 21 con token de agente válido",
+      "when": "GET /api/agent/v1/period?date=2026-11-19",
+      "then": "200 con period «2026-11», mode «cycle», start «2026-10-21», end «2026-11-20», closed false e incomeOpeningCycle «2026-12»",
+      "steps": [
+        "Preparar el escenario de «given»",
+        "Ejecutar la acción de «when»",
+        "Verificar «then» y el resultado esperado"
+      ],
+      "expected_result": "incomeOpeningCycle 2026-12 y los cinco campos vigentes con sus valores",
+      "test_data": {}
+    },
+    {
+      "id": "TC-ICF-091f",
+      "requirement_id": "FR-3510",
+      "user_story_id": "US-3510",
+      "ac_id": "AC-3510b",
+      "title": "Fuera de la ventana no propone nada",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta en ciclos corte 21 con token de agente válido",
+      "when": "GET /period?date=2026-11-10 y, aparte, date=2026-02-30",
+      "then": "10-nov → 200 con incomeOpeningCycle null; 30-feb → 400 invalid_date como antes",
+      "steps": [
+        "Preparar el escenario de «given»",
+        "Ejecutar la acción de «when»",
+        "Verificar «then» y el resultado esperado"
+      ],
+      "expected_result": "null y 400 invalid_date",
+      "test_data": {}
+    },
+    {
+      "id": "TC-ICF-092e",
+      "requirement_id": "FR-3510",
+      "user_story_id": "US-3510",
+      "ac_id": "AC-3510c",
+      "title": "En modo mes y con festivo: la ventana hábil manda",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta en modo mes con token de agente válido; y otra cuenta en ciclos corte 21",
+      "when": "modo mes: GET /period?date=2026-11-28; ciclos: date=2028-08-16 y date=2028-08-15",
+      "then": "modo mes → incomeOpeningCycle null; ciclos → 16-ago-2028 «2028-09» (21 es lunes festivo) y 15-ago-2028 null",
+      "steps": [
+        "Preparar el escenario de «given»",
+        "Ejecutar la acción de «when»",
+        "Verificar «then» y el resultado esperado"
+      ],
+      "expected_result": "null / 2028-09 / null",
+      "test_data": {}
     }
   ]
 }

@@ -1,98 +1,25 @@
 {
-  "currentPhase": 5,
+  "currentPhase": 4,
   "approvedPhases": [
     1,
     "ux",
     2,
     3,
-    4,
-    5
+    4
   ],
   "completedPhases": [
     1,
     "ux",
     2,
     3,
-    4,
-    5
+    4
   ],
   "projectName": "ingreso-en-ciclo-futuro",
   "createdAt": "2026-12-09T18:09:32.592Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-12-09T21:37:46.976Z",
+  "updatedAt": "2026-12-10T01:06:39.747Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-12-09T18:19:35.143Z",
-      "event": "completed",
-      "phase": 1
-    },
-    {
-      "at": "2026-12-09T18:19:35.207Z",
-      "event": "approved",
-      "phase": 1,
-      "ideaArchived": true
-    },
-    {
-      "at": "2026-12-09T18:19:38.367Z",
-      "event": "started",
-      "phase": "ux"
-    },
-    {
-      "at": "2026-12-09T18:21:28.359Z",
-      "event": "completed",
-      "phase": "ux"
-    },
-    {
-      "at": "2026-12-09T18:22:49.480Z",
-      "event": "approved",
-      "phase": "ux"
-    },
-    {
-      "at": "2026-12-09T18:22:49.539Z",
-      "event": "started",
-      "phase": 2
-    },
-    {
-      "at": "2026-12-09T18:25:29.260Z",
-      "event": "completed",
-      "phase": 2
-    },
-    {
-      "at": "2026-12-09T19:22:35.145Z",
-      "event": "approved",
-      "phase": 2
-    },
-    {
-      "at": "2026-12-09T19:22:35.242Z",
-      "event": "started",
-      "phase": 3
-    },
-    {
-      "at": "2026-12-09T19:26:23.636Z",
-      "event": "completed",
-      "phase": 3
-    },
-    {
-      "at": "2026-12-09T19:37:18.493Z",
-      "event": "approved",
-      "phase": 3
-    },
-    {
-      "at": "2026-12-09T19:37:18.561Z",
-      "event": "started",
-      "phase": 4
-    },
-    {
-      "at": "2026-12-09T20:08:48.383Z",
-      "event": "completed",
-      "phase": 4
-    },
-    {
-      "at": "2026-12-09T20:13:40.749Z",
-      "event": "approved",
-      "phase": 4
-    },
     {
       "at": "2026-12-09T20:27:03.522Z",
       "event": "verify-run",
@@ -134,16 +61,87 @@
       "phase": 5,
       "version": "0.0.1-beta",
       "version_source": "manifest"
+    },
+    {
+      "at": "2026-12-10T00:50:59.676Z",
+      "event": "completed",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-10T01:00:33.121Z",
+      "event": "approved",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-10T01:00:35.867Z",
+      "event": "started",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-10T01:00:42.237Z",
+      "event": "completed",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-10T01:00:50.580Z",
+      "event": "approved",
+      "phase": "ux"
+    },
+    {
+      "at": "2026-12-10T01:01:01.696Z",
+      "event": "started",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-10T01:01:01.758Z",
+      "event": "completed",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-10T01:04:12.614Z",
+      "event": "approved",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-10T01:04:12.681Z",
+      "event": "started",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-10T01:04:12.800Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-10T01:04:23.509Z",
+      "event": "approved",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-10T01:04:23.572Z",
+      "event": "started",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-10T01:05:21.904Z",
+      "event": "completed",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-10T01:06:39.725Z",
+      "event": "approved",
+      "phase": 4
     }
   ],
-  "cascadedPhases": [],
+  "cascadedPhases": [
+    "5"
+  ],
   "artifactHashes": {
-    "1": "ac3e053432172cabf4b2a95bccd0e6b84a1e34dff130c9cef3a9f0d69b4fcb2f",
-    "2": "b423906378f1e9dc8a4f3d45cf2b4157e159ff5824c05e0f6a2a430142b009e7",
-    "3": "cdc674a22c262db7cec9957f7994639d23165a3ed56451e6fa9fa08bbb8aa301",
-    "4": "c0f565ceb9691e385a3ac20da3e576935d9acf28d99ea7e386440053b915c49d",
-    "5": "62468500ae6c055bcb8b8b41facd7a339ea4ba73f2632f376afbe5a7f6661a92",
-    "ux": "6196a13e6e3a879109ee4c34099dae6c61e4d5c8b7276042cecc925bd9b51efc"
+    "1": "7a6cdd12ffd00fb22a2c2862826846a582c1e06e5cf7e94d1afe300c7149eca9",
+    "2": "e5885f54be5475c7437196bd28764596e5e6db0eb20d50d9221e989562a5852b",
+    "3": "547ec301c6730b0ea1598f596623e9b86decc4e1e603548739056519a94a302b",
+    "4": "9aac4112c7b65d2300fb962ecfedc4b452b68701d27edde753b82a882dce3402",
+    "ux": "b8d16ebe31a423b4fc64826fa7efe6a9f88dedf43803d52e1c7fc68b0f9863f8"
   },
   "frSnapshots": {
     "2": [
@@ -155,7 +153,8 @@
       "FR-3506",
       "FR-3507",
       "FR-3508",
-      "FR-3509"
+      "FR-3509",
+      "FR-3510"
     ],
     "3": [
       "FR-3501",
@@ -166,7 +165,8 @@
       "FR-3506",
       "FR-3507",
       "FR-3508",
-      "FR-3509"
+      "FR-3509",
+      "FR-3510"
     ],
     "4": [
       "FR-3501",
@@ -177,7 +177,8 @@
       "FR-3506",
       "FR-3507",
       "FR-3508",
-      "FR-3509"
+      "FR-3509",
+      "FR-3510"
     ],
     "5": [
       "FR-3501",
@@ -199,7 +200,8 @@
       "FR-3506",
       "FR-3507",
       "FR-3508",
-      "FR-3509"
+      "FR-3509",
+      "FR-3510"
     ]
   },
   "frContentSnapshots": {
@@ -212,7 +214,8 @@
       "FR-3506": "972eee653914027a",
       "FR-3507": "4ec1d88592d66a8a",
       "FR-3508": "e966a8ea5fa90b94",
-      "FR-3509": "0c37bcfe52b48a52"
+      "FR-3509": "0c37bcfe52b48a52",
+      "FR-3510": "4bf0a95ccc69ea57"
     },
     "3": {
       "FR-3501": "825720b7af2ccd35",
@@ -223,7 +226,8 @@
       "FR-3506": "972eee653914027a",
       "FR-3507": "4ec1d88592d66a8a",
       "FR-3508": "e966a8ea5fa90b94",
-      "FR-3509": "0c37bcfe52b48a52"
+      "FR-3509": "0c37bcfe52b48a52",
+      "FR-3510": "4bf0a95ccc69ea57"
     },
     "4": {
       "FR-3501": "825720b7af2ccd35",
@@ -234,7 +238,8 @@
       "FR-3506": "972eee653914027a",
       "FR-3507": "4ec1d88592d66a8a",
       "FR-3508": "e966a8ea5fa90b94",
-      "FR-3509": "0c37bcfe52b48a52"
+      "FR-3509": "0c37bcfe52b48a52",
+      "FR-3510": "4bf0a95ccc69ea57"
     },
     "5": {
       "FR-3501": "825720b7af2ccd35",
@@ -256,31 +261,13 @@
       "FR-3506": "972eee653914027a",
       "FR-3507": "4ec1d88592d66a8a",
       "FR-3508": "e966a8ea5fa90b94",
-      "FR-3509": "0c37bcfe52b48a52"
+      "FR-3509": "0c37bcfe52b48a52",
+      "FR-3510": "4bf0a95ccc69ea57"
     }
   },
-  "verifyResultsHash": "d78aedc748bfccf293b3dbc3f5c1c360fe5e8e837fb6df620dd833389fb4dc1e",
-  "verifyRanAt": "2026-12-09T21:15:16.023Z",
   "verifyRanRef": "c887d36620fcbf299bc97c306de00c83f339ebee",
   "verifyRanDirty": false,
-  "lastVerifyRun": {
-    "passed": 95,
-    "failed": 0,
-    "skipped": 0,
-    "manual": 0,
-    "at": "2026-12-09T21:15:16.023Z"
-  },
-  "verifyPassed": true,
-  "verifySummary": {
-    "total": 95,
-    "passed": 95,
-    "failed": 0,
-    "skipped": 0,
-    "skipped_e2e": 0,
-    "skipped_no_marker": 0,
-    "manual": 0,
-    "manual_verified": 0
-  },
+  "verifyPassed": false,
   "releaseHistory": [
     {
       "version": "0.0.1-beta",

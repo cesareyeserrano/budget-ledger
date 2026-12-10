@@ -96,6 +96,15 @@ export interface AgentPeriod {
   closed: boolean;
 }
 
+/**
+ * El periodo de una FECHA, como lo pide el agente (FR-3417), con la propuesta del ciclo que abre
+ * para un ingreso de ese día (FR-3510).
+ */
+export interface AgentPeriodOfDate extends AgentPeriod {
+  /** El ciclo que abriría un ingreso con esa fecha (ventana hábil de FR-3509), o null. */
+  incomeOpeningCycle: PeriodKey | null;
+}
+
 /** Presupuestado, ejecutado y restante de un nodo en un periodo. */
 export interface AgentSummaryNode {
   id: string;
@@ -228,14 +237,20 @@ export function describePeriod(state: LedgerState, cal: Calendar, period: Period
  * @returns el periodo, o el motivo: sin libro, o fecha inexistente / fuera del calendario
  * @throws si la base no responde
  * @aitri-trace FR-ID: FR-3417, US-ID: US-3417, AC-ID: AC-3417a, TC-ID: TC-AGT-170h, TC-AGT-171e, TC-AGT-172f, TC-AGT-173e
+ * @aitri-trace FR-ID: FR-3510, US-ID: US-3510, AC-ID: AC-3510a, TC-ID: TC-ICF-090h, TC-ICF-091f, TC-ICF-092e
  */
-export async function agentPeriodOf(ownerId: string, date: string | null): Promise<AgentPeriod | AgentReadError> {
+export async function agentPeriodOf(ownerId: string, date: string | null): Promise<AgentPeriodOfDate | AgentReadError> {
   if (!isCalendarDay(date)) return "invalid_date";
   const loaded = await loadLedger(ownerId);
   if (!loaded) return "no_ledger";
   const period = periodOfDate(loaded.state, date);
   if (!period) return "invalid_date";
-  return describePeriod(loaded.state, calendarOf(loaded.state, period), period);
+  const cal = calendarOf(loaded.state, period);
+  // FR-3510: la MISMA regla de la propuesta que usan la app y las respuestas de movimientos (FR-3508);
+  // el agente no calcula ciclos ni festivos por su cuenta.
+  let incomeOpeningCycle: PeriodKey | null = null;
+  try { incomeOpeningCycle = proposeOpeningCycle(cal, "income", date); } catch { incomeOpeningCycle = null; }
+  return { ...describePeriod(loaded.state, cal, period), incomeOpeningCycle };
 }
 
 /** El periodo de una fecha, o null si el calendario de la cuenta no la contiene. */

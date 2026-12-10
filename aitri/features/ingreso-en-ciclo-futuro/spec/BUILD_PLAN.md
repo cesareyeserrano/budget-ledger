@@ -25,3 +25,11 @@ Plan generation 1 (2026-12-09). Three epics in dependency order: the domain rule
   Build steps: skeleton → persistence/integrations → hardening
   Why here:    last: it sits on the domain (options, verdict) and on the browser PATCH with `period`.
   Evidence (2026-12-09): e2e `tests/e2e/ingreso-en-ciclo-futuro.spec.ts` 16/16 (isolated build), jsdom `tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts` 2/2. Full Playwright suite via e2e.sh: 800 passed, 0 failed. Full vitest (app + backend): 2087/2087. typecheck and lint clean; design-tokens gate green. Deviations recorded as technical_debt: register-cycle line kept for incomes (existing e2e read it); a closed origin month offers no editor (FR-2507), so TC-ICF-023f asserts the closed notice.
+
+## EP-04 — La consulta de periodo propone el ciclo que abre (re-apertura del 2026-12-09)   [status: done]
+  Delivers:    US-3510
+  FRs:         FR-3510
+  Makes pass:  TC-ICF-090h, TC-ICF-091f, TC-ICF-092e
+  Build steps: skeleton → persistence/integrations → hardening
+  Why here:    added after the feature was sealed: the owner chose that T-Agent asks in the FIRST notice, before recording, so the agent needs the proposal from GET /period.
+  Evidence (2026-12-09): backend `ingreso-en-ciclo-futuro.test.ts` + `agente-lecturas.test.ts` 60/60. TC-AGT-170h compared the whole /period response; updated with the additive `incomeOpeningCycle: null` and the reason written in place. docs/agent-api.md documents the field.

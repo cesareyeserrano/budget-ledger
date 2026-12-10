@@ -103,6 +103,15 @@ Arquitectura padre: se conforma. Dominio puro llamado por el servidor y el clien
 - `datePeriod`: periodo de su `date` con el calendario de la cuenta; `null` si no tiene fecha.
 - `openingCycle`: `proposeOpeningCycle(cal, type, date)` (ventana hábil, FR-3509), o `null`.
 
+**GET /api/agent/v1/period?date=YYYY-MM-DD** (FR-3510, re-apertura del 2026-12-09) — campo añadido:
+```json
+{ "period": "2026-11", "mode": "cycle", "start": "2026-10-21", "end": "2026-11-20", "closed": false,
+  "incomeOpeningCycle": "2026-12" }
+```
+- `incomeOpeningCycle`: `proposeOpeningCycle(cal, "income", date)` — el ciclo que abriría un ingreso con esa fecha
+  (ventana hábil de FR-3509), o `null`. Aditivo: los campos vigentes y el 400 `invalid_date` no cambian. Sirve para que
+  el agente pregunte en el PRIMER aviso de un ingreso, antes de registrarlo.
+
 **Códigos:** `AGENT_ERROR_CODES` añade `period_not_allowed`; `docs/agent-api.md` lo documenta (la prueba de FR-3419 exige que el documento nombre todos los códigos).
 
 ### Cambios — API del navegador
@@ -186,6 +195,13 @@ Method: `colombianHolidays(y)` construye el conjunto:
 Memo por año. `openingWindowStart(nextStart)` retrocede día a día desde `nextStart − 1` contando `isBusinessDay` hasta 3 y devuelve ese día. `proposeOpeningCycle` acepta `iso` si `openingWindowStart(r.start) ≤ día(iso) < r.start`; el resto de la firma no cambia. El texto vigente de la tarjeta («cae N días antes») sigue contando días de calendario.
 I/O: `"YYYY-MM-DD"` → booleano / `PeriodKey | null`.
 Failure: año fuera de 1900-2199 → sin festivos (solo fines de semana); no lanza.
+
+FR-3510: La consulta de periodo propone el ciclo que abre
+Method: `agentPeriodOf` (agentRepo) añade al `AgentPeriod` descrito el campo `incomeOpeningCycle`, calculado con
+`proposeOpeningCycle(calendarOf(state, period), "income", date)` dentro de un `try` (null si lanza). `describePeriod` no
+cambia: el campo es solo de esta consulta, que es la única que recibe una fecha.
+I/O: `?date=YYYY-MM-DD` → `{ period, mode, start, end, closed, incomeOpeningCycle: PeriodKey | null }`.
+Failure: fecha inválida → 400 `invalid_date` (vigente); sin libro → 404; nunca 500 por la propuesta.
 
 NFR-3501..3507 (regresión): se cubren reutilizando sin tocar las pruebas vigentes que los fijan (TC-CIC, TC-AGT-08x/09x, NFR-3411, cierre-de-mes, BG-099/110), más casos nuevos donde la regla cambia. NFR-3508: ver Security Design. NFR-3509/3510/3512: no aplican o no requieren cambio (ver secciones). NFR-3511: `docs/agent-api.md`.
 

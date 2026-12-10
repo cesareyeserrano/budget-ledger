@@ -30,7 +30,8 @@
     "tests/unit/agente-contrato.test.ts",
     "tests/unit/agente-escrituras.test.ts",
     "tests/integration/backend/agente-paridad.test.ts",
-    "tests/integration/backend/ciclos.test.ts"
+    "tests/integration/backend/ciclos.test.ts",
+    "tests/integration/backend/agente-lecturas.test.ts"
   ],
   "setup_commands": [],
   "environment_variables": [],
@@ -64,13 +65,51 @@
     "../../../tests/e2e/ingreso-en-ciclo-futuro.spec.ts"
   ],
   "quality_gates": [
-    { "name": "typecheck", "command": "npm run typecheck", "required": true },
-    { "name": "lint", "command": "npm run lint", "required": true },
-    { "name": "design-tokens", "command": "../../../scripts/design-tokens.sh", "required": true, "timeout_ms": 120000 },
-    { "name": "security-config", "command": "../../../scripts/security-config.sh", "required": true, "timeout_ms": 120000 },
-    { "name": "secret-scan", "command": "../../../scripts/secret-scan.sh", "required": true, "timeout_ms": 120000 },
-    { "name": "coverage", "command": "../../../coverage.sh", "required": true, "timeout_ms": 900000 },
-    { "name": "smoke", "command": "../../../smoke.sh", "required": true, "timeout_ms": 420000 },
-    { "name": "e2e", "command": "../../../e2e.sh", "required": true, "timeout_ms": 1800000 }
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "required": true
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "required": true
+    },
+    {
+      "name": "design-tokens",
+      "command": "../../../scripts/design-tokens.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "security-config",
+      "command": "../../../scripts/security-config.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "secret-scan",
+      "command": "../../../scripts/secret-scan.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "coverage",
+      "command": "../../../coverage.sh",
+      "required": true,
+      "timeout_ms": 900000
+    },
+    {
+      "name": "smoke",
+      "command": "../../../smoke.sh",
+      "required": true,
+      "timeout_ms": 420000
+    },
+    {
+      "name": "e2e",
+      "command": "../../../e2e.sh",
+      "required": true,
+      "timeout_ms": 1800000
+    }
   ]
 }

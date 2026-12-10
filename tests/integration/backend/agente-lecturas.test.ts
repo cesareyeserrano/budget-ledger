@@ -353,7 +353,9 @@ describe("FR-3417 — periodo de una fecha", () => {
     const c = await cuenta("admin@admin.com");
     const res = await periodGET(agentReq("/period?date=2026-10-10", { token: c.token }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ period: "2026-10", mode: "month", start: "2026-10-01", end: "2026-10-31", closed: false });
+    // Desde ingreso-en-ciclo-futuro (FR-3510) la respuesta trae además `incomeOpeningCycle`, aditivo:
+    // en modo mes siempre es null. Los cinco campos de FR-3417 no cambian.
+    expect(await res.json()).toEqual({ period: "2026-10", mode: "month", start: "2026-10-01", end: "2026-10-31", closed: false, incomeOpeningCycle: null });
   });
 
   it("TC-AGT-171e: cuenta con ciclos y ciclo cerrado", async () => {

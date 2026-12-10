@@ -22,6 +22,7 @@ import type { LedgerState, PeriodKey } from "@/domain";
 import { GET as movsGET, POST as movsPOST } from "@/app/api/agent/v1/movements/route";
 import { PATCH as movPATCH } from "@/app/api/agent/v1/movements/[key]/route";
 import { GET as summaryGET } from "@/app/api/agent/v1/summary/route";
+import { GET as periodGET } from "@/app/api/agent/v1/period/route";
 import { GET as ledgerGET, PUT as ledgerPUT } from "@/app/api/v1/ledger/route";
 import { POST as apiMovsPOST } from "@/app/api/v1/movements/route";
 import { PATCH as apiMovPATCH } from "@/app/api/v1/movements/[id]/route";
@@ -530,5 +531,39 @@ describe("Regresiones de las puertas (NFR-3501, 3503-3508)", () => {
     const res = await patchNavegador(a, idA, { period: "2026-12" }, b.cookie);
     expect(res.status).toBe(404);
     expect(await volcado(a.userId)).toBe(antes);
+  });
+});
+
+describe("FR-3510 · la consulta de periodo propone el ciclo que abre", () => {
+  const periodo = async (c: Cuenta, date: string) => periodGET(agentReq(`/period?date=${date}`, { token: c.token }));
+
+  it("TC-ICF-090h: GET /period propone el ciclo que abre para una fecha de la ventana", async () => {
+    // @aitri-tc TC-ICF-090h
+    const c = await cuenta("admin@admin.com");
+    const res = await periodo(c, "2026-11-19");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      period: "2026-11", mode: "cycle", start: "2026-10-21", end: "2026-11-20", closed: false, incomeOpeningCycle: "2026-12",
+    });
+  });
+
+  it("TC-ICF-091f: fuera de la ventana no propone nada y una fecha inválida sigue en 400", async () => {
+    // @aitri-tc TC-ICF-091f
+    const c = await cuenta("admin@admin.com");
+    const fuera = await periodo(c, "2026-11-10");
+    expect(fuera.status).toBe(200);
+    expect(await fuera.json()).toMatchObject({ period: "2026-11", incomeOpeningCycle: null });
+    const mala = await periodo(c, "2026-02-30");
+    expect(mala.status).toBe(400);
+    expect((await mala.json()).error.code).toBe("invalid_date");
+  });
+
+  it("TC-ICF-092e: en modo mes nunca propone; con el 21 en lunes festivo la ventana empieza el 16", async () => {
+    // @aitri-tc TC-ICF-092e
+    const mes = await cuenta("a@example.com", { ciclos: false });
+    expect(await (await periodo(mes, "2026-11-28")).json()).toMatchObject({ mode: "month", incomeOpeningCycle: null });
+    const ciclos = await cuenta("b@example.com");
+    expect(await (await periodo(ciclos, "2028-08-16")).json()).toMatchObject({ period: "2028-08", incomeOpeningCycle: "2028-09" });
+    expect(await (await periodo(ciclos, "2028-08-15")).json()).toMatchObject({ period: "2028-08", incomeOpeningCycle: null });
   });
 });

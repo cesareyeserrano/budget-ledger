@@ -276,11 +276,18 @@ A valid period with no data answers `200` with zeros.
 `?date=YYYY-MM-DD`, required.
 
 ```json
-{ "period": "2026-10", "mode": "cycle", "start": "2026-09-21", "end": "2026-10-20", "closed": false }
+{ "period": "2026-10", "mode": "cycle", "start": "2026-09-21", "end": "2026-10-20", "closed": false,
+  "incomeOpeningCycle": null }
 ```
 
 `mode` is `month` or `cycle`. Use it instead of computing the pay cycle on the agent's side, and to
 know beforehand that a period is closed.
+
+`incomeOpeningCycle`: if an **income** dated that day falls in the early-payday window (the 3 business
+days before the next cycle starts, plus weekends and Colombian public holidays in between), the cycle
+that opens; otherwise `null` (always `null` in calendar-month mode). Use it **before recording** an
+income to ask the owner in the first notice «does this count in the cycle that opens?», then send that
+value as `period` if they say yes. It is the same value the movement's `openingCycle` would carry.
 
 ## Errors
 

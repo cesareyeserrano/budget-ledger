@@ -2,7 +2,7 @@
 
 Archetype: [CLINICAL/TRUST] — reason: finanzas personales; el producto ya fija su sistema visual (tema claro/oscuro zinc de `stack-upgrade-theme`, sin decoración), y esta feature construye DENTRO de él. No hay mockups nuevos: se reutilizan los componentes vigentes del registro y de los editores.
 
-Alcance de UI: FR-3502 (registrar) y FR-3503 (editor de escritorio y editor del teléfono). FR-3509 cambia solo CUÁNDO aparece la propuesta que ya existe (`OpeningCycleChoice`), no su forma. FR-3505/3506/3508 son de la puerta del agente y no tienen UI.
+Alcance de UI: FR-3502 (registrar) y FR-3503 (editor de escritorio y editor del teléfono). FR-3509 cambia solo CUÁNDO aparece la propuesta que ya existe (`OpeningCycleChoice`), no su forma. FR-3505/3506/3508/3510 son de la puerta del agente y no tienen UI (FR-3510, re-apertura del 2026-12-09: la consulta de periodo del agente propone el ciclo que abre; la pantalla no cambia).
 
 Preview: UX_PREVIEW.html (mismo directorio) — lectura de los tokens del producto con el control nuevo encima; no vinculante.
 
