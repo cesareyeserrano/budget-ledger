@@ -389,11 +389,16 @@ describe("FR-2405 / FR-2406 — la asignación por fecha, en el servidor", () =>
   });
   it("TC-CIC-060f: el servidor acepta period = ciclo siguiente solo dentro de la ventana", async () => {
     // @aitri-tc TC-CIC-060f
+    // Desde ingreso-en-ciclo-futuro (FR-3501) un INGRESO puede contar en cualquier ciclo posterior al de
+    // su fecha, no solo en el que abre dentro de la ventana. Lo que se sigue rechazando es un ciclo
+    // ANTERIOR a la fecha y un gasto fuera del ciclo de su fecha.
     const s = await newUser("cic-060@test.local");
     await sembrarSyn(s, { budgets: { "c-comida": { "2026-09": 1000 } } });
     await activar(s);
-    const a = await postMov(s, { type: "income", catId: "c-salario", amount: 100, period: "2026-12", date: "2026-11-10T12:00" });
+    const a = await postMov(s, { type: "income", catId: "c-salario", amount: 100, period: "2026-10", date: "2026-11-10T12:00" });
     expect(a.status).toBe(422); expect((await a.json()).error.code).toBe("period_mismatch");
+    const g = await postMov(s, { type: "expense", catId: "c-comida", amount: 100, period: "2026-12", date: "2026-11-20T12:00" });
+    expect(g.status).toBe(422); expect((await g.json()).error.code).toBe("period_mismatch");
     const b = await postMov(s, { type: "income", catId: "c-salario", amount: 100, period: "2026-12", date: "2026-11-20T12:00" });
     expect(b.status).toBe(201); expect((await b.json()).movement.period).toBe("2026-12");
   });

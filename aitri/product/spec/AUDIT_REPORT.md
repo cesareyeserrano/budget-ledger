@@ -1,5 +1,195 @@
 # Audit Report — T-Ledger
 
+## Technical Review (code) — 2026-12-03
+
+_On-demand technical audit of `develop` at `60597dc`, run from the `aitri audit` briefing on 2026-12-03. It is a **delta pass**: it reads what changed since the previous technical review (`47bff72`, 2026-09-28): 288 commits and about 11,300 changed lines, of which `src/` holds 118 files. It does not re-read code the September pass cleared and that has not changed since. The September section is kept below as a record; all 31 of its bugs (BG-051 to BG-081) are closed today._
+
+**Method.** Five reviewers, one lens each, told to break the code rather than validate it: (1) the agent API (`src/server/agent/**`, `agentRepo.ts`, `/api/agent/v1/**`, migration 0013); (2) the web server and persistence (`ledgerRepo.ts`, `http.ts`, `schemas.ts`, `/api/v1/**`, migration 0012); (3) the domain core (`src/domain/**`, `src/lib/money.ts`); (4) client state, sync and the desktop UI (`store.ts`, `serverRepository.ts`, `syncClient.ts`, `auth/**`, the changed desktop components); (5) the new mobile UI (`src/components/mobile/**`, `src/components/register/**`). The lead re-read the cited lines of every bug below before accepting it. Throwaway probes ran as `tests/unit/zz-*.test.ts` with `--project app` and were deleted in the same command. The working tree was left as it was. Tools run by the lead on Node 22.21.1: `npm run lint` (exit 0), `npm run typecheck` (exit 0), `npm audit`, `npm audit --omit=dev`, `npm outdated`, `python3 scripts/sca-excepciones.py` (exit 1), and the log of the failed Dependabot run of 2026-11-30. No server, container, Playwright run or full suite was started. Amounts in the examples are invented.
+
+**Evidence labels.** As in September: *Reproduced* (a probe ran, output quoted), *Traced* (the code path was read end to end, lines cited, nothing run), *Unconfirmed* (a hypothesis, stated as such).
+
+**Reading the result.** The pipeline reports 59/59 at the root and 2,179/2,179 across all pipelines. No finding below contradicts those numbers; none of the bugs has a test on its path. The agent API, the largest new surface, came out with no security defect. The most pressing item is not in the code: the required `security-audit` gate is red today, so the next `verify-run` and the next CI run will fail on it (BL-AC).
+
+### Findings → Bugs
+
+**[BUG-34]** `[severity: medium]` — A save that failed is thrown away without a word when the user closes the month or changes the period mode
+- File: `src/state/store.ts:370` (`cargar("converge")` clears `pendingSave` and `sinGuardar`), reached from `:694-695` (`closeMonth` on `unbalanced_cells`) and `:774` (`applyPeriodMode`); `:610-625` (`exclusive` waits for queued saves but never retries a failed one); `:320` (`alCargar` clears the banner)
+- Problem: a cell edit's PUT fails with a 5xx while the live sync stays connected, so no reconnect retries it. The banner says the data on screen is intact. If the user then clicks "Cerrar mes" (a natural move when the unsaved edit was the one that balanced a cell) the server answers `unbalanced_cells`, the client reloads in `converge` mode, and the edit disappears from screen together with the banner. The only toast speaks of cells that do not balance. Applying a period-mode change does the same. Variant: if the close succeeds, the server closes the month with figures that lack the edit while the screen still shows it; the later retry gets a 422 and is dropped.
+- Evidence: *Reproduced* (`A before: local= 555 banner= network` → `A after: result={"ok":true} local= undefined server= undefined banner= null toast= null`; `B after: local= undefined server= undefined banner= null toast= No se pudo cerrar: hay celdas que no cuadran…`). No test covers either path.
+- Suggested: `aitri bug add --title "Un guardado fallido se descarta en silencio al cerrar el mes o cambiar el modo de periodo" --severity medium --description "exclusive (store.ts:610-625) espera la cola pero no reintenta sinGuardar; closeMonth (unbalanced_cells, :694) y applyPeriodMode (:774) recargan en modo converge, que borra pendingSave/sinGuardar (:370) y el aviso (:320). Reintentar lo pendiente dentro de exclusive antes de fn, o negarse mientras haya algo sin guardar."`
+
+**[BUG-35]** `[severity: medium]` — Any account can freeze the server's `createdAt` counter for every account
+- File: `src/server/schemas.ts:147` (`createdAt: z.number()`, no bound); `src/domain/ids.ts:56-58`, `:71-82` (the sequence is module state, shared by every owner in the server process); `src/server/data/ledgerRepo.ts:673`, `:1074` (the counter is raised from whatever is stored)
+- Problem: a snapshot PUT with a movement whose `createdAt` is `9e18` is accepted and stored (it fits in a bigint). The next write by that user seeds the shared counter at `9e18`, and from then on `nextSeq()` returns the same value every time because adding 1 is lost to float precision. Every movement or note the server creates afterwards, for any owner (POST, adjustments, the agent path), gets that same `createdAt`, so the order by `createdAt` stops being deterministic, and each browser that loads those rows raises its own counter to it. A restart does not clear it: the poisoned row re-seeds on the next write. A fractional `createdAt` (`1.5`) passes the same schema and reaches Postgres, which rejects it as bigint, and the route answers 500; this widens BL-084 item (2).
+- Evidence: *Reproduced* (`P1 schema accepts: true`; `nextSeq x3: 9000000000000000000 9000000000000000000 9000000000000000000 equal: true`; `P1b fractional createdAt accepted: true`). Registration is open (BL-077), so any account can do it; production has one user today. No test.
+- Suggested: `aitri bug add --title "Un createdAt sin cota congela el contador compartido del servidor para todas las cuentas" --severity medium --description "schemas.ts:147 acepta cualquier numero; seedSeqFrom (ledgerRepo.ts:673/:1074) sube la secuencia de proceso (ids.ts:56) y con 9e18 nextSeq deja de avanzar. Acotar createdAt con .int().min(0).max(Number.MAX_SAFE_INTEGER) en apiMovementSchema y en las notas de celda; un fraccionario hoy da 500 (BL-084)."`
+
+**[BUG-36]** `[severity: medium]` — The public password-recovery endpoint reads request bodies of any size
+- File: `src/app/api/v1/recovery/request/route.ts:57` (`await req.json()`); the cap it skips is in `src/server/http.ts:64-86` (BG-090)
+- Problem: the route keeps its schema out of `withApi` so it can answer its own 400, and so it parses the body itself, without the size cap BG-090 added. It is the only body-reading route that needs no session, and its rate limit (`:72`) runs after the body has been parsed. An anonymous POST of several hundred megabytes of JSON is buffered and parsed in the Next process on the Pi. The repository holds no proxy body limit; one may exist on the host.
+- Evidence: *Traced*. BG-090 is marked verified; no test sends a large body to this route.
+- Suggested: `aitri bug add --title "La ruta publica de recuperacion lee cuerpos de cualquier tamano" --severity medium --description "recovery/request/route.ts:57 llama req.json() directamente y se salta el tope de BG-090 (http.ts:64-86); el limite de frecuencia corre despues de parsear. Usar leerJson(req, CUERPO_MAX.porDefecto) y devolver el 400/413 propios."`
+
+**[BUG-37]** `[severity: medium]` — An income counted in the cycle it opens cannot be edited once the previous cycle is closed
+- File: `src/domain/movementEditVerdict.ts:115-123`; the editors that obey it: `src/components/MovementEditor.tsx:68`, `src/components/mobile/MovementEditScreen.tsx:94`; what the domain actually does: `src/domain/adjust.ts:362`
+- Problem: the edit check derives the period from the draft's date (`cal.periodForDate(draft.date)`) and compares it with `movement.period`. A salary registered with "count in the cycle it opens" (FR-2406) keeps its bank date in the closing cycle but is stored in the next one, so the check believes the edit moves it even when the date is untouched. With the previous cycle still open, both editors announce "would move to <previous cycle>", which is false. With the previous cycle closed (the normal state a few days after payday), the check returns `closed_target` and `canSave=false`: the amount and the note of that salary cannot be changed from desktop or mobile. `editMovement` keeps `mv.period` when the date does not change, so the domain itself would accept the edit. This is a separate defect from BL-097 (which is about offering the option when editing), and it touches the same code.
+- Evidence: *Reproduced* (cycle on day 21, income dated 2026-10-19 counted in 2026-11, closed through 2026-10: `verdict invalid closed_target canSave false movesTo 2026-10 targetClosed true` / `domain edit accepted period=2026-11`). `tests/domain/presupuesto-movil-edicion.test.ts` uses only the month calendar.
+- Suggested: `aitri bug add --title "Un ingreso contado en el ciclo que abre no se puede editar tras cerrar el ciclo anterior" --severity medium --description "movementEditVerdict.ts:115-123 recalcula el periodo desde la fecha; con countInOpeningCycle el periodo guardado es el siguiente, asi que una edicion sin cambio de fecha se juzga como mudanza a un ciclo cerrado (canSave=false). Tomar el periodo de dry.state, o movement.period si la fecha no cambia."`
+
+**[BUG-38]** `[severity: medium]` — Two "Cerrar" taps from a re-opened Cierre screen close a month the user never confirmed
+- File: `src/components/mobile/ClosureScreen.tsx:98`, `:122-140` (the guard is a `ref` of one screen instance); `src/state/store.ts:672-674`; `src/data/serverRepository.ts:237-245` (the request carries only `baseRevision`; the server chooses the month)
+- Problem: while a close is in flight, the user can go back and open Cierre again. The new screen still offers "Cerrar Noviembre", enabled. A second confirmation queues another `closeMonth()` in `exclusive`, which runs after the first one succeeds, reads the fresh revision, and closes the **next** closable month. No error is shown (the BG-001 guard clears `failed` because `closable` changed) and the toast names a month the user did not pick. It needs a slow network and two or more closable months, which is the case of a user who is behind on closing.
+- Evidence: *Reproduced* (`POST totales: 2 cuerpo del 2o: {"baseRevision":7}`, the closure advanced one month further). The BG-001 test (`tests/integration/gestion-movil-bugs.test.ts:186`) double-taps inside one instance only.
+- Suggested: `aitri bug add --title "Movil: dos Cerrar desde una pantalla de Cierre reabierta cierran un mes que no se confirmo" --severity medium --description "El guardia inFlight es una ref por instancia (ClosureScreen.tsx:98) y el POST solo lleva baseRevision (serverRepository.ts:244). Llevar el guardia al store (rechazar closeMonth con otro en cola) o mandar el periodo esperado y que el servidor rechace si no coincide."`
+
+**[BUG-39]** `[severity: medium]` — BG-076 is half fixed: typing "1500,50" key by key saves 150.050
+- File: `src/components/register/AmountDisplay.tsx:89-100`
+- Problem: the comma keystroke is rejected and the field snaps back to "$1.500". The next key produces "$1.5005", which has no comma, so the warning clears and the digits merge: "1500,50" typed one key at a time ends as 150.050. Mobile Registrar and MovementEditScreen are affected. A comma is reachable on Android's numeric keypad and in a narrow desktop window; iOS `pattern=[0-9]*` hides it. `AmountEditCard` and the withdrawals screen are not affected (`amountDraftState` keeps the raw text).
+- Evidence: *Reproduced* (`tecleado «1500,50» -> raw 150050, campo "$150.050", aviso no`, both strict modes). The BG-076 and TC-PMV tests use `fill` or one whole-value change (a paste), never key-by-key typing.
+- Suggested: `aitri bug add --title "BG-076 a medias: teclear 1500,50 tecla a tecla guarda 150.050" --severity medium --description "AmountDisplay.tsx:89-100 rechaza solo la pulsacion que trae la coma; la siguiente llega sin coma y los digitos se funden. Conservar el texto crudo (como amountDraftState) o mantener el aviso y bloquear hasta que el usuario corrija."`
+
+**[BUG-40]** `[severity: low]` — Changing a movement's date to a period beyond the data range is rejected, while registering the same date is accepted
+- File: `src/server/data/ledgerRepo.ts:1255` (`calendarOf(prev)`: existing data plus a 3-month margin, `src/domain/cycles.ts:216`) and `:1279-1282` (scope by `closureScope(prev, actual.period)`), `:1361` (the web PATCH passes no destination); `src/server/data/agentRepo.ts:465` (the agent PATCH adds `destino`, which widens the scope but not the calendar) and `:199` (the agent POST does widen the calendar); `src/server/agent/responses.ts:88`
+- Problem: two holes with one root. (a) Agent PATCH in cycle mode: a date more than about three months past the data (or before it, on a new account) makes `periodForDate` throw inside `editMovement`, the result is `period_mismatch`, and the agent receives 400 `invalid_date`; a POST with the same date succeeds. (b) Web PATCH `/api/v1/movements/:id` in any mode: moving a date into a month that has no data yet is judged against the current scope and returns 422 `period_mismatch` with `ids: []`. The app UI saves through the snapshot PUT, so (b) only reaches direct API clients; (a) reaches T-Agent.
+- Evidence: *Reproduced* (agent, data only in 2026-10: `2027-01-10 patch: ok`, `2027-03-10 patch: period_mismatch`, insert accepted for both; web: `P2 scope: 2026-11,2026-12` / `P2 result: period_mismatch` for 2026-12-30 → 2027-01-02). `tests/integration/backend/agente-escrituras.test.ts:531` covers the destination case in month mode only.
+- Suggested: `aitri bug add --title "Cambiar la fecha de un movimiento a un periodo fuera del rango de datos se rechaza; registrarla se acepta" --severity low --description "writeMovementWith arma el calendario con calendarOf(prev) (ledgerRepo.ts:1255) y la ruta web no pasa destino (:1361). Construir cal con calendarOf(prev, destino) y dar a updateMovement el mismo destino que agentUpdate."`
+
+**[BUG-41]** `[severity: low]` — `PUT /ledger/start` accepts a transition key as the start month
+- File: `src/server/schemas.ts:325` (`startMonth` is `PERIOD_KEY`, which admits the `t` suffix); `src/server/data/ledgerRepo.ts:1483-1521` (`saveStartFor` never checks it against the owner's calendar); `src/server/db/schema.ts:323` (`cycle_cfg_restore_ck`)
+- Problem: `startMonth: "2026-05t"` in month mode returns 200. The opening balance then counts as 0 in the Balance and in the ceiling guard, because `openingCarry` and `declaredOpeningAt` compare the raw key. Turning cycles on later passes the key into `restore_start_month`, whose CHECK forbids the `t`, and `PUT /ledger/cycles` answers 500 until the start month is changed. Only a hand-crafted request reaches it.
+- Evidence: *Reproduced* in pure functions (`P3 schema: true`, `carry: {"available":0,...}`, `restoreStartMonth: 2026-05t`); the last step to the CHECK is *Traced*. No test.
+- Suggested: `aitri bug add --title "PUT /ledger/start acepta una clave de transicion como mes de inicio" --severity low --description "startPutSchema.startMonth (schemas.ts:325) admite el sufijo t y saveStartFor (ledgerRepo.ts:1483) no lo valida contra el calendario: la apertura cuenta 0 y PUT /ledger/cycles da 500 por cycle_cfg_restore_ck. Validar que startMonth sea un periodo del calendario del dueno, como hace periodMismatches."`
+
+**[BUG-42]** `[severity: low]` — A lone "-" in an adjustment's amount deletes it without confirmation
+- File: `src/domain/movementEditVerdict.ts:93-99`; `src/components/MovementEditor.tsx:80-84`, `:104`
+- Problem: for an adjustment the leading "-" is stripped before validation, so `amountInputError("")` passes, `parsePesos("-")` gives 0, the amount is `-0` and `erase` is true. On desktop, pressing Enter halfway through typing "-500" deletes the adjustment; on mobile the button becomes "Borrar movimiento" and deletes with one tap. Zero deletes by design (FR-2505); a bare sign is not a zero the user typed.
+- Evidence: *Reproduced* (`"-" kind delete canSave true amount -0 err null`; `" -"` and `"-."` are rejected). No test.
+- Suggested: `aitri bug add --title "Un - suelto en el monto de un ajuste lo borra sin confirmar" --severity low --description "movementEditVerdict.ts:93-99 quita el signo, valida la cadena vacia y parsePesos('-') da -0, que cuenta como borrar. Exigir al menos un digito antes de tratar el monto como borrado."`
+
+**[BUG-43]** `[severity: low]` — A definitive 422 followed by a failed reload leaves the rejected change on screen and sinks the next, unrelated edit
+- File: `src/state/store.ts:502-551`
+- Problem: the three definitive-rejection branches call `doResync()` and ignore its result; nothing marks the reload as still owed. With the GET failing, the rejected value stays on screen behind a 2-second toast, and the next edit, on an open category, sends a snapshot that still carries it: it is rejected too and lost, with a toast that blames a closed month. It heals on the next successful GET. Same family as BL-086 items (1) to (3), with a 422 instead of a 409.
+- Evidence: *Reproduced* (`D1: local= 111 banner= null`; then `D2: local vivienda= undefined server vivienda= undefined toast= Ese mes está cerrado…`, puts `200,422,422`). `bg-055-rechazo-definitivo` covers only a reload that works.
+- Suggested: `aitri bug add --title "Un 422 definitivo con recarga fallida deja el cambio rechazado en pantalla y hunde la siguiente edicion" --severity low --description "store.ts:502-551 ignora el resultado de doResync() tras un rechazo definitivo. Si la recarga falla, marcar convergenciaPendiente y mostrar el aviso fijo, como en el conflicto."`
+
+**[BUG-44]** `[severity: low]` — If "Salir" fails the screen stays on the loading spinner, and logging out drops unsaved edits without a word
+- File: `src/components/auth/LogoutButton.tsx:22` (`void signOut().finally(clearForLogout)`); `src/state/store.ts:400-414` (`forget`); `src/components/auth/LoginGate.tsx:59-75`; `src/app/page.tsx:30`
+- Problem: on a network error `signOut()` rejects; on a 5xx it resolves with `{error}`. Either way `forget()` runs (`hydrated:false`) while the session is still alive, LoginGate's effect does not re-run because its dependencies did not change, and the shell shows the spinner until the page is reloaded. The rejection is also left unhandled. Separately, `forget()` drops `pendingSave` and `sinGuardar` without waiting for saves, so an edit still queued or failed at logout is lost silently.
+- Evidence: *Traced*. `tests/integration/bg-059-carga-fallida-y-salir.test.ts:111` mocks only a `signOut` that succeeds.
+- Suggested: `aitri bug add --title "Si Salir falla la pantalla queda en el spinner, y salir descarta ediciones sin guardar sin avisar" --severity low --description "LogoutButton.tsx:22 limpia el store aunque signOut falle; forget (store.ts:400-414) descarta pendingSave/sinGuardar sin waitSaves. Limpiar solo si el cierre de sesion fue exitoso, mostrar el error si no, y esperar o avisar de lo pendiente antes de salir."`
+
+**[BUG-45]** `[severity: low]` — The "whole pesos" warning stays on the blank Registrar form after saving
+- File: `src/components/register/AmountDisplay.tsx:58`, `:105`, `:111`; `src/components/register/Register.tsx:110-121`
+- Problem: in non-strict mode (Registrar), `noEntero` is internal state that is cleared neither on blur nor when Register resets the amount. After a save the form is blank and still shows the error. While it shows, "Guardar" stays enabled and saves the last valid figure.
+- Evidence: *Reproduced* (`tras guardar/reiniciar -> raw: "" campo: "" aviso: El monto debe ser un valor entero en pesos.`). No test.
+- Suggested: `aitri bug add --title "El aviso de monto entero queda en el formulario vacio de Registrar tras guardar" --severity low --description "noEntero (AmountDisplay.tsx:58) no se limpia al salir del campo en modo no estricto ni cuando Register reinicia el monto (Register.tsx:110-121). Limpiarlo cuando el valor recibido cambia desde fuera."`
+
+**[BUG-46]** `[severity: low]` — Registrar's default date goes stale overnight
+- File: `src/components/register/Register.tsx:57-58`, `:115`; `src/components/MobileShell.tsx:67-72`
+- Problem: Register stays mounted and sets `date = nowForInput()` only on mount and after a save. A tab opened on 30 November at 23:50 and used on 1 December at 08:00 dates the expense 30 November, in November. The only cue is the field showing the date instead of "Hoy". If November is closed, it falls into BL-085's late rejection. The code predates `47bff72`.
+- Evidence: *Traced*. No test.
+- Suggested: `aitri bug add --title "La fecha por defecto de Registrar se queda vieja de un dia para otro" --severity low --description "Register.tsx:57-58 fija la fecha al montar y tras guardar; con la pestana abierta pasada la medianoche propone el dia anterior. Recalcular la fecha por defecto al volver a la pestana (visibilitychange) o al enfocar el formulario si el usuario no la cambio."`
+
+**[BUG-47]** `[severity: low]` — `useTimedReveal` hides the balances early under StrictMode (dev)
+- File: `src/components/mobile/useTimedReveal.ts:40-43`
+- Problem: the timer is created inside a `setShown` updater. StrictMode (`reactStrictMode: true`) runs updaters twice, so one timer leaks and a later reveal is hidden before its 10 seconds. It bites on :3100; in production only if React replays the updater.
+- Evidence: *Reproduced* (show, hide at 3 s, show at 5 s: `strict=false … shown=true`, `strict=true … shown=false` at 10.5 s).
+- Suggested: `aitri bug add --title "useTimedReveal oculta los saldos antes de tiempo con StrictMode" --severity low --description "useTimedReveal.ts:40-43 arma el setTimeout dentro del updater de setShown, que StrictMode ejecuta dos veces. Armar el temporizador fuera del updater."`
+
+_Not duplicated: the open bug BG-005 (feature `backend`, flaky BG-069-e) and the known items in BL-080, BL-083, BL-084, BL-085, BL-086 and BL-094, which the reviewers found behaving as described. Where a finding widens one of them, the entry says so._
+
+### Findings → Backlog
+
+**[BL-AC]** `[priority: P1]` — The required `security-audit` gate is red today: two dev-only advisories have no exception
+- File: `package.json`, `package-lock.json`, `scripts/sca-excepciones.py`, `.github/workflows/ci.yml:118-142`
+- Problem: `python3 scripts/sca-excepciones.py` exits 1 with `GHSA-37g9-w4hg-h9qr (high): sin excepción` (`ws` 8.21.0, memory exhaustion via automatic pong replies, through `jsdom`) and `GHSA-ghv9-86vm-4v8m (critical): sin excepción` (`cross-spawn` 7.0.6, command injection on Windows batch files, through `eslint` and `testcontainers`). Both are development-only and neither reaches the production image, but the gate is `required` in `04_BUILD_REPORT.json`, so the next `verify-run` fails, and the CI SCA step fails on the next PR. `npm audit` offers non-breaking fixes for both. Also: `nodemailer` 10.0.13 in production carries three moderate address-parser advisories (GHSA-8c8m-p3m8-cjg8, GHSA-m943-m63m-w62w, GHSA-85x2-q946-cp5h), fixed in 10.6.x (Dependabot PRs #106 and #110 are open). Recipients come from the user table, and mail is paused, so the exposure is low. The only exception in the table (GHSA-vfj7-8cjw-p6xm, `braces`) expired on 2026-11-03 and is no longer reported; it is a dead entry.
+- Suggested: `aitri backlog add --title "Gate security-audit en rojo: ws y cross-spawn (dev) sin excepcion; nodemailer moderado en prod" --priority P1 --problem "sca-excepciones.py sale 1 por GHSA-37g9-w4hg-h9qr (ws, via jsdom) y GHSA-ghv9-86vm-4v8m (cross-spawn, via eslint/testcontainers); el proximo verify-run y el CI caen. npm audit fix los sube sin romper. Subir nodemailer a 10.6.x (PR #106/#110) y retirar la excepcion vencida de braces."`
+
+**[BL-AD]** `[priority: P2]` — Dependabot cannot update the development group: the `postcss` override conflicts with the direct dependency
+- File: `package.json` (`overrides.postcss: "^8.5.28"` alongside `devDependencies.postcss: "^8.5.28"`)
+- Problem: the Dependabot run of 2026-11-30 failed with `npm error code EOVERRIDE · Override for postcss@8.5.34 conflicts with direct dependency`: when Dependabot raises the direct dependency, the literal override no longer matches. The `dev-minor-patch` group is stuck, and 11 Dependabot PRs are open, the oldest from October (#96 Next 16, #97 lucide-react 1.x, #98 actions). A stuck group is how a security bump stops arriving on its own (BL-AC).
+- Suggested: `aitri backlog add --title "Dependabot atascado: el override de postcss choca con la dependencia directa" --priority P2 --problem "La corrida del 2026-11-30 fallo con EOVERRIDE (postcss@8.5.34). Cambiar overrides.postcss a \"\$postcss\" para que siga a la dependencia directa, y cerrar o mezclar los 11 PRs de Dependabot abiertos (los mayores, #96 y #97, como decision aparte)."`
+
+**[BL-AE]** `[priority: P3]` — No upper bound on the year of a movement date
+- File: `src/server/schemas.ts` (`MOVEMENT_DATE`), `src/domain/cycles.ts:1164-1168` (`boundsFor`), `src/domain/range.ts:155-158` (`activeBounds`)
+- Problem: since BG-061 the calendar and the active range stretch to the newest date or period on record, and `isMovementDate` and `PERIOD_RE` accept any four-digit year. One movement dated 9999-01-05 turns the cycle calendar into 95,671 keys (built in 277 ms), and each `computeBalanceSeries` over that range takes 146 ms. Measured in the domain; whether the web POST lets such a date through in month mode was not traced (the agent route bounds years).
+- Suggested: `aitri backlog add --title "Sin cota superior para el ano de la fecha de un movimiento" --priority P3 --problem "Un movimiento fechado en 9999 estira el calendario de ciclos a 95.671 claves (277 ms) y cada serie de balance a 146 ms. Acotar MOVEMENT_DATE (p. ej. hoy + 10 anos) igual que la API del agente."`
+
+**[BL-AF]** `[priority: P3]` — Agent API: `?node=` misses money moved out of a pocket
+- File: `src/server/data/agentRepo.ts:244`
+- Problem: `agentMovements` filters on `m.target`. A move from pocket A to pocket B has target B, so `GET /api/agent/v1/movements?node=A` does not list it although it lowered A's balance. Withdrawals do show under their pocket. An agent reconciling a pocket from this list gets a figure that does not match the balance.
+- Suggested: `aitri backlog add --title "API de agentes: ?node no lista el dinero que sale de un bolsillo" --priority P3 --problem "agentMovements (agentRepo.ts:244) filtra por m.target; un traslado de A a B no aparece en ?node=A. Incluir los movimientos cuyo from sea el nodo, marcados como salida."`
+
+**[BL-AG]** `[priority: P3]` — Agent API: the internal-network check passes when `x-forwarded-for` is missing
+- File: `src/server/agent/origin.ts:123-124`
+- Problem: `isInternalRequest` returns true without that header, on the premise that Next always adds it. A Next upgrade (BL-090, PR #96) could change that and open the agent API to the host port. Check 7 of `scripts/verificar-prod.sh` would catch it after a deploy, not before.
+- Suggested: `aitri backlog add --title "API de agentes: el chequeo de red interna deja pasar sin x-forwarded-for" --priority P3 --problem "origin.ts:123-124 devuelve true sin la cabecera. Fallar cerrado y permitir la ausencia solo con una bandera de pruebas."`
+
+**[BL-AH]** `[priority: P3]` — Cleanup from the 2026-12-03 review
+- File: several, listed below
+- Problem: (1) The `catId`/`subId` pair is derived in five places: `src/domain/tree.ts:94` (`catSubOf`), `src/server/data/agentRepo.ts:356`, `src/domain/adjust.ts:156-157`, and twice in `src/domain/mutations.ts` (`rewriteForDelete`, `repointMovements`). (2) Mobile duplicates: `NAME_MAX = 60` in `NodeScreen.tsx:29` and `NewNodeScreen.tsx:25` (already in `nodeNameSchema`); `LeafScreen.TYPE_NAME` copies `nodeText.TYPE_MANY`; `MovementEditScreen`'s `REJECT_TEXT` copies `MovementEditor.tsx:223-225`; IconGrid's search copies IconPicker's; the delete-confirm `alertdialog` with the same inline styles appears in MovementEditScreen, NodeScreen and WithdrawalsScreen. (3) Choosing the icon a node already has persists an identical state and bumps the revision (`mutations.ts:187`, `store.ts:1108`). (4) Stale comments: `closureScope` (`ledgerRepo.ts:927-930`) says it is kept apart from the write routes, which all use it since BG-063; the repair functions promise "the first leaf in grid order" but `leafDescendants(...)[0]` follows the nodes array (`tree.ts:31`).
+- Suggested: `aitri backlog add --title "Limpieza tras la auditoria del 2026-12-03" --priority P3 --problem "catSubOf repetido en cinco sitios; duplicados en movil (NAME_MAX, TYPE_NAME, REJECT_TEXT, busqueda de iconos, alertdialog x3); setNodeIcon con el mismo icono sube la revision; comentarios desfasados en closureScope y en las reparaciones (leafDescendants[0])."`
+
+### Observations
+
+**[OBS-12]** — Agent tokens never expire and have no read-only scope
+- Context: `src/server/agent/tokens.ts`, `scripts/agent-token.mjs`
+- Concern: every token reads and writes until it is revoked from the terminal. If the agent's machine is compromised, full write access lasts until the owner notices.
+- Why deferred: no FR asks for expiry or scopes, there is one agent, and revocation works with no cache. It is a design decision for the owner, not a defect.
+
+**[OBS-13]** — An edit can point a movement at a "system" category that a new movement cannot use
+- Context: `src/domain/adjust.ts:345`, `src/domain/mutations.ts:65`, `src/server/data/agentRepo.ts:59`
+- Concern: `movementTargetOk` rejects system nodes; `editMovement` checks only existence, leaf and type; `agentTree` reports such a node as `leaf: true`.
+- Why deferred: nothing creates system nodes since "Sin asignar" was retired, so it only matters with old rows. No action until one exists.
+
+**[OBS-14]** — Zero deletes without the confirmation the trash button asks for
+- Context: `src/components/mobile/WithdrawalsScreen.tsx:102`, `:112`; `src/components/mobile/MovementEditScreen.tsx`
+- Concern: typing 0 in "Corregir" deletes a withdrawal at once, while the trash button asks first.
+- Why deferred: it matches the approved rule that zero deletes (FR-2505, FR-1802). Listed so the decision stays explicit; the bare "-" case is a bug (BUG-42).
+
+**[OBS-15]** — Large components and functions
+- Context: `src/components/mobile/NodeScreen.tsx` (297 lines), `MovementEditScreen.tsx` (252, eight state values), `MobileBudget.tsx` (229: routing, redirects, scroll memory and a period effect), `WithdrawalsScreen.tsx` (227), `LeafScreen.tsx` (226), `ClosureScreen.tsx` (225); `relocateNode` in `src/domain/mutations.ts` (~150 lines, older than this pass)
+- Concern: the most concerns live in `MobileBudget`, whose redirect logic could be a hook.
+- Why deferred: they are covered by the mobile suites and no defect traced to their size. Refactor when the next feature touches them.
+
+**[OBS-16]** — `ImpactCard` is a live region that contains its own toggle
+- Context: `src/components/mobile/ImpactCard.tsx:47`; icon buttons at 40 px (`--control-md`)
+- Concern: expanding the card can make a screen reader announce its contents. 40 px clears WCAG's 24 px and falls short of Apple's 44 pt.
+- Why deferred: both depend on choices in `01_UX_SPEC.md`; to be checked with a screen reader before treating them as defects.
+
+**[OBS-17]** — Escape inside the "Añadir movimiento" date popover may close the whole cell editor
+- Context: `src/components/AddMovementLine.tsx`; `src/components/BudgetGrid.tsx:902`; `src/components/ReserveCells.tsx`
+- Concern: in jsdom the Escape reaches the parent editor's handler, which cancels the editor. `MovementEditor.tsx:101` guards against this; `AddMovementLine` does not.
+- Why deferred: *Unconfirmed*. The e2e TC-DDC-047f (`tests/e2e/diario-de-celda.spec.ts:713`) presses Escape in that popover in a real browser and the panel survives.
+
+**[OBS-18]** — The rate limiter scans its whole table under a key-rotation flood
+- Context: `src/server/rateLimit.ts:70-72` (unchanged in this pass)
+- Concern: pruning judges every key with the current caller's window; with more than 10,000 live keys every call scans them all.
+- Why deferred: it needs a flood of distinct keys that the per-IP and per-email rules already make costly, and the host is single-user. Revisit if registration opens to real users (BL-077).
+
+**[OBS-19]** — The agent mark follows the movement id
+- Context: `conservarOrigen` in `src/server/data/ledgerRepo.ts`
+- Concern: a snapshot that replaces an agent movement with a different one under the same id keeps the agent label.
+- Why deferred: by design, and reachable only with a crafted request from the owner's own session.
+
+**Notes for routing.** (a) When BL-097 is implemented, the agent PATCH must carry `countInOpeningCycle` too: today `agentPatchSchema` lacks it, so an agent correcting the date of an income the owner moved to the opening cycle sends it back to the cycle of its date (`adjust.ts:367-368`). (b) BUG-35 widens BL-084 item (2). (c) OBS-11 of September still stands (`window.__ledgerStore`, now `store.ts:1278`).
+
+### Routing (aitri audit plan, 2026-12-08)
+
+Everything was registered in the root pipeline, as in September, by decision of the owner.
+
+- **Bugs (14):** BUG-34 → BG-096 · BUG-35 → BG-097 · BUG-36 → BG-098 · BUG-37 → BG-099 · BUG-38 → BG-100 · BUG-39 → BG-101 · BUG-40 → BG-102 · BUG-41 → BG-103 · BUG-42 → BG-104 · BUG-43 → BG-105 · BUG-44 → BG-106 · BUG-45 → BG-107 · BUG-46 → BG-108 · BUG-47 → BG-109. None is critical or high, so none blocks `verify-complete` or the deploy gate.
+- **Backlog (6):** BL-AC → BL-101 · BL-AD → BL-102 · BL-AE → BL-103 · BL-AF → BL-104 · BL-AG → BL-105 · BL-AH → BL-106.
+- **Resolved the same day:** BL-101. `npm audit fix` without `--force` raised `ws` to 8.23.1, `cross-spawn` to 7.1.2, `nodemailer` to 10.6.4 (the only production change) and `testcontainers` to 12.2.2; the expired `braces` exception was removed from `scripts/sca-excepciones.py`, which also closes BL-091. Checked afterwards on Node 22: `sca-excepciones.py` exit 0, `npm audit --audit-level=high` exit 0, lint and typecheck exit 0, `vitest --project app` 1,358/1,358, and the two `recuperar-acceso` backend files 36/36 with Testcontainers. A full `verify-run` was not run.
+- **Notes added:** BL-097 carries routing note (a) and its link to BG-099. BUG-35 widens BL-084 item (2), which stays open.
+- **Not registered, by design:** OBS-12 to OBS-19, which stay here.
+
+### What was read
+
+All of `src/server/agent/**`, `src/server/data/agentRepo.ts` and the five agent routes; `ledgerRepo.ts`, `http.ts`, `schemas.ts`, `rateLimit.ts`, `clock.ts`, the diffs of `env.ts` and `db/schema.ts`, migrations 0012 and 0013 and every route under `src/app/api/v1/**`; the new domain files in full (`movementEditVerdict`, `openingGuard`, `periodView`, `structureView`, `tree`, `adjust`, `money`) and the changed parts of the rest of `src/domain/**`; `store.ts`, `serverRepository.ts`, `syncClient.ts`, the auth components and the changed desktop components (some by diff only: `ReserveCells`, `BalanceModule`, `PeriodModeSection`, `ClosureBanner`, `Dashboard`, `MobileShell`); every file under `src/components/mobile/` and `src/components/register/`. **Checked and cleared:** token storage and comparison, owner isolation on every agent and web query, the agent's duplicate prevention (`ref`), an agent write racing a web save, error paths of the agent API, the first-save lock, the body cap of `withApi`, migration 0012 on existing rows, the BG-052/053/054/078 fixes in the domain and store, late reloads and the SSE reconnect, local dates in all new client code (no `toISOString` stamps), focus return in the grid, and stale subjects in the mobile screen stack. **Limits:** nothing ran against Postgres or in a browser; the test-rigor sweep of September was not repeated.
+
+---
+
 ## Technical Review (code) — 2026-09-28
 
 _On-demand technical audit of `develop` at `f2fb90a`, run from the `aitri audit` briefing on 2026-09-28 and completed on 2026-09-29. The previous technical review is dated 2026-07-28 and covered 5,645 lines of `src/`; the tree now holds 20,222. This pass supersedes it: the July section is kept below as a historical record, and the status of each of its findings is in the table at the end of this section._

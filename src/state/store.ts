@@ -51,7 +51,7 @@ export type PeriodFilter = { mode: "month"; month: PeriodKey } | { mode: "year";
  */
 export type MovementEditOutcome =
   | { ok: true }
-  | { ok: false; reason: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "closed" }
+  | { ok: false; reason: "not_found" | "unsupported_type" | "invalid_amount" | "invalid_target" | "period_mismatch" | "period_not_allowed" | "closed" }
   | { ok: false; reason: "negative_cell"; cells: NegativeCell[] };
 /** Feature ciclos: lo que devuelve la previsualización (misma forma que la respuesta del servidor). */
 export type PeriodModePreview =

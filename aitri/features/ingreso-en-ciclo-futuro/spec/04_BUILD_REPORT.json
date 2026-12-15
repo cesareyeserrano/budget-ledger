@@ -1,0 +1,115 @@
+{
+  "files_created": [
+    "src/domain/holidays.ts",
+    "src/components/register/CountsInSelect.tsx",
+    "tests/domain/ingreso-en-ciclo-futuro.test.ts",
+    "tests/unit/ingreso-en-ciclo-futuro-agente.test.ts",
+    "tests/integration/backend/ingreso-en-ciclo-futuro.test.ts",
+    "tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts",
+    "tests/e2e/ingreso-en-ciclo-futuro.spec.ts"
+  ],
+  "files_modified": [
+    "src/domain/cycles.ts",
+    "src/domain/adjust.ts",
+    "src/domain/movementEditVerdict.ts",
+    "src/server/data/ledgerRepo.ts",
+    "src/server/data/agentRepo.ts",
+    "src/server/schemas.ts",
+    "src/server/agent/schemas.ts",
+    "src/server/agent/responses.ts",
+    "src/server/agent/codes.ts",
+    "src/app/api/v1/movements/[id]/route.ts",
+    "src/app/api/agent/v1/movements/route.ts",
+    "src/app/api/agent/v1/movements/[key]/route.ts",
+    "src/state/store.ts",
+    "src/components/register/Register.tsx",
+    "src/components/register/OpeningCycleChoice.tsx",
+    "src/components/MovementEditor.tsx",
+    "src/components/mobile/MovementEditScreen.tsx",
+    "docs/agent-api.md",
+    "tests/unit/agente-contrato.test.ts",
+    "tests/unit/agente-escrituras.test.ts",
+    "tests/integration/backend/agente-paridad.test.ts",
+    "tests/integration/backend/ciclos.test.ts",
+    "tests/integration/backend/agente-lecturas.test.ts"
+  ],
+  "setup_commands": [],
+  "environment_variables": [],
+  "technical_debt": [
+    {
+      "fr_id": "FR-3502",
+      "substitution": "The register keeps the «Ciclo · Mes · rango» line (testid register-cycle) for incomes too, with the «Cuenta en» selector below it. The approved UX spec said the selector REPLACES that line for an income.",
+      "reason": "Existing e2e assertions of the ciclos, diario-de-celda and bg-071 suites read register-cycle while registering an income; replacing the line would have broken approved behavior of other features for no user gain (the line and the selector show the same period).",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3503",
+      "substitution": "When the period an income counts in is closed, the desktop and mobile Detail do not open the editor at all (existing FR-2507 behavior) and show the closed notice instead; the disabled «Cuenta en» state of the UX spec for a closed ORIGIN is implemented (verdict.sourceClosed) but is not reachable from the UI. TC-ICF-023f asserts the notice and the absence of edit actions.",
+      "reason": "FR-2507 already removes edit actions in a closed month; offering an editor only to show it disabled would contradict that approved rule.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3504",
+      "substitution": "The calendars used for VALIDATION (snapshot save and insert) span the oldest movement date month; the calendar used by a single-movement edit (writeMovementWith) does not. A deferred income that is the oldest datum of an account AND dated more than 3 months before every other datum could be rejected when its period is edited through PATCH.",
+      "reason": "Widening the general calendar moved closure and historyStart and broke 13 approved ciclos tests; the edge needs a brand-new account whose only data is a far-deferred income. The browser saves through the snapshot (covered) and the agent writes into accounts with years of data.",
+      "effort_to_fix": "medium"
+    }
+  ],
+  "test_runner": "../../../unit.sh",
+  "test_runner_timeout_ms": 900000,
+  "test_files": [
+    "../../../tests/domain/ingreso-en-ciclo-futuro.test.ts",
+    "../../../tests/unit/ingreso-en-ciclo-futuro-agente.test.ts",
+    "../../../tests/integration/backend/ingreso-en-ciclo-futuro.test.ts",
+    "../../../tests/integration/ingreso-en-ciclo-futuro-pantallas.test.ts",
+    "../../../tests/e2e/ingreso-en-ciclo-futuro.spec.ts"
+  ],
+  "quality_gates": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "required": true
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "required": true
+    },
+    {
+      "name": "design-tokens",
+      "command": "../../../scripts/design-tokens.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "security-config",
+      "command": "../../../scripts/security-config.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "secret-scan",
+      "command": "../../../scripts/secret-scan.sh",
+      "required": true,
+      "timeout_ms": 120000
+    },
+    {
+      "name": "coverage",
+      "command": "../../../coverage.sh",
+      "required": true,
+      "timeout_ms": 900000
+    },
+    {
+      "name": "smoke",
+      "command": "../../../smoke.sh",
+      "required": true,
+      "timeout_ms": 420000
+    },
+    {
+      "name": "e2e",
+      "command": "../../../e2e.sh",
+      "required": true,
+      "timeout_ms": 1800000
+    }
+  ]
+}

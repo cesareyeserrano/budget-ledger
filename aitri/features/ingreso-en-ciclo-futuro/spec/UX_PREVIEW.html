@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>UX preview — ingreso-en-ciclo-futuro</title>
+<style>
+  body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#e9e9ec;color:#1c1c1f}
+  h1{font-size:18px;margin:0 0 4px} p.sub{margin:0 0 16px;font-size:13px;color:#55555d}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{border-radius:12px;padding:16px}
+  .light{--bg:#f7f7f8;--card:#ffffff;--elev:#ffffff;--hover:#f1f1f3;--fg:#1c1c1f;--fg2:#55555d;--muted:#6b6b73;--border:#e3e3e7;--bstrong:#d3d3d9;--err:#ad3932;background:var(--bg);color:var(--fg)}
+  .dark{--bg:#131316;--card:#1b1b1f;--elev:#26262b;--hover:#26262b;--fg:#f4f4f5;--fg2:#b4b4bb;--muted:#9b9ba3;--border:#33333a;--bstrong:#43434c;--err:#ec6a66;background:var(--bg);color:var(--fg)}
+  h2{font-size:13px;margin:0 0 10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+  .sw{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+  .s{border:1px solid var(--border);border-radius:8px;padding:6px;font-size:11px;background:var(--card)}
+  .chip{height:22px;border-radius:6px;border:1px solid var(--border);margin-bottom:4px}
+  .badge{display:inline-block;font-size:10px;padding:1px 5px;border-radius:9999px;border:1px solid var(--border);color:var(--fg2)}
+  .type div{margin:2px 0}
+  .space{display:flex;gap:6px;align-items:flex-end;margin:8px 0 14px}
+  .space span{display:block;background:var(--fg2);opacity:.5}
+  .banner{font-size:11px;font-weight:600;padding:4px 8px;border:1px dashed var(--muted);border-radius:6px;color:var(--muted);margin-bottom:8px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:12px;max-width:375px}
+  .lbl{font-size:14px;font-weight:500;color:var(--fg2)}
+  .field{height:40px;border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:14px;color:var(--fg);background:var(--card)}
+  .muted{color:var(--muted)} .cap{font-size:12px;color:var(--fg2)}
+  .list{background:var(--elev);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);font-size:13px}
+  .opt{padding:7px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opt.on{background:var(--hover)} .opt.off{color:var(--muted)}
+  .prop{border:1px solid var(--bstrong);border-radius:8px;padding:10px;font-size:12px;color:var(--fg2)}
+  .seg{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:8px}
+  .seg div{flex:1;padding:8px;font-size:12px;text-align:center;color:var(--fg2)} .seg .sel{background:var(--hover);color:var(--fg)}
+  .err{font-size:12px;color:var(--err)}
+  footer{margin-top:16px;font-size:11px;color:#55555d}
+</style>
+</head>
+<body>
+<h1>UX preview — ingreso-en-ciclo-futuro</h1>
+<p class="sub">Sin tokens nuevos: es la paleta vigente del producto (globals.css) con el control nuevo «Cuenta en» encima. Contraste calculado sobre la superficie donde va el control.</p>
+<div class="grid">
+<section class="panel light">
+  <h2>Claro</h2>
+  <div class="sw">
+    <div class="s"><div class="chip" style="background:var(--bg)"></div>--bg #f7f7f8<br><span class="muted">lienzo</span></div>
+    <div class="s"><div class="chip" style="background:var(--card)"></div>--bg-card #ffffff<br><span class="muted">panel</span></div>
+    <div class="s"><div class="chip" style="background:var(--hover)"></div>--bg-card-hover #f1f1f3<br><span class="muted">opción en foco</span></div>
+    <div class="s"><div class="chip" style="background:var(--fg)"></div>--fg #1c1c1f <span class="badge">AA 17.0</span></div>
+    <div class="s"><div class="chip" style="background:var(--fg2)"></div>--fg-secondary #55555d <span class="badge">AA 7.38</span></div>
+    <div class="s"><div class="chip" style="background:var(--muted)"></div>--fg-muted #6b6b73 <span class="badge">AA 5.28</span></div>
+    <div class="s"><div class="chip" style="background:var(--border)"></div>--border #e3e3e7</div>
+    <div class="s"><div class="chip" style="background:var(--bstrong)"></div>--border-strong #d3d3d9</div>
+    <div class="s"><div class="chip" style="background:var(--err)"></div>--error #ad3932 <span class="badge">AA 6.16</span></div>
+  </div>
+  <div class="type"><div style="font-size:14px;font-weight:500">Etiqueta text-sm 500 — Cuenta en</div><div style="font-size:12px">Caption 12 — Fecha 10 nov 2026 · cuenta en Junio 2027</div></div>
+  <div class="space"><span style="width:4px;height:4px"></span><span style="width:8px;height:8px"></span><span style="width:12px;height:12px"></span><span style="width:16px;height:16px"></span><span class="cap">4 · 8 · 12 · 16 px · radio 8 px · alto 40 px</span></div>
+  <div class="banner">ILLUSTRATIVE — non-binding; the spec is the contract</div>
+  <div class="card">
+    <span class="lbl">Cuenta en</span>
+    <div class="field"><span>Junio 2027 · 21 may – 20 jun</span><span class="muted">▾</span></div>
+    <span class="cap">Fecha 10 nov 2026 · cuenta en Junio 2027</span>
+    <div class="list">
+      <div class="opt">Noviembre 2026 · 21 oct – 20 nov <span class="muted">(su fecha)</span></div>
+      <div class="opt off">Diciembre 2026 · 21 nov – 20 dic · cerrado</div>
+      <div class="opt">Enero 2027 · 21 dic – 20 ene</div>
+      <div class="opt on">Junio 2027 · 21 may – 20 jun</div>
+    </div>
+  </div>
+</section>
+<section class="panel dark">
+  <h2>Oscuro</h2>
+  <div class="sw">
+    <div class="s"><div class="chip" style="background:var(--bg)"></div>--bg #131316<br><span class="muted">lienzo</span></div>
+    <div class="s"><div class="chip" style="background:var(--card)"></div>--bg-card #1b1b1f<br><span class="muted">panel</span></div>
+    <div class="s"><div class="chip" style="background:var(--elev)"></div>--bg-elevated #26262b<br><span class="muted">lista / foco</span></div>
+    <div class="s"><div class="chip" style="background:var(--fg)"></div>--fg #f4f4f5 <span class="badge">AA 15.6</span></div>
+    <div class="s"><div class="chip" style="background:var(--fg2)"></div>--fg-secondary #b4b4bb <span class="badge">AA 8.33</span></div>
+    <div class="s"><div class="chip" style="background:var(--muted)"></div>--fg-muted #9b9ba3 <span class="badge">AA 6.22</span></div>
+    <div class="s"><div class="chip" style="background:var(--border)"></div>--border #33333a</div>
+    <div class="s"><div class="chip" style="background:var(--bstrong)"></div>--border-strong #43434c</div>
+    <div class="s"><div class="chip" style="background:var(--err)"></div>--error #ec6a66 <span class="badge">AA 5.58</span></div>
+  </div>
+  <div class="type"><div style="font-size:14px;font-weight:500">Etiqueta text-sm 500 — Cuenta en</div><div style="font-size:12px">Caption 12 — en la ventana: propuesta + selector sincronizados</div></div>
+  <div class="space"><span style="width:4px;height:4px"></span><span style="width:8px;height:8px"></span><span style="width:12px;height:12px"></span><span style="width:16px;height:16px"></span><span class="cap">4 · 8 · 12 · 16 px</span></div>
+  <div class="banner">ILLUSTRATIVE — non-binding; the spec is the contract</div>
+  <div class="card">
+    <div class="prop">Este ingreso cae 2 días antes de tu día de pago (21). ¿Es el salario que abre Diciembre?
+      <div class="seg"><div>Mantener en Noviembre</div><div class="sel">Contar en Diciembre · 21 nov – 20 dic</div></div>
+    </div>
+    <span class="lbl">Cuenta en</span>
+    <div class="field"><span>Diciembre 2026 · 21 nov – 20 dic</span><span class="muted">▾</span></div>
+    <span class="cap">Fecha 19 nov 2026 · cuenta en Diciembre 2026</span>
+    <span class="err">Diciembre 2026 está cerrado. Para cambiar sus movimientos, reábrelo desde el cierre de mes.</span>
+  </div>
+</section>
+</div>
+<p class="sub" style="margin-top:12px">Honest gaps: no se renderiza el editor de escritorio en línea (usa el mismo control a tamaño caption) ni la animación del Select vigente.</p>
+<footer>Generated from 01_UX_SPEC.md — non-binding; the spec is the contract.</footer>
+</body>
+</html>
