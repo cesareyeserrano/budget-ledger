@@ -13,7 +13,7 @@
 #   2. La imagen que CORRE es la del commit desplegado (y ese commit es el de la rama remota).
 #   3. Las migraciones aplicadas en la base son tantas como ficheros hay en el journal.
 #   4. Cero celdas descuadradas (FR-2511): celda = suma de sus movimientos.
-#   5. Cero movimientos cuyo periodo no case con su fecha.
+#   5. Cero movimientos cuyo periodo no case con su fecha (un ingreso manual puede contar en un ciclo posterior).
 #   6. Si se le pasa un respaldo, que NINGUNA cifra de `amount_cell` haya cambiado respecto a él.
 #   7. La puerta para agentes (/api/agent/v1) NO se alcanza por la URL pública, ni falsificando
 #      X-Forwarded-For, ni por el puerto publicado en el host.
@@ -87,12 +87,18 @@ else
 fi
 
 echo "── 5. Ningún movimiento con periodo incoherente"
+# Misma regla que la app (isValidMovementPeriod, FR-2405 / FR-3501): todo movimiento cuenta en el mes
+# de su fecha o en el siguiente (el ciclo que abre tras el día de corte); un ingreso manual puede
+# además contar en CUALQUIER mes posterior (salario adelantado, BL-097). Nunca en uno anterior.
 INCOHERENTES=$(PSQL -c "
   SELECT count(*) FROM movement
   WHERE date IS NOT NULL AND substr(date, 1, 7) <> substr(period, 1, 7)
-    AND substr(period, 1, 7) <> to_char((substr(date,1,10))::date + interval '1 month', 'YYYY-MM')" 2>/dev/null || echo "?")
+    AND NOT (
+      substr(period, 1, 7) = to_char((substr(date,1,10))::date + interval '1 month', 'YYYY-MM')
+      OR (type = 'income' AND kind <> 'adjustment' AND substr(period, 1, 7) > substr(date, 1, 7))
+    )" 2>/dev/null || echo "?")
 if [ "$INCOHERENTES" = "0" ]; then
-  ok "cero movimientos con fecha fuera de su periodo o su ciclo"
+  ok "cero movimientos con fecha fuera de su periodo o su ciclo (ingresos diferidos permitidos)"
 else
   fallo "$INCOHERENTES movimientos con periodo incoherente con su fecha"
 fi
