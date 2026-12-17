@@ -20,10 +20,10 @@
   ],
   "projectName": "T-Ledger",
   "createdAt": "2026-07-01T18:46:31.850Z",
-  "aitriVersion": "2.2.0-rc.23",
+  "aitriVersion": "2.2.0-rc.34",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-12-15T23:21:04.145Z",
+  "updatedAt": "2026-12-17T21:38:52.217Z",
   "driftPhases": [],
   "events": [
     {
