@@ -361,27 +361,36 @@ describe("NFR-1103 — conflicto por revisión: 409 → resync → convergencia"
 
   it("TC-SFU-203h: un 409 stale dispara resync y el estado converge", async () => {
     // @aitri-tc TC-SFU-203h
+    // Feature cambio-no-se-pierde (FR-3601, 22-dic-2026): converger ya no descarta el cambio local.
+    // El store lee la versión del servidor, repite sobre ella lo que el usuario hizo y lo guarda. El
+    // caso de las dos sesiones tocando el MISMO dato lo cubre TC-CNP-022e (gana el último).
     const servidor = buildSeed("local", P0);
-    servidor.budgets[MERCADO]!["2026-08"] = 99000; // lo que escribió la OTRA sesión
+    servidor.budgets[MERCADO]!["2026-07"] = 99000; // lo que escribió la OTRA sesión
     const api = stubConflict(servidor);
     const store = await freshStore();
 
     store.getState().setLeafAmount(MERCADO, "2026-08", "budget", 15000);
 
-    // El PUT recibe 409 → el store re-hidrata y converge al valor del servidor, no al local.
-    await vi.waitFor(() => expect(store.getState().data.budgets[MERCADO]!["2026-08"]).toBe(99000));
-    expect(store.getState().data.budgets[MERCADO]!["2026-08"]).not.toBe(15000);
-    // Y el descarte no fue silencioso (BL-010).
-    expect(store.getState().toast).toMatch(/Otro dispositivo/);
+    // El PUT recibe 409 → el store re-hidrata y converge: en pantalla queda lo del servidor…
+    await vi.waitFor(() => expect(store.getState().data.budgets[MERCADO]!["2026-07"]).toBe(99000));
+    // …con el cambio propio encima, que sale en un segundo guardado con los dos valores.
+    expect(store.getState().data.budgets[MERCADO]!["2026-08"]).toBe(15000);
+    await vi.waitFor(() => expect(api.puts().length).toBe(2));
+    const enviado = JSON.parse(String(api.puts()[1]!.init!.body)) as { baseRevision: number; state: LedgerState };
+    expect(enviado.baseRevision).toBe(9);
+    expect(enviado.state.budgets[MERCADO]!["2026-07"]).toBe(99000);
+    expect(enviado.state.budgets[MERCADO]!["2026-08"]).toBe(15000);
+    // Nada se descartó, así que no hay aviso (BL-010 sigue valiendo para lo que sí se descarta).
+    expect(store.getState().toast).toBeNull();
   });
 
   it("TC-SFU-203f: si se pierde el resync tras 409, el estado queda divergente y el test lo detecta", async () => {
     // @aitri-tc TC-SFU-203f
     // Blinda RISK-1: lo que hace converger es la petición de recarga que sigue al 409. Este test
-    // cuenta esa petición — si alguien retira el resync, el GET desaparece y el estado se queda en
-    // el valor local, y ambas aserciones caen.
+    // cuenta esa petición — si alguien retira la lectura, el GET desaparece y el estado se queda sin
+    // lo que escribió la otra sesión, y ambas aserciones caen.
     const servidor = buildSeed("local", P0);
-    servidor.budgets[MERCADO]!["2026-08"] = 99000;
+    servidor.budgets[MERCADO]!["2026-07"] = 99000;
     const api = stubConflict(servidor);
     const store = await freshStore();
 
@@ -391,7 +400,7 @@ describe("NFR-1103 — conflicto por revisión: 409 → resync → convergencia"
     await vi.waitFor(() => expect(api.puts().length).toBeGreaterThanOrEqual(1));
     // Tras el 409 hay UNA recarga desde la fuente de verdad…
     await vi.waitFor(() => expect(api.gets().length).toBeGreaterThan(getsAntes));
-    // …y el estado quedó convergido, no divergente.
-    await vi.waitFor(() => expect(store.getState().data.budgets[MERCADO]!["2026-08"]).toBe(99000));
+    // …y el estado quedó convergido, no divergente: tiene lo de la otra sesión.
+    await vi.waitFor(() => expect(store.getState().data.budgets[MERCADO]!["2026-07"]).toBe(99000));
   });
 });

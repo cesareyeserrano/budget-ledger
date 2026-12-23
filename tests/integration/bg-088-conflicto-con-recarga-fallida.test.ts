@@ -2,6 +2,14 @@
 /**
  * BG-088 — tras un conflicto, si la recarga falla, la siguiente edición no pisa al otro dispositivo.
  *
+ * Feature cambio-no-se-pierde (FR-3601, 22-dic-2026): el guardado de un cambio del usuario rechazado
+ * por revisión vieja ya no se descarta: se vuelve a hacer sobre la versión del servidor. Los casos de
+ * abajo que nacen de GUARDAR UNA CELDA se reescribieron a ese contrato: si la lectura que sigue al 409
+ * falla, es un fallo de red (aviso de red, la edición sigue en pantalla) y no una recarga debida. Lo
+ * que BG-088 protege sigue comprobándose en cada uno: mientras no se lea la versión del servidor, nada
+ * de lo que este cliente envíe entra, y lo del otro dispositivo no se pisa. La recarga DEBIDA y sus
+ * avisos siguen existiendo donde no hay cambio que repetir: la apertura y el cierre (sin tocar aquí).
+ *
  * Un 409 hacía que el repositorio adoptara la revisión del servidor en el acto, antes de tener sus
  * datos, y el store avisaba «se recargó la versión del servidor» sin mirar si la recarga había
  * llegado. Si el GET fallaba, el siguiente guardado salía con la revisión nueva sobre datos viejos,
@@ -95,21 +103,22 @@ describe("BG-088 · un conflicto cuya recarga falla", () => {
     escribeElOtro(cur);
     api.getFalla = true;
 
-    store.getState().setLeafAmount("c-transporte", cur, "budget", 200); // 409, y la recarga falla
+    store.getState().setLeafAmount("c-transporte", cur, "budget", 200); // 409, y la lectura falla
     await delay(40);
     expect(api.log).toEqual(["ledger 409", "get 500"]);
-    expect(store.getState().toast).toBe(NO_SE_PUDO);
-    expect(store.getState().storageError).toBe("conflict"); // el aviso fijo, con su propio texto
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
+    expect(store.getState().toast).not.toBe(NO_SE_PUDO);
+    expect(store.getState().storageError).toBe("network"); // fallo de red: la edición sigue en pantalla
+    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBe(200);
 
-    store.getState().setLeafAmount("c-salario", cur, "budget", 300); // antes: PUT aceptado sobre datos viejos
+    store.getState().setLeafAmount("c-salario", cur, "budget", 300); // antes de BG-088: PUT aceptado sobre datos viejos
     await delay(40);
     // El guardado SÍ salió —la prueba no pasa porque no se intentó— y el servidor lo rechazó otra vez.
     expect(api.log).toEqual(["ledger 409", "get 500", "ledger 409", "get 500"]);
     expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999); // lo del otro dispositivo sigue ahí
     expect(presupuesto(api.stored, "c-salario", cur)).toBeUndefined();
   });
-
-  it("cuando la lectura vuelve, el guardado siguiente converge y entonces sí avisa que se recargó", async () => {
+  it("cuando la lectura vuelve, el guardado siguiente lleva los cambios pendientes sobre la versión del servidor", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
     api.getFalla = true;
@@ -119,35 +128,39 @@ describe("BG-088 · un conflicto cuya recarga falla", () => {
     api.getFalla = false;
     store.getState().setLeafAmount("c-salario", cur, "budget", 300);
     await delay(40);
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    // Nada se descartó, así que no hay aviso de conflicto: los dos cambios de aquí y el del otro están.
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
     expect(store.getState().storageError).toBeNull();
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
     expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    expect(presupuesto(api.stored, "c-salario", cur)).toBe(300);
 
     // Y a partir de ahí se guarda con normalidad, sobre la versión del servidor.
-    store.getState().setLeafAmount("c-salario", cur, "budget", 300);
+    store.getState().setLeafAmount("c-freelance", cur, "budget", 400);
     await delay(40);
-    expect(presupuesto(api.stored, "c-salario", cur)).toBe(300);
+    expect(presupuesto(api.stored, "c-freelance", cur)).toBe(400);
     expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
   });
-
-  it("la recarga que quedó debida también la hace el sync en vivo, sin esperar a otra edición", async () => {
+  it("lo que quedó sin guardar también lo reintenta el sync en vivo, sin esperar a otra edición", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
     api.getFalla = true;
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
 
-    expect(store.getState().toast).toBe(NO_SE_PUDO);
+    expect(store.getState().storageError).toBe("network");
 
     api.getFalla = false;
     await store.getState().resync(true); // el stream reabre
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    await delay(40);
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
-    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBeUndefined(); // la edición perdedora, avisada
+    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBe(200); // la edición no se perdió
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
     expect(store.getState().storageError).toBeNull();
   });
-
   it("al declarar la apertura: lo mismo — sin recarga no hay «se recargó» ni guardado encima", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
@@ -180,20 +193,22 @@ describe("BG-088 · un conflicto cuya recarga falla", () => {
     expect(presupuesto(api.stored, "c-salario", cur)).toBeUndefined();
   });
 
-  it("con la recarga funcionando, un conflicto sigue convergiendo y avisando como siempre (control)", async () => {
+  it("con la lectura funcionando, un conflicto se resuelve solo: se lee, se repite el cambio y se guarda (control)", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
-    expect(api.log).toEqual(["ledger 409", "get 200"]);
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    expect(api.log).toEqual(["ledger 409", "get 200", "ledger 200"]);
+    expect(store.getState().toast).toBeNull();
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
     expect(store.getState().storageError).toBeNull();
   });
 });
 
 describe("BG-088 · revisión adversarial: la recarga debida no se cruza con nada", () => {
-  /** Conflicto con la recarga fallida: queda en pantalla el estado perdedor y la recarga, debida. */
+  /** Conflicto con la lectura fallida: en pantalla sigue la edición (Transporte 200), sin guardar. */
   async function conRecargaDebida() {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
@@ -206,32 +221,33 @@ describe("BG-088 · revisión adversarial: la recarga debida no se cruza con nad
   }
   const abrir = () => { let abrirla = () => {}; api.puerta = new Promise<void>((r) => { abrirla = r; }); return () => abrirla(); };
 
-  it("mientras la recarga viaja no sale ningún guardado, y lo tecleado entonces se descarta avisando", async () => {
+  it("mientras la lectura viaja no sale ningún guardado, y lo tecleado entonces sale después, con lo demás", async () => {
     const { store, cur } = await conRecargaDebida();
     const soltar = abrir();
-    const recarga = store.getState().resync();        // un evento del sync: la recarga debida sale…
+    const recarga = store.getState().resync();        // un evento del sync: se reintenta lo pendiente…
     await delay(20);
-    store.getState().setLeafAmount("c-salario", cur, "budget", 300); // …y el usuario teclea mientras viaja
+    store.getState().setLeafAmount("c-salario", cur, "budget", 300); // …y el usuario teclea mientras la lectura viaja
     await delay(30);
-    expect(api.log).toEqual(["get retenido"]);          // ningún PUT se cruzó con ella
+    expect(api.log).toEqual(["ledger 409", "get retenido"]); // ningún PUT se cruzó con la lectura
 
     soltar();
     await recarga;
     await delay(40);
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    // Un solo guardado tras la lectura, con las dos ediciones sobre la versión del servidor.
+    expect(api.log).toEqual(["ledger 409", "get retenido", "get 200", "ledger 200"]);
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
-    expect(presupuesto(store.getState().data, "c-salario", cur)).toBeUndefined();
-    expect(api.log.filter((l) => l.startsWith("ledger"))).toEqual([]);
     expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    expect(presupuesto(api.stored, "c-salario", cur)).toBe(300);
 
-    // Lo siguiente que se teclea ya se guarda, sobre la versión del servidor.
+    // Lo siguiente que se teclea se guarda con normalidad.
     store.getState().setLeafAmount("c-freelance", cur, "budget", 400);
     await delay(40);
     expect(presupuesto(api.stored, "c-freelance", cur)).toBe(400);
     expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
   });
-
-  it("dos recargas debidas a la vez no se pisan: la que falla tarde no deshace a la que llegó", async () => {
+  it("dos reintentos a la vez no se pisan: el que falla tarde no deshace al que llegó", async () => {
     const { store, cur } = await conRecargaDebida();
     api.getFalla = true;                                // la primera lectura va a fallar…
     const soltar = abrir();                             // …pero tarde
@@ -243,28 +259,34 @@ describe("BG-088 · revisión adversarial: la recarga debida no se cruza con nad
     soltar();
     await Promise.all([primera, segunda]);
     await delay(40);
+    // Lo que quede sin guardar lo recoge la siguiente puesta al día.
+    await store.getState().resync(true);
+    await delay(40);
 
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
     expect(store.getState().storageError).toBeNull();
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
     // Y no quedó nada debido: una edición nueva se guarda, y una reconexión no se la lleva.
     store.getState().setLeafAmount("c-freelance", cur, "budget", 400);
     await delay(40);
     await store.getState().resync(true);
     expect(presupuesto(store.getState().data, "c-freelance", cur)).toBe(400);
     expect(presupuesto(api.stored, "c-freelance", cur)).toBe(400);
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
   });
-
-  it("si la recarga llega por otra vía (volver de otra página), también avisa y apaga el aviso fijo", async () => {
+  it("si el reintento llega por otra vía (volver de otra página), también guarda lo pendiente y apaga el aviso fijo", async () => {
     const { store, cur } = await conRecargaDebida();
-    expect(store.getState().storageError).toBe("conflict");
+    expect(store.getState().storageError).toBe("network");
     await store.getState().hydrate();                   // lo que hace cada página al montarse
+    await delay(40);
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
-    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBeUndefined();
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBe(200);
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
     expect(store.getState().storageError).toBeNull();
   });
-
   it("una lectura lenta del sync no pisa lo que se guardó mientras viajaba (control)", async () => {
     const { store, cur } = await hidratado();
     const soltar = abrir();
@@ -304,9 +326,11 @@ describe("BG-088 · revisión adversarial: la recarga debida no se cruza con nad
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
     expect(store.getState().storageError).toBe("malformed");
-    expect(store.getState().toast).toBe(NO_SE_PUDO);
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
+    // Y nada entró en el servidor mientras no se pudo leer.
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBeUndefined();
   });
-
   it("un usuario nuevo cuya siembra no llegó: el 409 no culpa a otro dispositivo, y el ledger se siembra", async () => {
     vi.resetModules();
     const store = (await import("@/state/store")).useLedgerStore;
@@ -362,13 +386,13 @@ describe("BG-088 · segunda revisión adversarial: avisos que dicen la verdad", 
     expect(store.getState().storageError).toBeNull();
   });
 
-  it("con la recarga debida, un guardado que falla por red no cambia el aviso al de «tus datos siguen intactos»", async () => {
+  it("tras un conflicto sin lectura, un guardado que además falla por red no duplica ni pierde nada al volver", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
     api.getFalla = true;
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
-    expect(store.getState().storageError).toBe("conflict");
+    expect(store.getState().storageError).toBe("network");
 
     const real = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (url: unknown, req?: RequestInit) => {
@@ -377,30 +401,35 @@ describe("BG-088 · segunda revisión adversarial: avisos que dicen la verdad", 
     }));
     store.getState().setLeafAmount("c-salario", cur, "budget", 300);
     await delay(40);
-    expect(store.getState().storageError).toBe("conflict");
+    expect(store.getState().storageError).toBe("network");
 
     vi.stubGlobal("fetch", real);
     api.getFalla = false;
     await store.getState().resync(true);
     await delay(60);
     expect(presupuesto(store.getState().data, "c-vivienda", cur)).toBe(999);
-    expect(store.getState().storageError).toBeNull();   // ningún aviso sobrevive a la versión del servidor
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    expect(presupuesto(api.stored, "c-vivienda", cur)).toBe(999);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    expect(presupuesto(api.stored, "c-salario", cur)).toBe(300);
+    expect(store.getState().storageError).toBeNull();   // ningún aviso sobrevive a un guardado que llegó
+    // Ese guardado salió con una base que el servidor ya había rechazado: no pudo entrar, así que no
+    // hay duda que avisar.
+    expect(store.getState().toast).not.toBe(SE_RECARGO);
   });
-
   it("los reintentos que siguen fallando no repiten el aviso", async () => {
     const { store, cur } = await hidratado();
     escribeElOtro(cur);
     api.getFalla = true;
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
-    expect(store.getState().toast).toBe(NO_SE_PUDO);
+    expect(store.getState().storageError).toBe("network");
     store.setState({ toast: null });
-    for (let i = 0; i < 3; i++) await store.getState().resync(true);
+    for (let i = 0; i < 3; i++) { await store.getState().resync(true); await delay(30); }
     expect(store.getState().toast).toBeNull();
-    expect(store.getState().storageError).toBe("conflict");
+    expect(store.getState().storageError).toBe("network");
+    expect(presupuesto(store.getState().data, "c-transporte", cur)).toBe(200);
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBeUndefined();
   });
-
   it("volver de otra página con una lectura más vieja que lo ya guardado no la adopta", async () => {
     const { store, cur } = await hidratado();
     let soltarPut = () => {};
@@ -433,12 +462,14 @@ describe("BG-088 · segunda revisión adversarial: avisos que dicen la verdad", 
     api.revision -= 1;
     store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
     await delay(40);
-    expect(store.getState().toast).toBe(SE_RECARGO);
+    // Se adopta el respaldo (el 300 ya confirmado no vuelve) y encima queda solo el cambio pendiente.
     expect(store.getState().storageError).toBeNull();
     expect(presupuesto(store.getState().data, "c-salario", cur)).toBeUndefined();
-    store.getState().setLeafAmount("c-transporte", cur, "budget", 200);
+    expect(presupuesto(api.stored, "c-salario", cur)).toBeUndefined();
+    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200);
+    store.getState().setLeafAmount("c-freelance", cur, "budget", 400);
     await delay(40);
-    expect(presupuesto(api.stored, "c-transporte", cur)).toBe(200); // y vuelve a poder guardar
+    expect(presupuesto(api.stored, "c-freelance", cur)).toBe(400); // y sigue pudiendo guardar
   });
 });
 

@@ -17,6 +17,41 @@
  * @throws Nunca.
  */
 export function uid(): string {
+  if (_cinta) {
+    if (_cinta.i < _cinta.ids.length) return _cinta.ids[_cinta.i++]!;
+    const nuevo = generar();
+    _cinta.ids.push(nuevo);
+    _cinta.i += 1;
+    return nuevo;
+  }
+  return generar();
+}
+
+/**
+ * Cinta de ids (feature cambio-no-se-pierde, FR-3601). Una operación que se vuelve a ejecutar sobre
+ * otro estado —la reaplicación tras un 409— debe dar a lo que crea los MISMOS ids que la primera vez:
+ * la pantalla ya los conoce (una fila abierta, un foco, un «Deshacer»). La primera ejecución los
+ * genera y los apunta en `cinta`; las siguientes los leen de ella en el mismo orden. `nextSeq()` no
+ * pasa por aquí: el orden de creación siempre es nuevo.
+ *
+ * @param cinta Ids de ejecuciones anteriores; se le añaden los que falten. Se muta.
+ * @param fn Operación del dominio a ejecutar con la cinta puesta.
+ * @returns Lo que devuelva `fn`.
+ * @throws Lo que lance `fn`; la cinta anterior se restaura siempre.
+ */
+export function withUidTape<T>(cinta: string[], fn: () => T): T {
+  const anterior = _cinta;
+  _cinta = { ids: cinta, i: 0 };
+  try {
+    return fn();
+  } finally {
+    _cinta = anterior;
+  }
+}
+
+let _cinta: { ids: string[]; i: number } | null = null;
+
+function generar(): string {
   const c: Crypto | undefined = globalThis.crypto;
   if (typeof c?.randomUUID === "function") return c.randomUUID();
   if (typeof c?.getRandomValues === "function") {

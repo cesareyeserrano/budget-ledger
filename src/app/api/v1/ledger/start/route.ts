@@ -39,7 +39,7 @@ function rejected(
 }
 
 const putHandler = withApi<StartPutBody>(
-  { auth: "required", schema: startPutSchema, mutation: true },
+  { auth: "required", schema: startPutSchema, mutation: true, gate: "write" },
   async ({ userId, body }) => {
     const res = await saveStartFor(userId, body.baseRevision, body.startMonth, body.openingBalance);
     if (!res.ok && "conflict" in res) {

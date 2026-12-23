@@ -35,7 +35,7 @@ const getHandler = withApi({ auth: "required" }, async ({ userId, req }) => {
 });
 
 const postHandler = withApi<MovementInput>(
-  { auth: "required", schema: movementInputSchema, mutation: true },
+  { auth: "required", schema: movementInputSchema, mutation: true, gate: "write" },
   async ({ userId, body }) => {
     const result = await insertMovement(userId, body);
     if (!result) return apiError("invalid_movement", "Movimiento inválido", HTTP.UNPROCESSABLE);

@@ -1,0 +1,1466 @@
+{
+  "test_plan": {
+    "strategy": "Tres niveles. Unit (vitest, proyecto app): reaplicar, mismoContenido, la cinta de ids y writeGate con temporizadores falsos. Integration: (a) el store contra un repositorio falso que se comporta como el servidor —revisión, 409, respuestas perdidas, lecturas retenidas— para todo el flujo de reaplicación, cierre y regresiones de la cola; (b) las rutas reales contra Postgres (proyecto backend) para la compuerta, el 409 y el canal en vivo. E2E (Playwright): los flujos del dueño con dos contextos de la misma cuenta, forzando el atraso con el canal en vivo bloqueado en uno, y el escenario recargar-y-editar. Ninguna prueba lanza la suite: NFR-3607 se comprueba a mano con evidencia. Ninguna afirma tiempos de reloj: los topes se prueban con temporizadores falsos y los plazos de e2e son timeouts de espera, no mediciones. FR-3607: la decisión de comprimir y de pedir keepalive se prueba como función pura (unit); la aceptación del cuerpo gzip y sus rechazos, contra las rutas reales (backend); que el guardado sobrevive a la descarga de la página, en e2e recargando sin esperar.",
+    "coverage_goal": "El umbral de cobertura vigente del proyecto, sin bajarlo",
+    "test_types": [
+      "unit",
+      "integration",
+      "e2e"
+    ]
+  },
+  "test_cases": [
+    {
+      "id": "TC-CNP-001h",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601a",
+      "title": "Borrar desde una página atrasada se reaplica y se guarda",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; después de hidratar, otra sesión mueve Mercado a Ocio y el servidor pasa a la revisión 7",
+      "when": "deleteNode('c-prueba') en el store atrasado y se espera a que la cola se vacíe",
+      "then": "el servidor queda en la revisión 8 sin c-prueba y con c-mercado.parentId = 'g-ocio'; store.data es igual al estado del servidor; toast es null y storageError es null",
+      "steps": [
+        "deleteNode('c-prueba') en el store atrasado y se espera a que la cola se vacíe"
+      ],
+      "expected_result": "Peticiones del repositorio en orden: PUT(base 6)→409, GET→rev 7, PUT(base 7)→200; estado final sin c-prueba y con Mercado en Ocio; ningún aviso",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-002h",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601a",
+      "title": "Dos pestañas: el cambio de la atrasada queda guardado sin aviso",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; dos contextos de navegador A y B con la misma cuenta en el presupuesto móvil; en B la ruta /api/v1/sync/stream está bloqueada para que no se ponga al día sola; en A se mueve Mercado a Ocio y se espera su guardado",
+      "when": "en B se abre c-prueba, se pulsa borrar y se confirma",
+      "then": "GET /api/v1/ledger desde un tercer contexto devuelve un estado sin c-prueba y con c-mercado bajo g-ocio; en B no aparece ningún toast con el texto de conflicto",
+      "steps": [
+        "en B se abre c-prueba, se pulsa borrar y se confirma"
+      ],
+      "expected_result": "Estado del servidor: c-prueba ausente y c-mercado.parentId = 'g-ocio'; en B el locator del toast no contiene «Otro dispositivo guardó cambios»",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-003e",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601b",
+      "title": "Tres cambios seguidos desde una página atrasada quedan los tres",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el servidor avanza a la revisión 7 por otra sesión (presupuesto de Arriendo 2026-08 = 900.000)",
+      "when": "sin esperar entre llamadas: renameNode('c-mercado','Súper'), setNodeIcon('c-mercado','pizza'), moveNode('c-mercado', grupo g-ocio)",
+      "then": "el servidor tiene c-mercado con name 'Súper', icon 'pizza', parentId 'g-ocio' y conserva Arriendo 2026-08 = 900.000",
+      "steps": [
+        "sin esperar entre llamadas: renameNode('c-mercado','Súper'), setNodeIcon('c-mercado','pizza'), moveNode('c-mercado', grupo g-ocio)"
+      ],
+      "expected_result": "name='Súper', icon='pizza', parentId='g-ocio', budgets['c-arriendo']['2026-08']=900000; como máximo 2 PUT aceptados",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-004f",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601c",
+      "title": "Con 409 en cada reintento la app deja de insistir al tercero",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso responde 409 a todo PUT y su GET devuelve cada vez una revisión una unidad mayor",
+      "when": "setLeafAmount('c-arriendo','2026-08','budget',1000000) y se espera a que la cola se vacíe",
+      "then": "se enviaron exactamente 4 PUT (el original y 3 reintentos) y ninguno más; toast = «Otro dispositivo guardó cambios: se recargó la versión del servidor.»; store.data es igual al último estado del servidor (Arriendo sin 1.000.000)",
+      "steps": [
+        "setLeafAmount('c-arriendo','2026-08','budget',1000000) y se espera a que la cola se vacíe"
+      ],
+      "expected_result": "4 PUT, 0 aceptados; toast con el texto exacto de conflicto; budgets['c-arriendo']['2026-08'] distinto de 1000000 en pantalla",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-005f",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601d",
+      "title": "Red caída durante el reintento: aviso de red, no de conflicto, y el cambio sigue en pantalla",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el servidor avanza a la revisión 7; el repositorio falso hace fallar por red la lectura que sigue al 409",
+      "when": "setLeafAmount('c-arriendo','2026-08','budget',1000000); después vuelve la red y se hace setLeafAmount('c-mercado','2026-08','budget',200000)",
+      "then": "tras el fallo: store.data conserva Arriendo 2026-08 = 1.000.000, storageError = 'network' y nunca 'conflict', toast sin texto de conflicto; tras volver la red: el servidor tiene Arriendo 1.000.000 y Mercado 200.000",
+      "steps": [
+        "setLeafAmount('c-arriendo','2026-08','budget',1000000); después vuelve la red y se hace setLeafAmount('c-mercado','2026-08','budget',200000)"
+      ],
+      "expected_result": "storageError === 'network' tras el fallo; servidor final con budgets c-arriendo 2026-08 = 1000000 y c-mercado 2026-08 = 200000",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-006e",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601a",
+      "title": "Un grupo creado conserva su id al reaplicarse y su orden queda después del remoto",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "estado remoto cuyo mayor createdAt es 500; una intención createNode de grupo 'Hogar' ejecutada primero sobre el estado local con withUidTape, que generó el id X",
+      "when": "reaplicar(remoto, [intención])",
+      "then": "el estado resultante contiene un nodo 'Hogar' con id X (el mismo) y el remoto no se mutó",
+      "steps": [
+        "reaplicar(remoto, [intención])"
+      ],
+      "expected_result": "nodes.find(n => n.name==='Hogar').id === X; remoto deep-equal a su copia previa",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-007e",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601b",
+      "title": "Una edición hecha mientras viaja la lectura de la reaplicación también se guarda",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el servidor avanza a la revisión 7; el GET del repositorio falso queda retenido hasta que la prueba lo suelte",
+      "when": "renameNode('c-mercado','Súper') → 409 → GET retenido; durante la retención setNodeIcon('c-mercado','pizza'); se suelta el GET",
+      "then": "tras la reaplicación sale un único PUT con base 7 cuyo estado tiene name 'Súper' e icon 'pizza'; ningún PUT lleva base 7 con el nombre 'Mercado'",
+      "steps": [
+        "renameNode('c-mercado','Súper') → 409 → GET retenido; durante la retención setNodeIcon('c-mercado','pizza'); se suelta el GET"
+      ],
+      "expected_result": "1 PUT posterior al GET, base 7, con name='Súper' e icon='pizza'; servidor en revisión 8",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-008e",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601b",
+      "title": "Reaplicar 200 cambios sobre un libro de 2.000 movimientos da lo mismo que aplicarlos en serie",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "estado remoto con 2.000 movimientos y 60 nodos; 200 intenciones addMovement de 1.000 cada una sobre c-mercado en 2026-08",
+      "when": "reaplicar(remoto, intenciones)",
+      "then": "el resultado tiene 2.200 movimientos, actuals['c-mercado']['2026-08'] aumentó en 200.000, aplicadas = 200 y descartadas = 0",
+      "steps": [
+        "reaplicar(remoto, intenciones)"
+      ],
+      "expected_result": "movements.length === 2200; delta del ejecutado === 200000; aplicadas.length === 200; descartadas.length === 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-009f",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601c",
+      "title": "Salir y entrar con otra cuenta no arrastra cambios de la anterior",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta 1 con un createNode de grupo 'Hogar' cuyo guardado falló por red (queda sin confirmar); se llama a salir y se hidrata la cuenta 2, cuyo servidor está en la revisión 3",
+      "when": "en la cuenta 2, tras avanzar su servidor a la revisión 4 por otra sesión, renameNode('c-mercado','Súper')",
+      "then": "el servidor de la cuenta 2 tiene 'Súper' y ningún nodo llamado 'Hogar'",
+      "steps": [
+        "en la cuenta 2, tras avanzar su servidor a la revisión 4 por otra sesión, renameNode('c-mercado','Súper')"
+      ],
+      "expected_result": "nodos de la cuenta 2 con name==='Hogar': 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-010f",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601c",
+      "title": "Un cambio descartado por Configuración no resucita en un conflicto posterior",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; un setLeafAmount cuyo guardado falló por red queda sin confirmar; después applyPeriodMode recibe revision_conflict y converge al servidor (descarta, como hoy)",
+      "when": "otra sesión avanza el servidor una revisión y se hace renameNode('c-mercado','Súper')",
+      "then": "el servidor tiene 'Súper' y el presupuesto descartado NO aparece",
+      "steps": [
+        "otra sesión avanza el servidor una revisión y se hace renameNode('c-mercado','Súper')"
+      ],
+      "expected_result": "budgets del servidor sin el importe descartado; name==='Súper'",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-011e",
+      "requirement_id": "FR-3601",
+      "user_story_id": "US-3601",
+      "ac_id": "AC-3601a",
+      "title": "hydrate() sobre una app con cambios sin confirmar reaplica en vez de pisarlos",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; renameNode('c-mercado','Súper') con el guardado fallido por red; el servidor avanza a la revisión 7 por otra sesión (ícono de Arriendo = 'home')",
+      "when": "se llama hydrate() de nuevo con la red ya disponible",
+      "then": "store.data tiene Mercado como 'Súper' y Arriendo con icon 'home'; el servidor termina con ambos",
+      "steps": [
+        "se llama hydrate() de nuevo con la red ya disponible"
+      ],
+      "expected_result": "servidor: c-mercado.name==='Súper' y c-arriendo.icon==='home'",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-020h",
+      "requirement_id": "FR-3602",
+      "user_story_id": "US-3602",
+      "ac_id": "AC-3602a",
+      "title": "Dos sesiones cambian cosas distintas y el servidor conserva las dos",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; contextos A y B con la misma cuenta, B con /api/v1/sync/stream bloqueado; A renombra Mercado a Súper y se espera su guardado",
+      "when": "en B, en la grilla de escritorio, se escribe 1000000 en el presupuesto de Arriendo de 2026-08 y Enter",
+      "then": "un tercer contexto, abierto después, lee GET /api/v1/ledger: c-mercado.name = 'Súper' y budgets['c-arriendo']['2026-08'] = 1000000",
+      "steps": [
+        "en B, en la grilla de escritorio, se escribe 1000000 en el presupuesto de Arriendo de 2026-08 y Enter"
+      ],
+      "expected_result": "name==='Súper' y presupuesto de Arriendo 2026-08 === 1000000 leídos de Postgres por una sesión nueva",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-021e",
+      "requirement_id": "FR-3602",
+      "user_story_id": "US-3602",
+      "ac_id": "AC-3602b",
+      "title": "Dos movimientos en la misma celda desde dos sesiones suman",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión registra un gasto de 50.000 en Arriendo 2026-08, celda sin movimientos (servidor a revisión 7)",
+      "when": "en el store atrasado addMovement de gasto 30.000 en Arriendo 2026-08",
+      "then": "el servidor tiene 2 movimientos en Arriendo 2026-08 (50.000 y 30.000) y actuals['c-arriendo']['2026-08'] = 80.000",
+      "steps": [
+        "en el store atrasado addMovement de gasto 30.000 en Arriendo 2026-08"
+      ],
+      "expected_result": "2 movimientos; ejecutado === 80000",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-022e",
+      "requirement_id": "FR-3602",
+      "user_story_id": "US-3602",
+      "ac_id": "AC-3602c",
+      "title": "Mismo dato desde dos sesiones: gana el último y nada más cambia",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión fija el presupuesto de Arriendo 2026-08 en 500.000 (revisión 7)",
+      "when": "en el store atrasado setLeafAmount('c-arriendo','2026-08','budget',700000)",
+      "then": "el servidor tiene 700.000 en esa celda y el resto del estado (nodes, actuals, movements, demás budgets) es deep-equal al de la revisión 7",
+      "steps": [
+        "en el store atrasado setLeafAmount('c-arriendo','2026-08','budget',700000)"
+      ],
+      "expected_result": "celda === 700000; resto del estado idéntico al de la revisión 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-023f",
+      "requirement_id": "FR-3602",
+      "user_story_id": "US-3602",
+      "ac_id": "AC-3602d",
+      "title": "La reaplicación no elimina lo que creó la otra sesión",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión crea el grupo 'Hogar' en Gastos y registra un gasto de 20.000 en Arriendo 2026-08 (revisión 8)",
+      "when": "en el store atrasado deleteNode('c-prueba')",
+      "then": "el servidor no tiene c-prueba y conserva el grupo 'Hogar' y el movimiento de 20.000",
+      "steps": [
+        "en el store atrasado deleteNode('c-prueba')"
+      ],
+      "expected_result": "nodos 'Hogar': 1; movimiento de 20000 en c-arriendo presente; c-prueba ausente",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-024e",
+      "requirement_id": "FR-3602",
+      "user_story_id": "US-3602",
+      "ac_id": "AC-3602c",
+      "title": "Teclear el ejecutado sobre una celda con un movimiento ajeno fija el total sin borrar el movimiento",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "remoto con un movimiento de gasto de 50.000 en Mercado 2026-08 (ejecutado 50.000); intención adjustCell que teclea 30.000 en esa celda",
+      "when": "reaplicar(remoto, [intención])",
+      "then": "ejecutado de la celda = 30.000; el movimiento de 50.000 sigue en movements; existe un ajuste de −20.000",
+      "steps": [
+        "reaplicar(remoto, [intención])"
+      ],
+      "expected_result": "actuals === 30000; movimiento original presente; ajuste con amount === -20000",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-030h",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603a",
+      "title": "Renombrar un elemento que la otra sesión borró: se descarta y se avisa",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión borra la categoría Cine (c-cine), que no tiene cifras (revisión 7)",
+      "when": "en el store atrasado renameNode('c-cine','Teatro')",
+      "then": "tras el 409 y la lectura no sale ningún PUT más; store.data es deep-equal al estado del servidor; toast = «Otro dispositivo guardó cambios: se recargó la versión del servidor.»",
+      "steps": [
+        "en el store atrasado renameNode('c-cine','Teatro')"
+      ],
+      "expected_result": "PUT enviados: 1 (el rechazado); servidor sin c-mercado en revisión 7; toast con el texto exacto de conflicto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-031e",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603b",
+      "title": "De dos cambios pendientes se guarda el aplicable y se descarta el otro, con un solo aviso",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión borra la categoría Cine (c-cine), que no tiene cifras (revisión 7); el primer PUT del store queda retenido para que los dos cambios viajen juntos",
+      "when": "setLeafAmount('c-arriendo','2026-08','budget',1000000) y renameNode('c-cine','Teatro'); se suelta el PUT",
+      "then": "el servidor tiene Arriendo 2026-08 = 1.000.000 y sigue sin c-cine; showToast se llamó exactamente 1 vez con el texto de conflicto",
+      "steps": [
+        "setLeafAmount('c-arriendo','2026-08','budget',1000000) y renameNode('c-cine','Teatro'); se suelta el PUT"
+      ],
+      "expected_result": "presupuesto === 1000000; c-mercado ausente; 1 aviso",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-032f",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603c",
+      "title": "Un cambio sobre un mes que la otra sesión cerró no se guarda ni se reintenta",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; otra sesión cierra 2026-07 (closedThrough '2026-07', revisión 7)",
+      "when": "en el store atrasado setLeafAmount('c-mercado','2026-07','actual',40000)",
+      "then": "no sale ningún PUT después de la lectura; el ejecutado de Mercado 2026-07 en el servidor no cambió; toast = «Ese mes está cerrado: el cambio no se guardó.»",
+      "steps": [
+        "en el store atrasado setLeafAmount('c-mercado','2026-07','actual',40000)"
+      ],
+      "expected_result": "PUT tras la lectura: 0; toast con el texto exacto de mes cerrado; sin texto de conflicto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-033f",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603d",
+      "title": "Guardado que entró con la respuesta perdida: no se duplica y no avisa",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso aplica el siguiente PUT (servidor a revisión 7) pero hace fallar su respuesta por red",
+      "when": "addMovement de gasto 50.000 en Arriendo 2026-08 (respuesta perdida); después setNodeIcon('c-arriendo','home')",
+      "then": "el servidor tiene exactamente 1 movimiento de 50.000 en Arriendo 2026-08, ejecutado 50.000, y Arriendo con icon 'home'; ningún toast de conflicto",
+      "steps": [
+        "addMovement de gasto 50.000 en Arriendo 2026-08 (respuesta perdida); después setNodeIcon('c-arriendo','home')"
+      ],
+      "expected_result": "movimientos de 50000 en c-mercado 2026-08: 1; actuals === 50000; icon==='home'; toast sin conflicto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-034f",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603e",
+      "title": "Guardado incierto y otra sesión escribió después: no se reaplica, lo nuevo sí, y se avisa",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el PUT de un addMovement de 50.000 en Mercado 2026-08 entra pero su respuesta se pierde; después otra sesión fija Arriendo 2026-08 en 500.000 (revisión 8)",
+      "when": "setNodeIcon('c-arriendo','home')",
+      "then": "el servidor tiene 1 solo movimiento de 50.000 (no 2), Arriendo 500.000 con icon 'home'; toast = «Otro dispositivo guardó cambios: se recargó la versión del servidor.»",
+      "steps": [
+        "setNodeIcon('c-arriendo','home')"
+      ],
+      "expected_result": "movimientos de 50000: 1; icon==='home'; presupuesto Arriendo === 500000; aviso de conflicto 1 vez",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-035f",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603c",
+      "title": "Rechazo definitivo sobre la reaplicación: aviso propio y cero reintentos",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; servidor en revisión 7 por otra sesión; el repositorio falso responde 422 domain_rule_violation al PUT de la reaplicación",
+      "when": "applyReserveEdit sobre un bolsillo en 2026-08",
+      "then": "tras el 422 no sale ningún PUT más; toast = «El cambio dejaba una reserva por encima de lo permitido: no se guardó.»; store.data igual al servidor",
+      "steps": [
+        "applyReserveEdit sobre un bolsillo en 2026-08"
+      ],
+      "expected_result": "PUT totales: 2 (409 y 422); toast con el texto exacto del rechazo",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-036e",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603a",
+      "title": "Si la otra sesión ya dejó el mismo valor, cuenta como aplicado y no avisa",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "remoto donde c-mercado ya se llama 'Súper'; intención renameNode('c-mercado','Súper')",
+      "when": "reaplicar(remoto, [intención])",
+      "then": "aplicadas = 1, descartadas = 0 y el estado es deep-equal al remoto",
+      "steps": [
+        "reaplicar(remoto, [intención])"
+      ],
+      "expected_result": "descartadas.length === 0; estado deep-equal al remoto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-037f",
+      "requirement_id": "FR-3603",
+      "user_story_id": "US-3603",
+      "ac_id": "AC-3603a",
+      "title": "Un cambio descartado no vuelve a crear lo que la otra sesión borró",
+      "type": "unit",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "remoto sin c-mercado; intenciones renameNode('c-mercado','Súper') y setNodeIcon('c-mercado','pizza')",
+      "when": "reaplicar(remoto, intenciones)",
+      "then": "descartadas = 2 con motivo 'ausente'; el estado es deep-equal al remoto (ningún nodo c-mercado)",
+      "steps": [
+        "reaplicar(remoto, intenciones)"
+      ],
+      "expected_result": "descartadas con motivo 'ausente': 2; nodes sin c-mercado",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-040h",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604a",
+      "title": "Cerrar Julio 2026 desde una página atrasada se reintenta y cierra",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj en 2026-08-15; nada cerrado; la pantalla ofrece cerrar 2026-07; otra sesión cambia un presupuesto (servidor a revisión 7)",
+      "when": "closeMonth()",
+      "then": "llamadas al repositorio: closure('close')→409, lectura, closure('close')→200; closedThrough = '2026-07'; toast = «Julio 2026 cerrado.»",
+      "steps": [
+        "closeMonth()"
+      ],
+      "expected_result": "closedThrough === '2026-07'; 2 POST de cierre; toast «Julio 2026 cerrado.»",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-041e",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604b",
+      "title": "Reabrir Julio 2026 desde una página atrasada se reintenta y reabre",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj en 2026-08-15; closedThrough '2026-07'; otra sesión cambia un presupuesto de 2026-08 (revisión 8)",
+      "when": "reopenMonth()",
+      "then": "closure('reopen')→409, lectura, closure('reopen')→200; el servidor ya no tiene 2026-07 cerrado",
+      "steps": [
+        "reopenMonth()"
+      ],
+      "expected_result": "closedThrough distinto de '2026-07' (frontera anterior); 2 DELETE de cierre",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-042f",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604c",
+      "title": "Si otra sesión ya cerró Julio, confirmar «Cerrar Julio» no cierra Agosto",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj en 2026-09-15; nada cerrado en la pantalla, que ofrece cerrar 2026-07; otra sesión cierra 2026-07 (revisión 7)",
+      "when": "closeMonth()",
+      "then": "closure('close') se llamó exactamente 1 vez; closedThrough del servidor sigue en '2026-07'; toast = «Julio 2026 ya estaba cerrado.»; store.data trae la frontera del servidor",
+      "steps": [
+        "closeMonth()"
+      ],
+      "expected_result": "POST de cierre: 1; closedThrough === '2026-07' (no '2026-08'); toast exacto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-043f",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604a",
+      "title": "Con 409 en cada intento el cierre se reintenta 3 veces y avisa",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj en 2026-08-15; el repositorio falso responde revision_conflict a todo cierre y su lectura devuelve cada vez una revisión mayor con la misma frontera",
+      "when": "closeMonth()",
+      "then": "closure('close') se llamó 4 veces (1 + 3 reintentos); nada quedó cerrado; toast = «Otro dispositivo guardó cambios: se recargó la versión del servidor.»",
+      "steps": [
+        "closeMonth()"
+      ],
+      "expected_result": "4 POST; closedThrough sin cambio; toast de conflicto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-044f",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604c",
+      "title": "Si otra sesión cambió el mes de inicio, el cierre no se reintenta",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj en 2026-08-15; nada cerrado; la pantalla ofrece cerrar 2026-07; otra sesión declara el inicio en 2026-06 (ahora el mes cerrable es 2026-06; la frontera no se movió)",
+      "when": "closeMonth()",
+      "then": "closure('close') se llamó 1 vez; nada quedó cerrado; toast = «Otro dispositivo guardó cambios: se recargó la versión del servidor.»",
+      "steps": [
+        "closeMonth()"
+      ],
+      "expected_result": "POST de cierre: 1; closedThrough sin cambio (2026-06 no se cerró)",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-045h",
+      "requirement_id": "FR-3604",
+      "user_story_id": "US-3604",
+      "ac_id": "AC-3604a",
+      "title": "Teléfono: cerrar el mes desde una pestaña atrasada funciona",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; reloj de la suite en agosto de 2026; contextos A y B en móvil (390×844), B con /api/v1/sync/stream bloqueado; A cambia el ícono de Mercado y se espera su guardado",
+      "when": "en B se abre /?v=p&d=cierre, se pulsa mb-closure-close-button y mb-closure-confirm-yes",
+      "then": "mb-closure-reopen-button muestra «Reabrir Julio 2026» y GET /api/v1/ledger devuelve closure.closedThrough = '2026-07'",
+      "steps": [
+        "en B se abre /?v=p&d=cierre, se pulsa mb-closure-close-button y mb-closure-confirm-yes"
+      ],
+      "expected_result": "Botón con el texto «Reabrir Julio 2026»; closedThrough === '2026-07' en el servidor",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-050h",
+      "requirement_id": "FR-3605",
+      "user_story_id": "US-3605",
+      "ac_id": "AC-3605a",
+      "title": "El canal en vivo saluda con la revisión vigente",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 7 en Postgres; sesión válida",
+      "when": "GET /api/v1/sync/stream y se leen los primeros bytes",
+      "then": "llega ': connected' y después un evento con 'event: hello' y data {\"revision\":7}",
+      "steps": [
+        "GET /api/v1/sync/stream y se leen los primeros bytes"
+      ],
+      "expected_result": "Primer evento: hello con revision === 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-051h",
+      "requirement_id": "FR-3605",
+      "user_story_id": "US-3605",
+      "ac_id": "AC-3605a",
+      "title": "Una página atrasada se pone al día al recibir el saludo",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); store hidratado en la revisión 6; el servidor va en la 7 con Mercado renombrada a 'Súper'",
+      "when": "revisionVista(7)",
+      "then": "se hace 1 lectura del libro y store.data muestra 'Súper'; revisión local 7",
+      "steps": [
+        "revisionVista(7)"
+      ],
+      "expected_result": "fetchSnapshot llamado 1 vez; c-mercado.name === 'Súper'",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-052e",
+      "requirement_id": "FR-3605",
+      "user_story_id": "US-3605",
+      "ac_id": "AC-3605b",
+      "title": "Una página al día no vuelve a pedir el libro",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); store hidratado en la revisión 6; servidor en la 6",
+      "when": "revisionVista(6)",
+      "then": "fetchSnapshot no se llama ninguna vez más",
+      "steps": [
+        "revisionVista(6)"
+      ],
+      "expected_result": "Lecturas adicionales del libro: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-053e",
+      "requirement_id": "FR-3605",
+      "user_story_id": "US-3605",
+      "ac_id": "AC-3605a",
+      "title": "Si el saludo llega antes de terminar la primera carga, no se retrocede",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); hydrate() en curso con su lectura retenida (devolverá la revisión 6); el servidor ya va en la 7",
+      "when": "revisionVista(7) y luego se suelta la lectura de hydrate()",
+      "then": "al terminar hydrate se hace 1 lectura más y el store queda en la revisión 7; en ningún momento posterior queda en la 6",
+      "steps": [
+        "revisionVista(7) y luego se suelta la lectura de hydrate()"
+      ],
+      "expected_result": "revisión final === 7; lecturas totales: 2",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-054f",
+      "requirement_id": "FR-3605",
+      "user_story_id": "US-3605",
+      "ac_id": "AC-3605a",
+      "title": "Sin libro no hay saludo, y el saludo nunca lleva datos de otra cuenta",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "cuenta 1 recién creada sin libro (GET /api/v1/ledger → 204); cuenta 2 con libro en la revisión 9",
+      "when": "GET /api/v1/sync/stream con la sesión de la cuenta 1 y se lee durante 300 ms",
+      "then": "solo llega ': connected'; ningún evento hello ni revision; ningún byte contiene 9",
+      "steps": [
+        "GET /api/v1/sync/stream con la sesión de la cuenta 1 y se lee durante 300 ms"
+      ],
+      "expected_result": "Eventos recibidos por la cuenta 1: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-060h",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606a",
+      "title": "La lectura espera al guardado en curso y devuelve su resultado",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6 en Postgres; un PUT /api/v1/ledger válido (base 6) cuyo cuerpo se envía en dos trozos con una pausa controlada por la prueba",
+      "when": "con el PUT a medio enviar se lanza GET /api/v1/ledger de la misma sesión; después se termina de enviar el cuerpo",
+      "then": "el GET no resuelve mientras el PUT está en curso y, al resolver, devuelve revision 7 con el estado del PUT",
+      "steps": [
+        "con el PUT a medio enviar se lanza GET /api/v1/ledger de la misma sesión; después se termina de enviar el cuerpo"
+      ],
+      "expected_result": "GET resuelto después del PUT; revision === 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-061e",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606b",
+      "title": "Si el guardado en curso termina en 409, la lectura responde el estado vigente",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6; un PUT con baseRevision 4 (vieja) a medio enviar",
+      "when": "GET /api/v1/ledger de la misma sesión; se termina de enviar el PUT",
+      "then": "PUT → 409; GET → 200 con revision 6 y el estado sin cambios",
+      "steps": [
+        "GET /api/v1/ledger de la misma sesión; se termina de enviar el PUT"
+      ],
+      "expected_result": "GET status 200, revision === 6",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-062f",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606c",
+      "title": "La espera tiene tope de 5 s",
+      "type": "unit",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "writeGate con una escritura registrada para la cuenta u1 que nunca termina; temporizadores falsos",
+      "when": "esperar(cookie, 'u1', 5000) y se avanza el reloj 4.999 ms y luego 1 ms más",
+      "then": "a los 4.999 ms la promesa sigue pendiente; a los 5.000 ms resuelve",
+      "steps": [
+        "esperar(cookie, 'u1', 5000) y se avanza el reloj 4.999 ms y luego 1 ms más"
+      ],
+      "expected_result": "Pendiente en 4999 ms; resuelta en 5000 ms",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-063f",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606d",
+      "title": "Una escritura de otra cuenta no hace esperar",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuentas 1 y 2 con libro; un PUT de la cuenta 2 a medio enviar",
+      "when": "GET /api/v1/ledger con la sesión de la cuenta 1",
+      "then": "el GET de la cuenta 1 resuelve 200 mientras el PUT de la cuenta 2 sigue en curso",
+      "steps": [
+        "GET /api/v1/ledger con la sesión de la cuenta 1"
+      ],
+      "expected_result": "GET de la cuenta 1 resuelto antes de terminar el PUT de la cuenta 2",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-064e",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606c",
+      "title": "Una subida colgada deja de contar a los 5 s y una cortada se libera",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "writeGate con temporizadores falsos; escritura E1 registrada en t=0 que no termina; escritura E2 registrada y cortada (su promesa rechaza)",
+      "when": "en t=6.000 ms se llama esperar(...) para la misma cuenta; aparte, se consulta el tamaño de los mapas tras cortar E2",
+      "then": "esperar resuelve de inmediato (E1 ya no cuenta); tras salir() de E2 no queda ninguna entrada suya",
+      "steps": [
+        "en t=6.000 ms se llama esperar(...) para la misma cuenta; aparte, se consulta el tamaño de los mapas tras cortar E2"
+      ],
+      "expected_result": "esperar resuelta sin avanzar el reloj; entradas de E2: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-065e",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606d",
+      "title": "Preferencias y vista previa de ciclos no retienen la lectura",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "cuenta con libro; un PUT /api/v1/preferences/horizon a medio enviar",
+      "when": "GET /api/v1/ledger de la misma sesión",
+      "then": "el GET resuelve 200 mientras ese PUT sigue en curso",
+      "steps": [
+        "GET /api/v1/ledger de la misma sesión"
+      ],
+      "expected_result": "GET resuelto antes de terminar el PUT de preferencias",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-066h",
+      "requirement_id": "FR-3606",
+      "user_story_id": "US-3606",
+      "ac_id": "AC-3606a",
+      "title": "Recargar justo después de cambiar algo no pierde el cambio siguiente",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; presupuesto móvil abierto en c-mercado",
+      "when": "se mueve Mercado a Ocio e inmediatamente page.goto a c-prueba; se borra c-prueba y se confirma e inmediatamente page.goto('/?v=p&d=org'), sin esperas entre un clic y la navegación",
+      "then": "GET /api/v1/ledger: c-prueba ausente y c-mercado.parentId = 'g-ocio'; ningún toast de conflicto en la última página",
+      "steps": [
+        "se mueve Mercado a Ocio e inmediatamente page.goto a c-prueba; se borra c-prueba y se confirma e inmediatamente page.goto('/?v=p&d=org'), sin esperas entre un clic y la navegación"
+      ],
+      "expected_result": "Estado del servidor con los dos cambios; 0 avisos de conflicto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-070h",
+      "requirement_id": "NFR-3601",
+      "title": "Un guardado con la revisión vigente sigue entrando",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6",
+      "when": "PUT /api/v1/ledger con baseRevision 6 y Mercado renombrada a 'Súper'",
+      "then": "200 { revision: 7 } y GET devuelve 'Súper'",
+      "steps": [
+        "PUT /api/v1/ledger con baseRevision 6 y Mercado renombrada a 'Súper'"
+      ],
+      "expected_result": "status 200; revision === 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-071f",
+      "requirement_id": "NFR-3601",
+      "title": "Un guardado con revisión vieja sigue recibiendo 409 y no escribe",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6",
+      "when": "PUT /api/v1/ledger con baseRevision 5 y Mercado renombrada a 'Súper'",
+      "then": "409 { error: { code: 'revision_conflict' }, revision: 6 }; GET devuelve revision 6 y 'Mercado'",
+      "steps": [
+        "PUT /api/v1/ledger con baseRevision 5 y Mercado renombrada a 'Súper'"
+      ],
+      "expected_result": "status 409; code 'revision_conflict'; revision 6; nombre sin cambio",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-072f",
+      "requirement_id": "NFR-3601",
+      "title": "Un cierre con revisión vieja sigue recibiendo 409 y no cierra",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6, nada cerrado",
+      "when": "POST /api/v1/closure con baseRevision 5",
+      "then": "409 revision_conflict; GET devuelve closure sin closedThrough",
+      "steps": [
+        "POST /api/v1/closure con baseRevision 5"
+      ],
+      "expected_result": "status 409; nada cerrado",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-073e",
+      "requirement_id": "NFR-3601",
+      "title": "Una reapertura con revisión vieja sigue recibiendo 409",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con 2026-07 cerrado en la revisión 7",
+      "when": "DELETE /api/v1/closure con baseRevision 6",
+      "then": "409 revision_conflict; closedThrough sigue en '2026-07'",
+      "steps": [
+        "DELETE /api/v1/closure con baseRevision 6"
+      ],
+      "expected_result": "status 409; closedThrough === '2026-07'",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-080h",
+      "requirement_id": "NFR-3602",
+      "title": "Un cambio en una sesión aparece en la otra sin recargar",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; contextos A y B con la misma cuenta y el canal en vivo activo, en la grilla de escritorio",
+      "when": "en A se renombra Mercado a 'Súper'",
+      "then": "en B la fila muestra 'Súper' en 5 s o menos sin recargar",
+      "steps": [
+        "en A se renombra Mercado a 'Súper'"
+      ],
+      "expected_result": "row-label 'Súper' visible en B con timeout de 5000 ms",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-081e",
+      "requirement_id": "NFR-3602",
+      "title": "Tras el saludo, el evento revision sigue llegando igual",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6 y un stream abierto que ya recibió hello",
+      "when": "PUT /api/v1/ledger válido desde otra petición",
+      "then": "el stream recibe 'event: revision' con data {\"revision\":7}",
+      "steps": [
+        "PUT /api/v1/ledger válido desde otra petición"
+      ],
+      "expected_result": "evento revision con revision === 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-082f",
+      "requirement_id": "NFR-3602",
+      "title": "El stream de otra cuenta no recibe nada",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuentas 1 y 2 con libro y un stream abierto cada una, ya saludadas",
+      "when": "PUT /api/v1/ledger válido de la cuenta 1",
+      "then": "el stream de la cuenta 2 no recibe ningún evento en 300 ms",
+      "steps": [
+        "PUT /api/v1/ledger válido de la cuenta 1"
+      ],
+      "expected_result": "Eventos en la cuenta 2 tras el PUT: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-090h",
+      "requirement_id": "NFR-3603",
+      "title": "Mes cerrado en un guardado normal: se descarta, se avisa y no se reintenta",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso responde 422 closed_period_violation con periods ['2026-07']",
+      "when": "setLeafAmount('c-mercado','2026-07','actual',40000)",
+      "then": "1 PUT; store.data vuelve al estado del servidor; toast = «Ese mes está cerrado: el cambio no se guardó.»",
+      "steps": [
+        "setLeafAmount('c-mercado','2026-07','actual',40000)"
+      ],
+      "expected_result": "PUT: 1; toast exacto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-091e",
+      "requirement_id": "NFR-3603",
+      "title": "Celda descuadrada: mismo texto y cero reintentos",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso responde 422 cell_movement_mismatch con una celda",
+      "when": "setLeafAmount('c-mercado','2026-08','actual',40000)",
+      "then": "1 PUT; toast = «Esa celda no cuadra con sus movimientos: el cambio no se guardó.»",
+      "steps": [
+        "setLeafAmount('c-mercado','2026-08','actual',40000)"
+      ],
+      "expected_result": "PUT: 1; toast exacto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-092f",
+      "requirement_id": "NFR-3603",
+      "title": "Tras un rechazo definitivo el cambio rechazado no vuelve en un conflicto posterior",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; un setLeafAmount rechazado con 422 period_mismatch (toast «Una fecha no corresponde a su periodo: el cambio no se guardó.»)",
+      "when": "otra sesión avanza el servidor una revisión y se hace renameNode('c-mercado','Súper')",
+      "then": "el servidor tiene 'Súper' y el importe rechazado no aparece",
+      "steps": [
+        "otra sesión avanza el servidor una revisión y se hace renameNode('c-mercado','Súper')"
+      ],
+      "expected_result": "budgets/actuals del servidor sin el importe rechazado",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-100h",
+      "requirement_id": "NFR-3604",
+      "title": "Red caída al guardar: se avisa, se conserva y sale con el siguiente guardado",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso falla por red en el próximo PUT sin aplicarlo",
+      "when": "setLeafAmount('c-arriendo','2026-08','budget',1000000); vuelve la red; setNodeIcon('c-mercado','pizza')",
+      "then": "tras el fallo: storageError 'network' y la celda en 1.000.000; después: servidor con 1.000.000 e icon 'pizza' y storageError null",
+      "steps": [
+        "setLeafAmount('c-arriendo','2026-08','budget',1000000); vuelve la red; setNodeIcon('c-mercado','pizza')"
+      ],
+      "expected_result": "servidor con ambos cambios; storageError null",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-101e",
+      "requirement_id": "NFR-3604",
+      "title": "Un 500 al guardar se trata igual que la red caída",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso responde 500 al próximo PUT",
+      "when": "setLeafAmount('c-arriendo','2026-08','budget',1000000)",
+      "then": "storageError 'network'; store.data conserva 1.000.000; no hay lectura del libro",
+      "steps": [
+        "setLeafAmount('c-arriendo','2026-08','budget',1000000)"
+      ],
+      "expected_result": "storageError === 'network'; fetchSnapshot adicional: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-102f",
+      "requirement_id": "NFR-3604",
+      "title": "Un evento del canal en vivo no borra un cambio sin guardar",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; setLeafAmount de 1.000.000 en Arriendo 2026-08 con el PUT fallido por red",
+      "when": "resync() disparado por un evento revision",
+      "then": "store.data conserva 1.000.000; storageError sigue 'network'",
+      "steps": [
+        "resync() disparado por un evento revision"
+      ],
+      "expected_result": "celda === 1000000 tras el resync",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-110h",
+      "requirement_id": "NFR-3605",
+      "title": "Una reaplicación solo usa GET y PUT del libro",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; contextos A y B, B con /api/v1/sync/stream bloqueado y registrando sus peticiones a /api/; A cambia el ícono de Arriendo",
+      "when": "en B se renombra Mercado a 'Súper'",
+      "then": "las peticiones de B que no son GET son exactamente ['PUT /api/v1/ledger']; ninguna respuesta 404",
+      "steps": [
+        "en B se renombra Mercado a 'Súper'"
+      ],
+      "expected_result": "escrituras de B: solo PUT /api/v1/ledger",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-111e",
+      "requirement_id": "NFR-3605",
+      "title": "El reintento del cierre solo usa las rutas de cierre",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj 2026-08-15; servidor adelantado una revisión",
+      "when": "closeMonth()",
+      "then": "el repositorio solo recibió closure('close') y fetchSnapshot; save no se llamó",
+      "steps": [
+        "closeMonth()"
+      ],
+      "expected_result": "llamadas a save: 0",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-112f",
+      "requirement_id": "NFR-3605",
+      "title": "Ninguna ruta nueva responde bajo /api/v1",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "servidor de pruebas con sesión válida",
+      "when": "POST /api/v1/ledger/reapply y POST /api/v1/ledger/operations",
+      "then": "las dos responden 404 o 405",
+      "steps": [
+        "POST /api/v1/ledger/reapply y POST /api/v1/ledger/operations"
+      ],
+      "expected_result": "status ∈ {404, 405} en ambas",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-120h",
+      "requirement_id": "NFR-3606",
+      "title": "Cinco cambios seguidos: nunca dos guardados en vuelo",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el repositorio falso cuenta los PUT simultáneos y tarda 20 ms simulados en cada uno",
+      "when": "cinco setLeafAmount seguidos sobre celdas distintas",
+      "then": "máximo de PUT simultáneos = 1; el servidor tiene los cinco valores",
+      "steps": [
+        "cinco setLeafAmount seguidos sobre celdas distintas"
+      ],
+      "expected_result": "concurrencia máxima === 1",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-121e",
+      "requirement_id": "NFR-3606",
+      "title": "Con un 409 en medio tampoco hay dos peticiones del libro a la vez",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; el servidor se adelanta una revisión antes del segundo PUT; el repositorio cuenta PUT y GET simultáneos",
+      "when": "cinco setLeafAmount seguidos",
+      "then": "máximo de peticiones del libro simultáneas (PUT o GET) = 1; el servidor tiene los cinco valores",
+      "steps": [
+        "cinco setLeafAmount seguidos"
+      ],
+      "expected_result": "concurrencia máxima === 1",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-122f",
+      "requirement_id": "NFR-3606",
+      "title": "El cierre no sale mientras hay un guardado en vuelo, tampoco al reintentar",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); reloj 2026-08-15; un PUT retenido en vuelo",
+      "when": "closeMonth() con el PUT aún retenido; se suelta el PUT",
+      "then": "closure('close') no se llama hasta que el PUT resuelve",
+      "steps": [
+        "closeMonth() con el PUT aún retenido; se suelta el PUT"
+      ],
+      "expected_result": "orden de llamadas: save resuelto → closure",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-130h",
+      "requirement_id": "NFR-3607",
+      "title": "TC-GMV-124f sin modificar pasa 40 de 40 con dos workers",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "rama con la feature construida; tests/e2e/gestion-movil.spec.ts idéntico al de main (git diff vacío)",
+      "when": "npx playwright test tests/e2e/gestion-movil.spec.ts -g TC-GMV-124f --repeat-each=40 --retries=0 --workers=2, con puerto y namespace propios",
+      "then": "la salida dice «40 passed» y 0 failed; el log del servidor tiene 280 respuestas PUT /api/v1/ledger 200 (7 por corrida: ningún guardado perdido) y ninguna respuesta 409 de /api/v1/closure. Los PUT 409 que aparezcan son el reenvío del mismo guardado por la página que se descarga (ver diseño) y no cuentan",
+      "steps": [
+        "npx playwright test tests/e2e/gestion-movil.spec.ts -g TC-GMV-124f --repeat-each=40 --retries=0 --workers=2, con puerto y namespace propios"
+      ],
+      "expected_result": "40 passed, 0 failed, 280 PUT 200, 0 respuestas 409 del cierre",
+      "test_data": {},
+      "automation": "manual"
+    },
+    {
+      "id": "TC-CNP-131e",
+      "requirement_id": "NFR-3607",
+      "title": "La misma prueba pasa 40 de 40 con un worker",
+      "type": "e2e",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "igual que TC-CNP-130h",
+      "when": "el mismo comando con --workers=1",
+      "then": "«40 passed» y 0 failed",
+      "steps": [
+        "el mismo comando con --workers=1"
+      ],
+      "expected_result": "40 passed, 0 failed",
+      "test_data": {},
+      "automation": "manual"
+    },
+    {
+      "id": "TC-CNP-132f",
+      "requirement_id": "NFR-3607",
+      "title": "Contra el código anterior a la feature la misma corrida sí falla",
+      "type": "e2e",
+      "scenario": "negative",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "worktree desechable en el commit anterior a la feature, con el mismo spec",
+      "when": "el comando de TC-CNP-130h",
+      "then": "al menos 1 failed de 40 y al menos una respuesta 409 de /api/v1/closure o menos de 280 PUT /api/v1/ledger 200 en el log del servidor (la medición discrimina)",
+      "steps": [
+        "el comando de TC-CNP-130h"
+      ],
+      "expected_result": "failed ≥ 1",
+      "test_data": {},
+      "automation": "manual"
+    },
+    {
+      "id": "TC-CNP-140h",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607a",
+      "title": "Mover y recargar de inmediato deja el cambio guardado",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta sembrada con Gastos › Comida › Mercado (c-mercado) y Gastos › Ocio (g-ocio); presupuesto móvil abierto en c-mercado",
+      "when": "se mueve Mercado a Ocio e inmediatamente page.reload(), sin esperar a la respuesta del guardado",
+      "then": "GET /api/v1/ledger: c-mercado.parentId = 'g-ocio'; la página recargada muestra Mercado dentro de Ocio",
+      "steps": [
+        "se mueve Mercado a Ocio e inmediatamente page.reload(), sin esperar a la respuesta del guardado"
+      ],
+      "expected_result": "c-mercado bajo g-ocio en el servidor",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-141h",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607c",
+      "title": "Un guardado de 200 KB sale comprimido y cabe en el tope",
+      "type": "unit",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "un JSON de guardado de 200.000 bytes con contenido repetitivo como el de un libro (movimientos con las mismas claves)",
+      "when": "cuerpoDeGuardado(json)",
+      "then": "gzip = true; body es Uint8Array de 60.000 bytes o menos; keepalive = true; al descomprimir body se obtiene exactamente json",
+      "steps": [
+        "cuerpoDeGuardado(json)"
+      ],
+      "expected_result": "cuerpo gzip ≤ 60.000 bytes, idéntico al descomprimir, keepalive true",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-142e",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607d",
+      "title": "Un guardado que aun comprimido no cabe sale sin keepalive",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "un JSON de guardado de 300.000 bytes de contenido que no comprime (cadenas aleatorias)",
+      "when": "cuerpoDeGuardado(json)",
+      "then": "keepalive = false; el cuerpo, comprimido o no, al decodificarse es exactamente json; no lanza",
+      "steps": [
+        "cuerpoDeGuardado(json)"
+      ],
+      "expected_result": "keepalive false; contenido íntegro; sin excepción",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-143e",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607a",
+      "title": "Un guardado chico sale como texto, sin comprimir y con keepalive",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "un JSON de guardado de 5.000 bytes",
+      "when": "cuerpoDeGuardado(json)",
+      "then": "body === json (cadena); gzip = false; keepalive = true",
+      "steps": [
+        "cuerpoDeGuardado(json)"
+      ],
+      "expected_result": "cadena idéntica, gzip false, keepalive true",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-149e",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607d",
+      "title": "Sin CompressionStream un guardado grande sale sin comprimir y sin keepalive",
+      "type": "unit",
+      "scenario": "edge_case",
+      "priority": "medium",
+      "preconditions": [],
+      "given": "CompressionStream no definido en el entorno; un JSON de guardado de 200.000 bytes",
+      "when": "cuerpoDeGuardado(json)",
+      "then": "body === json; gzip = false; keepalive = false",
+      "steps": [
+        "cuerpoDeGuardado(json)"
+      ],
+      "expected_result": "cadena idéntica, gzip false, keepalive false",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-153h",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607a",
+      "title": "save envía keepalive y, si comprime, la cabecera content-encoding",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "ServerRepository con fetch espiado",
+      "when": "save() con un estado chico y después con un estado cuyo JSON pasa de 60.000 bytes",
+      "then": "primer fetch: keepalive true, cuerpo cadena, sin content-encoding; segundo fetch: content-encoding gzip, cuerpo Uint8Array que al descomprimir contiene baseRevision y el estado, keepalive true",
+      "steps": [
+        "save() con un estado chico y después con un estado cuyo JSON pasa de 60.000 bytes"
+      ],
+      "expected_result": "dos PUT con la forma descrita; ambos devuelven true ante un 200",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-144h",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607c",
+      "title": "El servidor guarda un cuerpo gzip igual que uno sin comprimir",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6",
+      "when": "PUT /api/v1/ledger con content-encoding: gzip y el JSON {baseRevision: 6, state} comprimido, donde state renombra c-mercado a Súper",
+      "then": "200 con revision 7; GET /api/v1/ledger devuelve c-mercado con name 'Súper' y el resto del estado igual al enviado",
+      "steps": [
+        "PUT /api/v1/ledger con content-encoding: gzip y el JSON {baseRevision: 6, state} comprimido, donde state renombra c-mercado a Súper"
+      ],
+      "expected_result": "200, revisión 7, estado idéntico al enviado",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-145e",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607c",
+      "title": "Un cuerpo sin comprimir sigue aceptándose",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6",
+      "when": "PUT /api/v1/ledger sin content-encoding con {baseRevision: 6, state}",
+      "then": "200 con revision 7",
+      "steps": [
+        "PUT /api/v1/ledger sin content-encoding con {baseRevision: 6, state}"
+      ],
+      "expected_result": "200, revisión 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-146f",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607e",
+      "title": "Un gzip corrupto recibe 400 y no cambia el libro",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6",
+      "when": "PUT /api/v1/ledger con content-encoding: gzip y 200 bytes que no son gzip; y otro con content-encoding: br",
+      "then": "400 invalid_encoding en los dos; GET devuelve revision 6 y el estado previo",
+      "steps": [
+        "PUT /api/v1/ledger con content-encoding: gzip y 200 bytes que no son gzip; y otro con content-encoding: br"
+      ],
+      "expected_result": "400 ×2; revisión 6 intacta",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-147f",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607e",
+      "title": "Un gzip que se expande por encima del máximo recibe 413",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6; un cuerpo gzip de menos de 100 KB que se expande a más de CUERPO_MAX.snapshot (16 MB) de espacios seguidos de JSON",
+      "when": "PUT /api/v1/ledger con content-encoding: gzip y ese cuerpo",
+      "then": "413 payload_too_large; GET devuelve revision 6",
+      "steps": [
+        "PUT /api/v1/ledger con content-encoding: gzip y ese cuerpo"
+      ],
+      "expected_result": "413; revisión 6 intacta",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-148f",
+      "requirement_id": "FR-3607",
+      "user_story_id": "US-3607",
+      "ac_id": "AC-3607b",
+      "title": "El mismo guardado recibido dos veces se aplica una sola vez",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6; un cuerpo {baseRevision: 6, state} que registra un movimiento de 50.000 en c-mercado",
+      "when": "se envía ese mismo PUT dos veces seguidas",
+      "then": "primera respuesta 200 con revision 7, segunda 409 revision_conflict; GET devuelve revision 7 y un solo movimiento de 50.000",
+      "steps": [
+        "se envía ese mismo PUT dos veces seguidas"
+      ],
+      "expected_result": "200 y 409; un movimiento; revisión 7",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-150h",
+      "requirement_id": "NFR-3608",
+      "title": "Un cuerpo comprimido pasa por la misma validación",
+      "type": "integration",
+      "scenario": "happy_path",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6; un JSON de guardado con dos nodos con el mismo id",
+      "when": "PUT /api/v1/ledger con ese JSON sin comprimir y después el mismo JSON con content-encoding: gzip",
+      "then": "las dos respuestas son 422 invalid_payload; revision sigue en 6",
+      "steps": [
+        "PUT /api/v1/ledger con ese JSON sin comprimir y después el mismo JSON con content-encoding: gzip"
+      ],
+      "expected_result": "422 ×2 idénticos; revisión 6",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-151e",
+      "requirement_id": "NFR-3608",
+      "title": "Un cuerpo comprimido sin sesión o con origen ajeno se rechaza sin descomprimirse",
+      "type": "integration",
+      "scenario": "edge_case",
+      "priority": "critical",
+      "preconditions": [],
+      "given": "un cuerpo gzip válido",
+      "when": "PUT /api/v1/ledger con ese cuerpo sin cookie de sesión; y con sesión pero origin https://otro.example",
+      "then": "401 sin sesión; 403 origin_not_allowed con origen ajeno; el libro de la cuenta no cambia",
+      "steps": [
+        "PUT /api/v1/ledger con ese cuerpo sin cookie de sesión; y con sesión pero origin https://otro.example"
+      ],
+      "expected_result": "401 y 403; libro intacto",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-152f",
+      "requirement_id": "NFR-3608",
+      "title": "Una ruta que no declara gzip no descomprime",
+      "type": "integration",
+      "scenario": "negative",
+      "priority": "high",
+      "preconditions": [],
+      "given": "cuenta con libro en la revisión 6, nada cerrado",
+      "when": "POST /api/v1/closure con content-encoding: gzip y el cuerpo {baseRevision: 6} comprimido",
+      "then": "422 invalid_payload; nada queda cerrado y revision sigue en 6",
+      "steps": [
+        "POST /api/v1/closure con content-encoding: gzip y el cuerpo {baseRevision: 6} comprimido"
+      ],
+      "expected_result": "422; sin cierre",
+      "test_data": {}
+    },
+    {
+      "id": "TC-CNP-133h",
+      "requirement_id": "NFR-3607",
+      "title": "El escenario estricto mover-navegar-borrar-navegar pasa 60 de 60",
+      "type": "e2e",
+      "scenario": "happy_path",
+      "priority": "high",
+      "preconditions": [],
+      "given": "rama con la feature construida",
+      "when": "npx playwright test tests/e2e/cambio-no-se-pierde.spec.ts -g TC-CNP-066h --repeat-each=60 --retries=0 --workers=2, con puerto y namespace propios",
+      "then": "la salida dice «60 passed» y 0 failed (línea base del 22-dic-2026 sin FR-3607: 58 passed, 2 failed)",
+      "steps": [
+        "npx playwright test tests/e2e/cambio-no-se-pierde.spec.ts -g TC-CNP-066h --repeat-each=60 --retries=0 --workers=2, con puerto y namespace propios"
+      ],
+      "expected_result": "60 passed, 0 failed",
+      "test_data": {},
+      "automation": "manual"
+    }
+  ]
+}

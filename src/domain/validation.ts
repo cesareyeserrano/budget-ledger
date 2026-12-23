@@ -49,7 +49,7 @@ const MSG_MAX = `El monto no puede superar ${MONTO_MAX.toLocaleString("es-CO")}`
 
 /** Monto de un movimiento: entero entre 1 y MONTO_MAX. Rechaza no-numéricos, negativos y 0. */
 export const amountSchema = z
-  .number({ invalid_type_error: "El monto debe ser numérico" })
+  .number({ error: "El monto debe ser numérico" })
   .finite("El monto debe ser un número finito")
   .int("El monto debe ser un entero")
   .gte(1, "El monto debe ser mayor a 0")
@@ -61,7 +61,7 @@ export const amountSchema = z
  * exige >= 1.
  */
 export const cellAmountSchema = z
-  .number({ invalid_type_error: "El monto debe ser numérico" })
+  .number({ error: "El monto debe ser numérico" })
   .finite("El monto debe ser un número finito")
   .int("El monto debe ser un entero")
   .gte(0, "El monto no puede ser negativo")

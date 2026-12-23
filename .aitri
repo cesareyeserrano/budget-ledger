@@ -20,22 +20,14 @@
   ],
   "projectName": "T-Ledger",
   "createdAt": "2026-07-01T18:46:31.850Z",
-  "aitriVersion": "2.2.0-rc.23",
+  "aitriVersion": "2.2.0",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-10-11T00:49:53.446Z",
+  "updatedAt": "2026-12-23T12:21:19.172Z",
   "driftPhases": [],
   "events": [
     {
-      "at": "2026-10-07T03:11:21.634Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 24,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-10-07T14:38:46.095Z",
+      "at": "2026-12-09T13:57:08.491Z",
       "event": "verify-run",
       "phase": "verify",
       "passed": 59,
@@ -44,31 +36,7 @@
       "manual": 0
     },
     {
-      "at": "2026-10-07T14:38:58.433Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0
-    },
-    {
-      "at": "2026-10-07T15:11:00.944Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 24,
-      "method": "git",
-      "baseRefFrom": "3852c54c84def70722635e9ceab2e44dc9133e32",
-      "baseRefTo": "dae82ade2b04da6aa6713cd1ec896347791d5455"
-    },
-    {
-      "at": "2026-10-07T16:57:41.334Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 13,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-10-07T17:07:15.552Z",
+      "at": "2026-12-09T14:05:39.022Z",
       "event": "verify-run",
       "phase": "verify",
       "passed": 59,
@@ -77,31 +45,31 @@
       "manual": 0
     },
     {
-      "at": "2026-10-07T17:07:32.060Z",
+      "at": "2026-12-09T14:05:42.658Z",
       "event": "verify-complete",
       "phase": "verify",
       "passed": 59,
       "failed": 0
     },
     {
-      "at": "2026-10-07T17:28:11.670Z",
+      "at": "2026-12-09T14:14:13.137Z",
       "event": "reconcile-resolved",
       "phase": null,
-      "files": 13,
+      "files": 11,
       "method": "git",
-      "baseRefFrom": "dae82ade2b04da6aa6713cd1ec896347791d5455",
-      "baseRefTo": "38add2d5325041d56e8e9b7636be89e8ddf59c59"
+      "baseRefFrom": "10494b22ee36e029bf49b6f90987ffa7ec1b5290",
+      "baseRefTo": "a09ac646555486e3cb0118fa7501467f75156e80"
     },
     {
-      "at": "2026-10-07T19:36:00.274Z",
+      "at": "2026-12-09T20:13:58.670Z",
       "event": "reconcile-pending",
       "phase": null,
-      "files": 2,
+      "files": 28,
       "method": "git",
       "verifyPassedCleared": true
     },
     {
-      "at": "2026-10-07T19:46:12.271Z",
+      "at": "2026-12-09T22:11:14.570Z",
       "event": "verify-run",
       "phase": "verify",
       "passed": 59,
@@ -110,31 +78,23 @@
       "manual": 0
     },
     {
-      "at": "2026-10-07T19:57:32.467Z",
+      "at": "2026-12-09T22:11:19.277Z",
       "event": "verify-complete",
       "phase": "verify",
       "passed": 59,
       "failed": 0
     },
     {
-      "at": "2026-10-07T19:58:13.184Z",
+      "at": "2026-12-09T22:30:17.561Z",
       "event": "reconcile-resolved",
       "phase": null,
-      "files": 2,
+      "files": 28,
       "method": "git",
-      "baseRefFrom": "38add2d5325041d56e8e9b7636be89e8ddf59c59",
-      "baseRefTo": "731189c096e167da5fb48a494eabd53491f39aea"
+      "baseRefFrom": "eb1fbcb106412cbd772bb063433e973e240ea569",
+      "baseRefTo": "948fd3e1c5bb62fbd03777811dc0ebdb5a5c7a29"
     },
     {
-      "at": "2026-10-08T15:50:04.285Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 6,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-10-08T16:06:51.229Z",
+      "at": "2026-12-10T01:43:18.453Z",
       "event": "verify-run",
       "phase": "verify",
       "passed": 59,
@@ -143,31 +103,39 @@
       "manual": 0
     },
     {
-      "at": "2026-10-08T16:14:37.206Z",
+      "at": "2026-12-10T01:43:21.594Z",
       "event": "verify-complete",
       "phase": "verify",
       "passed": 59,
       "failed": 0
     },
     {
-      "at": "2026-10-08T20:01:06.608Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 6,
-      "method": "git",
-      "baseRefFrom": "a8b8ef28230897ddb1dd5a8dcf50a9bd211830b6",
-      "baseRefTo": "461e8d3c8fe6fa7a026a5fe8642d33ed0e8cc412"
-    },
-    {
-      "at": "2026-10-11T00:15:13.364Z",
+      "at": "2026-12-10T02:55:36.820Z",
       "event": "reconcile-pending",
       "phase": null,
-      "files": 6,
+      "files": 1,
+      "method": "git",
+      "verifyPassedKept": true
+    },
+    {
+      "at": "2026-12-10T02:56:23.550Z",
+      "event": "reconcile-resolved",
+      "phase": null,
+      "files": 1,
+      "method": "git",
+      "baseRefFrom": "59a4a29f36b4403300486ab7e38f8412b2ff4797",
+      "baseRefTo": "2834294a4ff3a2a70a3da8229c3382bd315fa944"
+    },
+    {
+      "at": "2026-12-15T21:45:05.285Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 1,
       "method": "git",
       "verifyPassedCleared": true
     },
     {
-      "at": "2026-10-11T00:27:45.733Z",
+      "at": "2026-12-15T21:52:59.310Z",
       "event": "verify-run",
       "phase": "verify",
       "passed": 59,
@@ -176,20 +144,53 @@
       "manual": 0
     },
     {
-      "at": "2026-10-11T00:39:18.361Z",
+      "at": "2026-12-15T21:53:11.333Z",
       "event": "verify-complete",
       "phase": "verify",
       "passed": 59,
       "failed": 0
     },
     {
-      "at": "2026-10-11T00:49:53.418Z",
+      "at": "2026-12-15T23:21:04.119Z",
       "event": "reconcile-resolved",
       "phase": null,
-      "files": 6,
+      "files": 1,
       "method": "git",
-      "baseRefFrom": "461e8d3c8fe6fa7a026a5fe8642d33ed0e8cc412",
-      "baseRefTo": "2f45ad9a2add7bac88dae6d853ffdb38e2cca768"
+      "baseRefFrom": "2834294a4ff3a2a70a3da8229c3382bd315fa944",
+      "baseRefTo": "f4cefe9529923a2e464810d721507e2b745413a6"
+    },
+    {
+      "at": "2026-12-23T04:04:01.136Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 35,
+      "method": "git",
+      "verifyPassedCleared": true
+    },
+    {
+      "at": "2026-12-23T05:05:42.794Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-23T05:05:54.273Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-23T12:21:19.103Z",
+      "event": "reconcile-resolved",
+      "phase": null,
+      "files": 35,
+      "method": "git",
+      "baseRefFrom": "f4cefe9529923a2e464810d721507e2b745413a6",
+      "baseRefTo": "32760181cf7ec4f693bea4df25291565f9bb1f75"
     }
   ],
   "cascadedPhases": [],
@@ -287,7 +288,7 @@
   },
   "upgradeFindings": [],
   "coverageAuditLastAt": "2026-09-09T14:27:21.520Z",
-  "auditLastAt": "2026-09-28T22:00:54.207Z",
+  "auditLastAt": "2026-12-04T01:29:20.008Z",
   "coverageAuditReqHash": "ae15f9d05d7f18281e0d94acb3753a3412d6092dc8d1bab42366134935f2ccd4",
   "securityAuditLastAt": "2026-09-26T15:16:47.269Z",
   "releaseHistory": [
@@ -362,7 +363,7 @@
       "at": "2026-10-05T01:32:58.898Z"
     }
   ],
-  "verifyRanRef": "c389eb49aa70160efb9a2ae8f1e58a10dd24e2d3",
+  "verifyRanRef": "d7c5f28d7a960ad4cdf928a58b34c38989f65caa",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -398,14 +399,14 @@
       "FR-016": "027e93ef7fe6dbb0"
     }
   },
-  "verifyResultsHash": "a6d10c67c959b8c58fe840071c2f5f42b6d735c11607e95e0dda6111cef25439",
-  "verifyRanAt": "2026-10-11T00:27:45.702Z",
+  "verifyResultsHash": "d7508fac8e9582509878609ed32ecde8a46d8ae8ea4d5255be162b1c9b7a2b2b",
+  "verifyRanAt": "2026-12-23T05:05:42.752Z",
   "lastVerifyRun": {
     "passed": 59,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-10-11T00:27:45.702Z"
+    "at": "2026-12-23T05:05:42.752Z"
   },
   "verifySummary": {
     "total": 59,

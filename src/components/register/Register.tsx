@@ -6,10 +6,11 @@ import { useLedgerStore, useActivePeriods, useCalendar } from "@/state/store";
 import { AVAILABLE_ID, applyReserveOp, isAvailable, labelOfEnd, maxWithdrawal, reserveHeadroom } from "@/domain/reserve";
 import { parsePesos } from "@/lib/money";
 import { nowForInput, periodKeyFromDate } from "@/lib/date";
-import { proposeOpeningCycle } from "@/domain/cycles";
+import { countsInOptions, proposeOpeningCycle } from "@/domain/cycles";
+import { isClosed } from "@/domain/closure";
+import { comparePeriods, periodLabel } from "@/domain/periods";
+import type { PeriodKey } from "@/domain/types";
 import { movementTargetOk } from "@/domain/mutations";
-import { periodMonthLabel, monthOf } from "@/domain/periods";
-import { Info } from "lucide-react";
 import { cycleLabel } from "../cycleText";
 import { money } from "@/components/format";
 import { blockMessage } from "@/components/reserveText";
@@ -18,6 +19,8 @@ import { TypeToggle } from "./TypeToggle";
 import { CategoryRow, type LeafSelection } from "./CategoryRow";
 import { ReserveRow, type ReserveEnds } from "./ReserveRow";
 import { DateTimeField } from "./DateTimeField";
+import { OpeningCycleChoice } from "./OpeningCycleChoice";
+import { CountsInSelect } from "./CountsInSelect";
 import { NoteField } from "./NoteField";
 import { SaveButton } from "./SaveButton";
 import { ConfirmOverlay } from "./ConfirmOverlay";
@@ -68,10 +71,21 @@ export function Register() {
   const cal = useCalendar();
   const derivedPeriod = useMemo(() => { try { return cal.periodForDate(date); } catch { return null; } }, [cal, date]);
   const proposal = useMemo(() => (derivedPeriod && type === "income" ? proposeOpeningCycle(cal, "income", date) : null), [cal, derivedPeriod, type, date]);
-  const [countInOpening, setCountInOpening] = useState(false);
-  useEffect(() => { setCountInOpening(false); }, [proposal]);
-  const month = proposal && countInOpening ? proposal : (derivedPeriod ?? periodKeyFromDate(date));
+  // FR-3502: el periodo donde cuenta un ingreso — null = el de su fecha. Sirve a las dos vistas del mismo
+  // dato: la propuesta del ciclo que abre (FR-2406) y el selector «Cuenta en».
+  const [chosen, setChosen] = useState<PeriodKey | null>(null);
+  // Cambiar la fecha conserva la elección mientras siga siendo igual o posterior al periodo de la fecha
+  // nueva (la misma regla que la edición, FR-3504); si quedó antes, vuelve a «su fecha».
+  useEffect(() => {
+    if (chosen !== null && (derivedPeriod === null || comparePeriods(chosen, derivedPeriod) <= 0)) setChosen(null);
+  }, [chosen, derivedPeriod]);
+  const month = (type === "income" ? chosen : null) ?? derivedPeriod ?? periodKeyFromDate(date);
   const outOfRange = cal.mode === "cycle" && (derivedPeriod === null || !periods.includes(month));
+  const countsIn = useMemo(
+    () => (type === "income" && derivedPeriod ? countsInOptions(cal, "income", date, periods) : []),
+    [cal, type, derivedPeriod, date, periods]
+  );
+  const closedChoice = type === "income" && isClosed(data.closure, month);
 
   // FR-1005: la guía de estado bajo el monto — el límite visible MIENTRAS se teclea (H1/H5).
   const isReserve = type === "transfer";
@@ -95,7 +109,7 @@ export function Register() {
     if (!movementTargetOk(nodes, { type, catId: sel.catId, subId: sel.subId })) setSel(null);
   }, [nodes, sel, type]);
 
-  const saveEnabled = !outOfRange && (isReserve
+  const saveEnabled = !outOfRange && !closedChoice && (isReserve
     ? amount > 0 && !!ends.from && !!ends.to && !overLimit
     : amount > 0);
 
@@ -103,6 +117,7 @@ export function Register() {
   function onChangeType(t: NodeType) {
     setType(t);
     setSel(null);
+    setChosen(null);
     setEnds({ from: null, to: null });
     setRuleError(null);
   }
@@ -115,9 +130,8 @@ export function Register() {
     setDate(nowForInput());
     setShowErrors(false);
     setRuleError(null);
-    // BG-071: la propuesta no cambia tras guardar (misma fecha, mismo tipo), así que el efecto que
-    // reinicia la opción no se dispara; el siguiente ingreso nacería contado en el ciclo que abre.
-    setCountInOpening(false);
+    // BG-071: tras guardar, el siguiente ingreso vuelve a contar en el periodo de su fecha.
+    setChosen(null);
   }
 
   function saveReserve() {
@@ -214,45 +228,30 @@ export function Register() {
       )}
 
       <DateTimeField value={date} onChange={setDate} />
+      {/* La línea del ciclo se conserva también para un ingreso: dice dónde cuenta, y la usan las pruebas
+          vigentes de ciclos. «Cuenta en», debajo, es lo que permite cambiarlo (FR-3502). */}
       {cal.mode === "cycle" && (
         <p data-testid="register-cycle" className={outOfRange ? "caption text-(--alert-strong)" : "caption text-fg-secondary"}>
           {outOfRange ? "Fuera del rango de tu presupuesto" : <><span className="text-fg-muted">Ciclo</span> · {cycleLabel(cal, month).replace(/ \d{4}$/, "")} · {cal.rangeLabel(month)}</>}
         </p>
       )}
       {proposal && !outOfRange && (
-        <div data-testid="opening-proposal" className="flex flex-col gap-2 rounded-(--radius-sm) border border-border-strong p-3">
-          <p className="caption flex items-start gap-2 text-fg-secondary">
-            <Info size={14} data-icon="info" className="mt-0.5 shrink-0" aria-hidden />
-            <span>Este ingreso cae {proposalDays(cal, date, proposal)} antes de tu día de pago ({anchorDayOf(cal)}). ¿Es el salario que abre {periodMonthLabel(monthOf(proposal))}?</span>
-          </p>
-          <div role="radiogroup" aria-label="Ciclo del ingreso" className="flex flex-col gap-1 sm:inline-flex sm:flex-row sm:overflow-hidden sm:rounded-(--radius-sm) sm:border sm:border-border">
-            <button type="button" role="radio" aria-checked={!countInOpening} data-testid="proposal-keep" onClick={() => setCountInOpening(false)}
-              className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${!countInOpening ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
-              Mantener en {periodMonthLabel(monthOf(derivedPeriod ?? month))}
-            </button>
-            <button type="button" role="radio" aria-checked={countInOpening} data-testid="proposal-accept" onClick={() => setCountInOpening(true)}
-              className={`h-(--control-md) rounded-(--radius-sm) border border-border px-3 label sm:rounded-none sm:border-0 ${countInOpening ? "bg-card-hover text-fg" : "text-fg-secondary"}`}>
-              Contar en {periodMonthLabel(monthOf(proposal))} · {cal.rangeLabel(proposal)}
-            </button>
-          </div>
-        </div>
+        <OpeningCycleChoice cal={cal} date={date} proposal={proposal} datePeriod={derivedPeriod ?? month}
+          value={month === proposal ? true : month === derivedPeriod ? false : null} onChange={(v) => setChosen(v ? proposal : null)} />
+      )}
+      {type === "income" && (
+        <CountsInSelect cal={cal} options={countsIn} value={month} datePeriod={derivedPeriod ?? month} date={date}
+          isClosed={(p) => isClosed(data.closure, p)} onChange={(p) => setChosen(p === derivedPeriod ? null : p)}
+          disabled={outOfRange || countsIn.length === 0} testIdPrefix="register-" />
+      )}
+      {closedChoice && !outOfRange && (
+        <p data-testid="register-closed-warning" role="alert" className="caption" style={{ color: "var(--error)" }}>
+          {periodLabel(month)} está cerrado. Para cambiar sus movimientos, reábrelo desde el cierre de mes.
+        </p>
       )}
       <NoteField value={note} onChange={setNote} />
 
       <SaveButton type={type} disabled={!saveEnabled || confirm !== null} onClick={onSave} />
     </div>
   );
-}
-
-/** «1 día» / «3 días» entre la fecha del ingreso y el inicio del ciclo propuesto (FR-2406). */
-function proposalDays(cal: ReturnType<typeof useCalendar>, iso: string, proposal: string): string {
-  const start = cal.rangeOf(proposal)?.start;
-  if (!start) return "";
-  const n = Math.round((Date.parse(`${start}T00:00:00Z`) - Date.parse(`${iso.slice(0, 10)}T00:00:00Z`)) / 86_400_000);
-  return `${n} ${n === 1 ? "día" : "días"}`;
-}
-/** El día de pago vigente, para el texto de la propuesta. */
-function anchorDayOf(cal: ReturnType<typeof useCalendar>): number | string {
-  const vs = cal.config.versions.filter((v) => v.mode === "cycle");
-  return vs[vs.length - 1]?.anchorDay ?? "";
 }

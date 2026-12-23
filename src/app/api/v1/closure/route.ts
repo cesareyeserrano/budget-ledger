@@ -34,7 +34,7 @@ function unbalanced(period: string, cells: { nodeId: string; name: string }[]): 
 }
 
 const postHandler = withApi<ClosurePostBody>(
-  { auth: "required", schema: closurePostSchema, mutation: true },
+  { auth: "required", schema: closurePostSchema, mutation: true, gate: "write" },
   async ({ userId, body, req }) => {
     // El reloj entra por el BORDE (ADR-02): el dominio no lo lee, se le pasa.
     // Feature ciclos (FR-2409, FLAG-2): «hoy» lo decide el servidor en LEDGER_TZ; el periodo en curso
@@ -51,7 +51,7 @@ const postHandler = withApi<ClosurePostBody>(
 );
 
 const deleteHandler = withApi<ClosurePostBody>(
-  { auth: "required", schema: closurePostSchema, mutation: true },
+  { auth: "required", schema: closurePostSchema, mutation: true, gate: "write" },
   async ({ userId, body }) => {
     const res = await reopenMonthFor(userId, body.baseRevision);
     if (!res.ok && "conflict" in res) {

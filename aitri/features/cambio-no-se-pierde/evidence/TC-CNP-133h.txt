@@ -1,0 +1,12 @@
+TC-CNP-133h — Escenario estricto mover-navegar-borrar-navegar, 60 veces con 2 workers
+Fecha: 22-dic-2026 (hora local, UTC-5). Rama develop, commit cf9f0fc.
+Comando: npx playwright test tests/e2e/cambio-no-se-pierde.spec.ts -g TC-CNP-066h --repeat-each=60 --workers=2 --retries=0 (puerto y namespace propios)
+
+--- Playwright ---
+  60 passed (1.7m)
+exit 0
+--- servidor ---
+PUT /api/v1/ledger 200: 240
+PUT /api/v1/ledger 409: 120
+PUT /api/v1/ledger 500: 0
+closure 409: 0

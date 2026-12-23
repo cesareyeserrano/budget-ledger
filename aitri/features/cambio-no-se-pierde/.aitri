@@ -1,0 +1,397 @@
+{
+  "currentPhase": 5,
+  "approvedPhases": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "completedPhases": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "projectName": "cambio-no-se-pierde",
+  "createdAt": "2026-12-22T21:24:21.000Z",
+  "artifactsDir": "spec",
+  "updatedAt": "2026-12-23T12:09:03.958Z",
+  "driftPhases": [],
+  "events": [
+    {
+      "at": "2026-12-22T22:08:43.533Z",
+      "event": "approved",
+      "phase": 1,
+      "ideaArchived": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:16:04.784Z",
+      "event": "approved",
+      "phase": 1,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:25:34.458Z",
+      "event": "approved",
+      "phase": 1,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:25:34.566Z",
+      "event": "approved",
+      "phase": 2,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:25:57.029Z",
+      "event": "approved",
+      "phase": 1,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:26:03.684Z",
+      "event": "approved",
+      "phase": 2,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:29:20.359Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-22T22:29:31.293Z",
+      "event": "approved",
+      "phase": 3,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-22T22:29:31.349Z",
+      "event": "started",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-23T02:04:59.387Z",
+      "event": "completed",
+      "phase": 1
+    },
+    {
+      "at": "2026-12-23T02:05:05.163Z",
+      "event": "approved",
+      "phase": 1,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:05:11.973Z",
+      "event": "started",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-23T02:06:41.238Z",
+      "event": "completed",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-23T02:06:49.840Z",
+      "event": "approved",
+      "phase": 2,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:06:49.898Z",
+      "event": "started",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-23T02:07:29.991Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-23T02:07:36.800Z",
+      "event": "approved",
+      "phase": 3,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:07:36.855Z",
+      "event": "started",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-23T02:16:44.971Z",
+      "event": "completed",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-23T02:16:45.108Z",
+      "event": "approved",
+      "phase": 2,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:16:45.209Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-23T02:16:45.306Z",
+      "event": "approved",
+      "phase": 3,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:38:55.373Z",
+      "event": "completed",
+      "phase": 2
+    },
+    {
+      "at": "2026-12-23T02:38:55.518Z",
+      "event": "approved",
+      "phase": 2,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:38:55.633Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-23T02:38:55.736Z",
+      "event": "approved",
+      "phase": 3,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T02:38:55.800Z",
+      "event": "started",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-23T04:01:18.232Z",
+      "event": "completed",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-23T04:01:33.957Z",
+      "event": "approved",
+      "phase": 4,
+      "rootBaselineHeld": 35,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T04:20:59.575Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 35,
+      "manual": 4
+    },
+    {
+      "at": "2026-12-23T04:46:01.152Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 4
+    },
+    {
+      "at": "2026-12-23T04:51:58.230Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 75,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-23T04:52:05.874Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 79,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-23T12:08:02.710Z",
+      "event": "started",
+      "phase": 5
+    },
+    {
+      "at": "2026-12-23T12:08:56.942Z",
+      "event": "completed",
+      "phase": 5
+    },
+    {
+      "at": "2026-12-23T12:09:03.935Z",
+      "event": "approved",
+      "phase": 5,
+      "version": "0.0.1-beta",
+      "version_source": "manifest",
+      "interactive": false,
+      "agent": "claude"
+    }
+  ],
+  "cascadedPhases": [],
+  "artifactHashes": {
+    "1": "d15fd4ea5bcfa850d9f82950ed7e347ff54759a796de08cf409101b8e804500e",
+    "2": "1a8a5e3f24559039729a35a555442321ae3c063cb823768366a5d870c20b775b",
+    "3": "96d4d6c8aa7d872f17fea3c93ac92472c64aa7112d41acb98cd51f19ab4af39c",
+    "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb",
+    "5": "53f8c523a0753743058a2c422dd5875e81a74d0480975e58fde3bf905c71140a"
+  },
+  "lastApprovedHashes": {
+    "1": "d15fd4ea5bcfa850d9f82950ed7e347ff54759a796de08cf409101b8e804500e",
+    "2": "1a8a5e3f24559039729a35a555442321ae3c063cb823768366a5d870c20b775b",
+    "3": "96d4d6c8aa7d872f17fea3c93ac92472c64aa7112d41acb98cd51f19ab4af39c",
+    "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb",
+    "5": "53f8c523a0753743058a2c422dd5875e81a74d0480975e58fde3bf905c71140a"
+  },
+  "verifyPassed": true,
+  "driftReapprovals": [
+    {
+      "phase": 1,
+      "at": "2026-12-23T02:05:05.163Z",
+      "via": "complete"
+    },
+    {
+      "phase": 2,
+      "at": "2026-12-23T02:38:55.518Z",
+      "via": "complete"
+    },
+    {
+      "phase": 3,
+      "at": "2026-12-23T02:38:55.736Z",
+      "via": "complete"
+    }
+  ],
+  "frSnapshots": {
+    "2": [
+      "FR-3601",
+      "FR-3602",
+      "FR-3603",
+      "FR-3604",
+      "FR-3605",
+      "FR-3606",
+      "FR-3607"
+    ],
+    "3": [
+      "FR-3601",
+      "FR-3602",
+      "FR-3603",
+      "FR-3604",
+      "FR-3605",
+      "FR-3606",
+      "FR-3607"
+    ],
+    "4": [
+      "FR-3601",
+      "FR-3602",
+      "FR-3603",
+      "FR-3604",
+      "FR-3605",
+      "FR-3606",
+      "FR-3607"
+    ],
+    "5": [
+      "FR-3601",
+      "FR-3602",
+      "FR-3603",
+      "FR-3604",
+      "FR-3605",
+      "FR-3606",
+      "FR-3607"
+    ]
+  },
+  "frContentSnapshots": {
+    "2": {
+      "FR-3601": "ef543789bf80f700",
+      "FR-3602": "9da19e16f548f59e",
+      "FR-3603": "ee0e070c0becf601",
+      "FR-3604": "7ebfeaa59ded23d7",
+      "FR-3605": "4787884a03949acb",
+      "FR-3606": "52ae44ee3aab38cc",
+      "FR-3607": "f48c14f73b59b49c"
+    },
+    "3": {
+      "FR-3601": "ef543789bf80f700",
+      "FR-3602": "9da19e16f548f59e",
+      "FR-3603": "ee0e070c0becf601",
+      "FR-3604": "7ebfeaa59ded23d7",
+      "FR-3605": "4787884a03949acb",
+      "FR-3606": "52ae44ee3aab38cc",
+      "FR-3607": "f48c14f73b59b49c"
+    },
+    "4": {
+      "FR-3601": "ef543789bf80f700",
+      "FR-3602": "9da19e16f548f59e",
+      "FR-3603": "ee0e070c0becf601",
+      "FR-3604": "7ebfeaa59ded23d7",
+      "FR-3605": "4787884a03949acb",
+      "FR-3606": "52ae44ee3aab38cc",
+      "FR-3607": "f48c14f73b59b49c"
+    },
+    "5": {
+      "FR-3601": "ef543789bf80f700",
+      "FR-3602": "9da19e16f548f59e",
+      "FR-3603": "ee0e070c0becf601",
+      "FR-3604": "7ebfeaa59ded23d7",
+      "FR-3605": "4787884a03949acb",
+      "FR-3606": "52ae44ee3aab38cc",
+      "FR-3607": "f48c14f73b59b49c"
+    }
+  },
+  "verifyResultsHash": "9194ec60e692f08403480097c5b2c30b88a296a49c4bca710338d332b64cf72e",
+  "verifyRanAt": "2026-12-23T04:46:01.104Z",
+  "verifyRanRef": "cf9f0fc79561005a485ff2da47849288f0605666",
+  "verifyRanDirty": false,
+  "lastVerifyRun": {
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0,
+    "manual": 4,
+    "at": "2026-12-23T04:46:01.104Z"
+  },
+  "verifySummary": {
+    "total": 79,
+    "passed": 79,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_e2e": 0,
+    "skipped_no_marker": 0,
+    "manual": 0,
+    "manual_verified": 4
+  },
+  "releaseHistory": [
+    {
+      "version": "0.0.1-beta",
+      "version_source": "manifest",
+      "at": "2026-12-23T12:09:03.934Z"
+    }
+  ]
+}

@@ -36,7 +36,9 @@ export class SyncClient {
   constructor(
     private readonly onRevision: (revision: number) => void,
     private readonly baseUrl: string = "",
-    private readonly onResyncNeeded: () => void = () => {}
+    private readonly onResyncNeeded: () => void = () => {},
+    /** Feature cambio-no-se-pierde (FR-3605): la revisión vigente que el servidor dice al conectar. */
+    private readonly onHello: (revision: number) => void = () => {}
   ) {}
 
   /** Abre el stream SSE. No-op si EventSource no está disponible (SSR). */
@@ -55,6 +57,14 @@ export class SyncClient {
         this.onRevision(data.revision);
       } catch {
         // Evento malformado: ignorar; el próximo write o una recarga re-sincronizan (FR-510).
+      }
+    });
+    es.addEventListener("hello", (ev: MessageEvent) => {
+      try {
+        const data = JSON.parse(ev.data) as { revision: number };
+        if (typeof data.revision === "number") this.onHello(data.revision);
+      } catch {
+        // Saludo malformado: se ignora; el evento `revision` y el reintento del guardado siguen ahí.
       }
     });
     es.addEventListener("open", () => {

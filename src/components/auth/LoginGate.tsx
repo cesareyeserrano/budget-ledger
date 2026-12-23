@@ -33,6 +33,7 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
   const [showReset, setShowReset] = useState(false);
   const hydrate = useLedgerStore((s) => s.hydrate);
   const resync = useLedgerStore((s) => s.resync);
+  const revisionVista = useLedgerStore((s) => s.revisionVista);
   const sessionExpired = useLedgerStore((s) => s.sessionExpired);
   const loadFailed = useLedgerStore((s) => s.loadFailed);
   const syncRef = useRef<SyncClient | null>(null);
@@ -62,7 +63,8 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
     // Esta es la ÚNICA entrada de hidratación de la app (ADR-06).
     void hydrate();
     // El tercer argumento es la puesta al día tras una reconexión del stream (BG-081 (h)).
-    const client = new SyncClient(() => void resync(), "", () => void resync(true));
+    // El cuarto es el saludo del stream con la revisión vigente (feature cambio-no-se-pierde, FR-3605).
+    const client = new SyncClient(() => void resync(), "", () => void resync(true), revisionVista);
     client.start();
     syncRef.current = client;
     return () => {
@@ -72,7 +74,7 @@ export function LoginGate({ children }: { children: React.ReactNode }) {
     // `sessionExpired` es dependencia a propósito: al caducar corta el stream SSE (la limpieza del
     // efecto), y al cerrarse el episodio tras un login válido vuelve a hidratar aunque el userId
     // sea el mismo — que es el caso normal, porque el usuario reentra a su propia cuenta.
-  }, [userId, sessionExpired, hydrate, resync]);
+  }, [userId, sessionExpired, hydrate, resync, revisionVista]);
 
   if (isPending && !resuelta) return <AuthPending />;
   // La sesión caducada tiene prioridad sobre el `session` cacheado: `useSession` no se entera de que

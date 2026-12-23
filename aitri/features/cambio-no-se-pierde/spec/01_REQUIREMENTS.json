@@ -1,0 +1,566 @@
+{
+  "project_name": "T-Ledger — cambio-no-se-pierde",
+  "project_summary": "Hoy, cuando el servidor rechaza un guardado porque la página iba atrasada (revisión vieja, 409), la app converge al servidor y descarta el cambio del usuario. Pasa entre dos dispositivos y también con una sola pestaña: si se recarga antes de que termine de guardarse el último cambio, la página nueva lee el libro un instante antes y el siguiente cambio se pierde. Esta feature hace que la app se ponga al día y vuelva a aplicar sola el cambio rechazado, conservando lo que escribió la otra sesión. North Star (criterio de aceptación): un cambio rechazado por revisión vieja que todavía se puede aplicar queda guardado sin que el usuario haga nada — 0 cambios perdidos en el escenario recargar-y-editar. JTBD: «cuando cambio algo en mi presupuesto, quiero que quede guardado aunque haya recargado o tenga la app abierta en otro lado, para no tener que revisar si se guardó». Guardrail: nada se pisa en silencio — el servidor sigue rechazando con 409 toda escritura con revisión vieja, y la reaplicación nunca borra lo que escribió otra sesión. Añadido el 22-dic-2026: además, un guardado que ya salió de la página no se pierde porque la página se recargue o se cierre un instante después (FR-3607).",
+  "functional_requirements": [
+    {
+      "id": "FR-3601",
+      "title": "Un cambio rechazado por revisión vieja se vuelve a aplicar solo",
+      "description": "Cuando el servidor rechaza con 409 el guardado de un cambio del libro (crear, renombrar, mover, borrar, cambiar ícono, editar presupuesto o ejecutado, registrar, editar o borrar un movimiento u operación de bolsillo), el sistema trae el estado vigente del servidor, vuelve a aplicar sobre él el cambio rechazado y guarda el resultado, sin intervención del usuario. Si había varios cambios sin guardar, los reaplica todos en el orden en que se hicieron. Cuando la reaplicación se guarda, no se muestra el aviso de conflicto. Sustituye, para los cambios reaplicables, la regla «409 → re-hidratar + aviso» de ADR-06 (backend).",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Con una página cuya revisión quedó vieja porque se recargó mientras el guardado de «mover Mercado a Ocio» seguía en vuelo, borrar la categoría Prueba deja en el servidor Prueba borrada y Mercado dentro de Ocio (happy)",
+        "Tras esa reaplicación la pantalla muestra el estado del servidor más el cambio del usuario y no aparece el aviso de conflicto (happy)",
+        "Con tres cambios hechos seguidos desde una página atrasada (renombrar, cambiar ícono, mover), los tres quedan en el servidor y en ese orden de aplicación (edge)",
+        "Si el reintento vuelve a recibir 409 porque una tercera escritura entró en medio, el sistema repite el ciclo; tras 3 reintentos rechazados deja de insistir, descarta el cambio y muestra el aviso de conflicto: nunca reintenta sin fin (negativo)",
+        "Si el reintento falla por red, el cambio sigue en pantalla y se muestra el aviso de «no se pudo guardar» vigente, no el de conflicto (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3602",
+      "title": "La reaplicación conserva lo que escribió la otra sesión",
+      "description": "Cuando el sistema reaplica un cambio tras un 409, parte del estado que devolvió el servidor: todo lo que la otra sesión escribió (otra pestaña, otro dispositivo o la página anterior del mismo usuario) se conserva, y solo se modifica lo que el cambio del usuario toca. Si las dos sesiones cambiaron el mismo dato, queda el valor del cambio que llegó último.",
+      "priority": "MUST",
+      "type": "persistence",
+      "acceptance_criteria": [
+        "Con dos sesiones de la misma cuenta en la misma revisión, la sesión A renombra Mercado a Súper y la sesión B, sin haberse puesto al día, cambia el presupuesto de Arriendo a 1.000.000: el servidor termina con Mercado renombrada a Súper y Arriendo en 1.000.000 (happy)",
+        "Con la sesión A registrando un movimiento de 50.000 en Mercado y la sesión B, atrasada, registrando otro de 30.000 en Mercado, el servidor termina con los dos movimientos y el ejecutado de la celda en 80.000 (edge)",
+        "Con las dos sesiones cambiando el presupuesto de la misma celda (A a 500.000, luego B atrasada a 700.000), el servidor termina en 700.000 y ningún otro dato cambia (edge)",
+        "Tras cualquier reaplicación, ningún nodo, movimiento ni valor que la otra sesión escribió y que el cambio del usuario no toca desaparece o vuelve a su valor anterior (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3603",
+      "title": "Un cambio que ya no se puede aplicar se descarta y se avisa",
+      "description": "Cuando el sistema intenta reaplicar un cambio y este ya no es aplicable sobre el estado vigente (el elemento que tocaba ya no existe, o el cambio dejaría de cumplir una regla del dominio), el sistema no lo guarda, deja en pantalla el estado del servidor y muestra el aviso de conflicto vigente. Es el comportamiento de hoy, limitado a este caso. Decisión del dueño (22-dic-2026): descartar y avisar.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Con la sesión A habiendo borrado Mercado, la sesión B, atrasada, renombra Mercado a Súper: el servidor sigue sin Mercado, la pantalla de B muestra el estado del servidor y aparece el aviso de conflicto (happy)",
+        "Con dos cambios pendientes en B, uno aplicable (cambiar el presupuesto de Arriendo) y otro no (renombrar la Mercado ya borrada), el primero queda guardado, el segundo se descarta y el aviso aparece una vez (edge)",
+        "Un cambio descartado nunca vuelve a crear el elemento que la otra sesión borró (negativo)",
+        "Si el servidor rechaza la reaplicación con un rechazo definitivo (mes cerrado, celda descuadrada, fecha fuera de periodo, regla de dominio), se muestra el aviso propio de ese rechazo y no se reintenta (negativo)",
+        "Un cambio cuyo guardado falló por red, de modo que no se sabe si entró, nunca se aplica dos veces: si al ponerse al día el servidor ya tiene exactamente ese cambio, se da por guardado sin aviso; si no se puede saber, se descarta y aparece el aviso de conflicto (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3604",
+      "title": "Cerrar o reabrir el mes desde una página atrasada se reintenta solo",
+      "description": "Cuando el servidor rechaza con 409 un cierre o una reapertura de mes porque la página iba atrasada, el sistema se pone al día y, si el mes que el usuario confirmó sigue siendo el que corresponde cerrar (o reabrir) en el estado vigente, reintenta la operación sin intervención del usuario. Si la frontera del cierre cambió mientras tanto, no reintenta y lo dice.",
+      "priority": "MUST",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Con una página que quedó atrasada por recargar mientras se guardaba un cambio, confirmar «Cerrar Julio 2026» deja Julio 2026 cerrado en el servidor y la pantalla ofrece «Reabrir Julio 2026» (happy)",
+        "Con una página atrasada y Julio 2026 cerrado, confirmar la reapertura deja Julio 2026 reabierto en el servidor (edge)",
+        "Si mientras tanto otra sesión ya cerró Julio 2026, confirmar «Cerrar Julio 2026» desde la página atrasada NO cierra Agosto 2026: la frontera queda en Julio 2026, la pantalla se pone al día y un aviso dice que el mes ya estaba cerrado (negativo)",
+        "Si el reintento vuelve a recibir 409, se repite hasta 3 veces; después se deja de insistir y se muestra el aviso de conflicto (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3605",
+      "title": "Una página que cargó atrasada se pone al día sola",
+      "description": "Cuando una página termina de cargar con una revisión anterior a la vigente en el servidor (porque una escritura de la misma cuenta entró mientras cargaba), el sistema lo detecta y trae el estado vigente sin que el usuario edite ni recargue. Reduce la frecuencia con que hacen falta FR-3601 y FR-3604; no los sustituye. Propuesto por el agente y confirmado por el dueño el 22-dic-2026.",
+      "priority": "SHOULD",
+      "type": "logic",
+      "acceptance_criteria": [
+        "Con una página que cargó la revisión N mientras el servidor ya iba en N+1, la pantalla muestra el estado de N+1 en 5 s o menos sin ninguna acción del usuario",
+        "Una página que cargó ya al día no vuelve a pedir el libro por este motivo: 0 lecturas adicionales del libro",
+        "Si el usuario edita antes de que la página se ponga al día, el cambio se guarda por la vía de FR-3601 y no se pierde"
+      ]
+    },
+    {
+      "id": "FR-3606",
+      "title": "Una lectura del libro espera al guardado en curso de la misma cuenta",
+      "description": "Cuando llega al servidor una lectura del libro (GET /api/v1/ledger) mientras un guardado o un cierre de la misma cuenta está en curso, el sistema responde la lectura con el estado posterior a esa escritura, no con el anterior. Así una página que se recarga mientras su último cambio se guarda arranca al día. Añadido el 22-dic-2026 por un hallazgo del diseño: reaplicar tras el 409 (FR-3601) no alcanza si la página se vuelve a recargar a mitad de la reaplicación; un prototipo desechable con solo esta regla dio 40 de 40 en TC-GMV-124f sin modificarla. El dueño autorizó avanzar («aprueba todo y avanza»); este FR no lo vio antes de escribirse.",
+      "priority": "MUST",
+      "type": "persistence",
+      "acceptance_criteria": [
+        "Con un PUT /api/v1/ledger de la cuenta en curso que deja el libro en la revisión N+1, un GET /api/v1/ledger de la misma cuenta que llega antes de que ese PUT termine responde la revisión N+1 y su estado (happy)",
+        "Sin ninguna escritura en curso, el GET responde sin esperar: su tiempo de respuesta no cambia respecto al actual (happy)",
+        "Si la escritura en curso termina rechazada (409 o 422) o falla, el GET responde el estado vigente, que es el anterior, sin error (edge)",
+        "La espera tiene tope: si la escritura en curso no termina en 5 s, el GET responde el estado que haya en ese momento en vez de quedarse colgado (negativo)",
+        "Una escritura en curso de OTRA cuenta no hace esperar la lectura (negativo)"
+      ]
+    },
+    {
+      "id": "FR-3607",
+      "title": "Un guardado que ya salió sobrevive a la recarga o al cierre de la página",
+      "description": "Cuando el usuario hace un cambio y la página se recarga, navega o se cierra antes de que el guardado de ese cambio termine de llegar al servidor, el navegador termina de enviarlo igual y el cambio queda guardado. El navegador solo da esa garantía a envíos de hasta 64 KB, así que la app comprime el cuerpo del guardado antes de enviarlo y el servidor lo acepta comprimido; un guardado que aun comprimido pase de ese tope se envía como hoy, sin la garantía y sin fallar por ello. Decisión del dueño (22-dic-2026): «que el guardado sobreviva a la recarga» y «comprimir el guardado». Nace de un hallazgo de la construcción: sin esto, una recarga 2-3 ms después del clic corta el envío y el cambio se pierde sin ningún 409 (2 de 60 corridas); un prototipo desechable dio 120 de 120.",
+      "priority": "MUST",
+      "type": "persistence",
+      "acceptance_criteria": [
+        "Mover Mercado a Ocio y recargar la página inmediatamente, sin esperar a que el guardado termine, deja Mercado dentro de Ocio en el servidor (happy)",
+        "Mover Mercado a Ocio, navegar de inmediato, borrar Prueba y volver a navegar de inmediato deja en el servidor los dos cambios; repetido 60 veces con 2 workers y 0 reintentos, las 60 dejan los dos cambios (happy)",
+        "Un guardado cuyo cuerpo sin comprimir pesa 200 KB sale comprimido, pesa 64 KB o menos en el envío y queda guardado en el servidor con el mismo contenido que se envió (edge)",
+        "Un guardado que aun comprimido pesa más de 64 KB se envía sin la garantía de sobrevivir a la recarga y queda guardado con normalidad cuando la página sigue abierta: nunca falla por su tamaño (edge)",
+        "Un guardado sin comprimir, como los que envían hoy los clientes existentes, sigue siendo aceptado por el servidor (edge)",
+        "Un cuerpo comprimido corrupto recibe un rechazo 400 y no cambia el libro ni su revisión (negativo)",
+        "Un cuerpo comprimido que al descomprimirse supera el tamaño máximo que el servidor ya admite para un guardado se rechaza con 413 sin descomprimirlo entero y no cambia el libro (negativo)",
+        "Si el mismo guardado llega dos veces al servidor, el segundo recibe 409 y el cambio queda aplicado una sola vez (negativo)"
+      ]
+    }
+  ],
+  "user_personas": [
+    {
+      "role": "Dueño de la cuenta (Cesar)",
+      "tech_level": "high",
+      "goal": "Llevar su presupuesto desde el teléfono y el computador, a veces con los dos abiertos, sin revisar si cada cambio quedó guardado.",
+      "pain_point": "Un cambio hecho justo después de recargar, o con la app abierta en otro dispositivo, se descarta; hay que notarlo y repetirlo a mano."
+    }
+  ],
+  "user_stories": [
+    {
+      "id": "US-3601",
+      "requirement_id": "FR-3601",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que un cambio hecho desde una página que iba atrasada se guarde igual",
+      "so_that": "recargar la página no me cueste el siguiente cambio",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3601a",
+          "given": "la categoría Mercado movida a Ocio y la página recargada antes de que ese guardado termine, de modo que la página nueva cargó la revisión anterior",
+          "when": "borro la categoría Prueba y confirmo",
+          "then": "el servidor tiene Prueba borrada y Mercado dentro de Ocio, y no aparece el aviso de conflicto"
+        },
+        {
+          "id": "AC-3601b",
+          "given": "una página atrasada una revisión respecto al servidor",
+          "when": "renombro Mercado a Súper, le pongo el ícono pizza y la muevo a Ocio, sin esperar entre un cambio y otro",
+          "then": "el servidor tiene Súper con ícono pizza dentro de Ocio"
+        },
+        {
+          "id": "AC-3601c",
+          "given": "una página atrasada y un servidor que responde 409 a cada reintento",
+          "when": "cambio el presupuesto de Arriendo",
+          "then": "tras 3 reintentos rechazados la app deja de insistir, muestra el aviso de conflicto y la pantalla queda con el estado del servidor"
+        },
+        {
+          "id": "AC-3601d",
+          "given": "una página atrasada y la red caída en el momento del reintento",
+          "when": "cambio el presupuesto de Arriendo a 1.000.000",
+          "then": "la pantalla conserva 1.000.000 y muestra el aviso de que no se pudo guardar, no el de conflicto"
+        }
+      ]
+    },
+    {
+      "id": "US-3602",
+      "requirement_id": "FR-3602",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que lo que cambié en el otro dispositivo siga ahí cuando este guarde",
+      "so_that": "tener la app abierta en dos lados no me haga perder cambios de ninguno",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3602a",
+          "given": "las sesiones A y B de la misma cuenta en la misma revisión, y A renombra Mercado a Súper",
+          "when": "B, sin haberse puesto al día, cambia el presupuesto de Arriendo a 1.000.000",
+          "then": "el servidor tiene Mercado renombrada a Súper y Arriendo en 1.000.000"
+        },
+        {
+          "id": "AC-3602b",
+          "given": "A registra un movimiento de 50.000 en Mercado",
+          "when": "B, atrasada, registra un movimiento de 30.000 en Mercado",
+          "then": "el servidor tiene los dos movimientos y el ejecutado de la celda es 80.000"
+        },
+        {
+          "id": "AC-3602c",
+          "given": "A cambia el presupuesto de una celda a 500.000",
+          "when": "B, atrasada, cambia el presupuesto de la misma celda a 700.000",
+          "then": "el servidor queda en 700.000 y el resto del libro es idéntico al que dejó A"
+        },
+        {
+          "id": "AC-3602d",
+          "given": "A crea el grupo Hogar",
+          "when": "B, atrasada, borra la categoría Prueba",
+          "then": "el servidor conserva Hogar: la reaplicación no lo elimina"
+        }
+      ]
+    },
+    {
+      "id": "US-3603",
+      "requirement_id": "FR-3603",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que la app me diga cuando un cambio ya no se pudo aplicar",
+      "so_that": "no dé por guardado algo que no quedó",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3603a",
+          "given": "A borró la categoría Mercado",
+          "when": "B, atrasada, renombra Mercado a Súper",
+          "then": "el servidor sigue sin Mercado, la pantalla de B muestra el estado del servidor y aparece el aviso de conflicto"
+        },
+        {
+          "id": "AC-3603b",
+          "given": "A borró Mercado y B, atrasada, tiene dos cambios pendientes: presupuesto de Arriendo a 1.000.000 y renombrar Mercado",
+          "when": "B guarda",
+          "then": "Arriendo queda en 1.000.000 en el servidor, el renombre se descarta y el aviso de conflicto aparece una vez"
+        },
+        {
+          "id": "AC-3603c",
+          "given": "A cerró Julio 2026",
+          "when": "B, atrasada, cambia el ejecutado de una celda de Julio 2026",
+          "then": "el cambio no se guarda, no se reintenta y aparece el aviso de mes cerrado vigente"
+        },
+        {
+          "id": "AC-3603d",
+          "given": "registré un movimiento de 50.000 en Mercado, el guardado entró en el servidor pero su respuesta se perdió, y nadie más escribió",
+          "when": "hago otro cambio y la app se pone al día",
+          "then": "el servidor tiene un solo movimiento de 50.000 en Mercado (no dos) y no aparece el aviso de conflicto"
+        },
+        {
+          "id": "AC-3603e",
+          "given": "el mismo guardado de respuesta perdida, y además otra sesión escribió después",
+          "when": "hago otro cambio y la app se pone al día",
+          "then": "el movimiento de 50.000 no se vuelve a aplicar, el cambio nuevo sí se guarda y aparece el aviso de conflicto"
+        }
+      ]
+    },
+    {
+      "id": "US-3604",
+      "requirement_id": "FR-3604",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que cerrar o reabrir el mes funcione aunque la página fuera atrasada",
+      "so_that": "no tenga que recargar y repetir el cierre",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3604a",
+          "given": "una página atrasada una revisión, con Julio 2026 como mes por cerrar",
+          "when": "confirmo «Cerrar Julio 2026»",
+          "then": "el servidor tiene la frontera del cierre en Julio 2026 y la pantalla ofrece «Reabrir Julio 2026»"
+        },
+        {
+          "id": "AC-3604b",
+          "given": "una página atrasada una revisión, con Julio 2026 cerrado",
+          "when": "confirmo la reapertura de Julio 2026",
+          "then": "el servidor tiene Julio 2026 reabierto"
+        },
+        {
+          "id": "AC-3604c",
+          "given": "otra sesión ya cerró Julio 2026 y esta página, atrasada, todavía ofrece cerrarlo",
+          "when": "confirmo «Cerrar Julio 2026»",
+          "then": "la frontera del cierre sigue en Julio 2026 (Agosto 2026 no se cierra), la pantalla se pone al día y un aviso dice que el mes ya estaba cerrado"
+        }
+      ]
+    },
+    {
+      "id": "US-3605",
+      "requirement_id": "FR-3605",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que una página recién cargada se ponga al día sola si quedó atrasada",
+      "so_that": "vea mis últimos cambios sin recargar otra vez",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3605a",
+          "given": "una página que cargó la revisión N cuando el servidor ya iba en N+1",
+          "when": "no hago nada durante 5 s",
+          "then": "la pantalla muestra el estado de la revisión N+1"
+        },
+        {
+          "id": "AC-3605b",
+          "given": "una página que cargó ya al día",
+          "when": "termina de cargar",
+          "then": "no hace ninguna lectura adicional del libro por este motivo"
+        }
+      ]
+    },
+    {
+      "id": "US-3606",
+      "requirement_id": "FR-3606",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que la página que recargo traiga también el cambio que se estaba guardando",
+      "so_that": "lo que edite después parta de mi versión más reciente",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3606a",
+          "given": "un guardado de mi cuenta en curso que lleva el libro de la revisión N a la N+1",
+          "when": "llega una lectura del libro de mi cuenta antes de que termine",
+          "then": "la lectura responde la revisión N+1"
+        },
+        {
+          "id": "AC-3606b",
+          "given": "un guardado de mi cuenta en curso que el servidor termina rechazando con 409",
+          "when": "llega una lectura del libro de mi cuenta antes de que termine",
+          "then": "la lectura responde 200 con la revisión vigente, sin error"
+        },
+        {
+          "id": "AC-3606c",
+          "given": "un guardado de mi cuenta que tarda más de 5 s",
+          "when": "llega una lectura del libro de mi cuenta",
+          "then": "la lectura responde a los 5 s como máximo con el estado que haya"
+        },
+        {
+          "id": "AC-3606d",
+          "given": "un guardado en curso de otra cuenta",
+          "when": "llega una lectura del libro de mi cuenta",
+          "then": "la lectura responde sin esperar"
+        }
+      ]
+    },
+    {
+      "id": "US-3607",
+      "requirement_id": "FR-3607",
+      "as_a": "Dueño de la cuenta (Cesar)",
+      "i_want": "que lo que acabo de cambiar quede guardado aunque recargue o cierre la app enseguida",
+      "so_that": "pueda registrar algo y cerrar sin esperar ni comprobar",
+      "acceptance_criteria": [
+        {
+          "id": "AC-3607a",
+          "given": "la categoría Mercado dentro de Comida",
+          "when": "la muevo a Ocio y recargo la página de inmediato, sin esperar",
+          "then": "el servidor tiene Mercado dentro de Ocio"
+        },
+        {
+          "id": "AC-3607b",
+          "given": "la misma página",
+          "when": "muevo Mercado a Ocio, navego de inmediato, borro Prueba y navego otra vez de inmediato",
+          "then": "el servidor tiene Mercado en Ocio y Prueba borrada, y no aparece el aviso de conflicto"
+        },
+        {
+          "id": "AC-3607c",
+          "given": "un libro cuyo guardado pesa 200 KB sin comprimir",
+          "when": "cambio un presupuesto",
+          "then": "el envío pesa 64 KB o menos y el servidor guarda exactamente el contenido enviado"
+        },
+        {
+          "id": "AC-3607d",
+          "given": "un libro cuyo guardado pesa más de 64 KB aun comprimido",
+          "when": "cambio un presupuesto y dejo la página abierta",
+          "then": "el cambio queda guardado y no aparece ningún aviso de error"
+        },
+        {
+          "id": "AC-3607e",
+          "given": "un guardado comprimido corrupto o que al descomprimirse supera el máximo admitido",
+          "when": "llega al servidor",
+          "then": "el servidor lo rechaza (400 o 413) y el libro y su revisión no cambian"
+        }
+      ]
+    }
+  ],
+  "non_functional_requirements": [
+    {
+      "id": "NFR-3601",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "El servidor sigue rechazando con 409 toda escritura del libro o del cierre cuya revisión base no es la vigente: nada se pisa en silencio (ADR-06 de backend).",
+      "acceptance_criteria": "Un PUT /api/v1/ledger y un POST /api/v1/closure con baseRevision anterior a la vigente siguen devolviendo 409 y no cambian la revisión ni el estado guardado; las pruebas vigentes de backend sobre el 409 siguen en verde sin tocarlas."
+    },
+    {
+      "id": "NFR-3602",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Un cambio hecho en otro dispositivo de la misma cuenta sigue apareciendo sin recargar en 5 s o menos, y nunca llega a otra cuenta (FR-511).",
+      "acceptance_criteria": "Las pruebas vigentes del sync en vivo siguen en verde sin tocarlas; con dos sesiones abiertas, un cambio en una aparece en la otra en 5 s o menos."
+    },
+    {
+      "id": "NFR-3603",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los rechazos definitivos del servidor (mes cerrado, celda descuadrada, fecha fuera de periodo, regla de dominio) siguen descartando el cambio y mostrando su aviso propio; no se reintentan.",
+      "acceptance_criteria": "Ante un 422 de cada uno de esos cuatro tipos, la app hace 0 reintentos de guardado, converge al servidor y muestra el mismo texto de aviso que hoy."
+    },
+    {
+      "id": "NFR-3604",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Un fallo de red o un 5xx al guardar sigue avisando sin bloquear y conserva en pantalla lo editado, que se guarda con el siguiente guardado que llegue (FR-1103).",
+      "acceptance_criteria": "Con la red caída al guardar, la pantalla conserva el cambio y muestra el aviso de red; al volver la red, el siguiente guardado lleva también ese cambio."
+    },
+    {
+      "id": "NFR-3605",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Ninguna operación de la app usa una ruta de escritura nueva: las escrituras del libro y del cierre siguen saliendo solo por PUT /api/v1/ledger, POST /api/v1/closure y DELETE /api/v1/closure. Aceptar el cuerpo comprimido en PUT /api/v1/ledger no es una ruta nueva.",
+      "acceptance_criteria": "TC-GMV-124f sigue en verde sin modificarse; durante una reaplicación las únicas peticiones que salen son GET y PUT /api/v1/ledger (o GET del libro y POST/DELETE /api/v1/closure)."
+    },
+    {
+      "id": "NFR-3606",
+      "category": "Regression",
+      "priority": "MUST",
+      "requirement": "Los guardados siguen saliendo de uno en uno y en orden: nunca hay dos escrituras del libro en vuelo desde la misma página, tampoco durante una reaplicación.",
+      "acceptance_criteria": "Con cinco cambios hechos seguidos, con y sin un 409 en medio, el servidor nunca recibe un PUT /api/v1/ledger de esa página antes de haber respondido el anterior."
+    },
+    {
+      "id": "NFR-3607",
+      "category": "Reliability",
+      "requirement": "El escenario recargar-y-editar deja de perder cambios: la prueba e2e vigente TC-GMV-124f, sin modificarse, deja de fallar de forma intermitente.",
+      "acceptance_criteria": "TC-GMV-124f ejecutada 40 veces seguidas con 2 workers y 0 reintentos da 40 de 40 en verde (línea base del 22-dic-2026: 3 de 12 y 2 de 12 en rojo). Se comprueba a mano y se guarda la salida como evidencia; no es una prueba que lance la suite. Además, el escenario estricto de FR-3607 (mover, navegar, borrar, navegar, comprobando los dos cambios en el servidor) ejecutado 60 veces con 2 workers y 0 reintentos da 60 de 60 (línea base: 58 de 60)."
+    },
+    {
+      "id": "NFR-3608",
+      "category": "Security",
+      "priority": "MUST",
+      "requirement": "Aceptar guardados comprimidos no abre una vía para agotar la memoria del servidor ni para saltarse sus controles: el cuerpo descomprimido pasa por los mismos límites de tamaño, la misma validación, la misma sesión y el mismo control de origen que un guardado sin comprimir. La reaplicación usa las mismas rutas con sesión, y una sesión caducada durante un reintento sigue llevando al login como hoy.",
+      "acceptance_criteria": "Un cuerpo comprimido de pocos KB que se expande por encima del tamaño máximo admitido para un guardado recibe 413 y el servidor deja de descomprimir al cruzar ese máximo; un cuerpo comprimido sin sesión recibe 401 y con origen no permitido recibe 403, igual que uno sin comprimir; un cuerpo comprimido con contenido que no pasa la validación recibe el mismo 400/422 que sin comprimir."
+    },
+    {
+      "id": "NFR-3609",
+      "category": "Observability",
+      "requirement": "No aplica nada nuevo: cada petición de una reaplicación (el 409, la lectura y el guardado) queda en la línea de log por petición que el servidor ya escribe.",
+      "acceptance_criteria": "Tras una reaplicación, el log del servidor contiene en orden PUT /api/v1/ledger 409, GET /api/v1/ledger 200 y PUT /api/v1/ledger 200."
+    },
+    {
+      "id": "NFR-3610",
+      "category": "CI/CD",
+      "requirement": "No aplica nada nuevo: el pipeline vigente ya corre la suite completa, e2e incluido, en cada PR a main; las pruebas de esta feature entran en esa misma suite.",
+      "acceptance_criteria": "Los archivos de prueba de la feature quedan dentro de las rutas que el runner y el e2e ya recogen, sin configuración nueva en los workflows."
+    }
+  ],
+  "no_go_zone": [
+    "Fusionar dos ediciones del mismo dato: si las dos sesiones cambiaron lo mismo, gana la que llega última; no hay pantalla de comparación ni de elección.",
+    "El cambio de modo de periodo y del mes de inicio en Configuración: ante un conflicto siguen pidiendo recargar y reintentar (decisión del dueño, 22-dic-2026: es raro y ya avisa con claridad).",
+    "Guardar con la app sin conexión o reintentar tras un fallo de red más allá de lo que ya existe.",
+    "Cambiar el modelo de escritura por snapshot completo o añadir rutas de escritura por operación.",
+    "Cambiar el contrato o el comportamiento del servidor ante una revisión vieja: sigue respondiendo 409.",
+    "Los rechazos definitivos (mes cerrado, celda descuadrada, fecha fuera de periodo, regla de dominio): no se reintentan.",
+    "Las escrituras del agente (rutas /api/agent/v1): no pasan por este cliente y no cambian.",
+    "Modificar la prueba TC-GMV-124f para que espere: el arreglo va en la app, no en la prueba (decisión del dueño, 22-dic-2026).",
+    "Garantizar que sobreviva a la recarga un guardado que aun comprimido pase de 64 KB: ese se envía como hoy.",
+    "Avisar o preguntar al salir de la página con un guardado en curso (el dueño eligió comprimir, sin aviso al salir, 22-dic-2026).",
+    "Comprimir las respuestas del servidor u otras rutas: solo el cuerpo de PUT /api/v1/ledger."
+  ],
+  "constraints": [
+    "Los guardados se envían de uno en uno; la reaplicación ocurre dentro de esa misma cola.",
+    "La reaplicación se limita a 3 reintentos por cambio rechazado.",
+    "Sin rutas de escritura nuevas.",
+    "La espera de una lectura por una escritura en curso tiene un tope de 5 s y es por cuenta.",
+    "El envío que el navegador garantiza tras descargar la página admite como máximo 64 KB de cuerpo; por encima se envía sin esa garantía.",
+    "El servidor sigue aceptando guardados sin comprimir."
+  ],
+  "technology_preferences": [
+    "El stack vigente: Next.js, store del cliente en src/state/store.ts, ServerRepository, SSE para el sync en vivo, Postgres."
+  ],
+  "idea_provenance": {
+    "problem": "confirmed",
+    "users": "confirmed",
+    "baseline": "confirmed",
+    "success_metric": "confirmed",
+    "no_go_zone": "assumed"
+  },
+  "idea_provenance_sources": {
+    "problem": "Investigación de TC-GMV-124f del 22-dic-2026 presentada al dueño; él pidió el error en una línea («si recargas la página antes de que termine de guardarse tu último cambio, el siguiente cambio que hagas se pierde») y respondió «arregla la app, la solución de fondo». Eligió en el chat cubrir también el caso de dos dispositivos.",
+    "users": "El dueño eligió en el chat cubrir «teléfono y computador» de la misma cuenta; los requisitos aprobados de la raíz y de backend definen una cuenta de un solo usuario.",
+    "baseline": "Medido el 22-dic-2026 y presentado al dueño: TC-GMV-124f falla 3 de 12 y 2 de 12 con dos workers, con un 409 en el log del servidor en cada corrida roja; ADR-06 de backend documenta el descarte actual.",
+    "success_metric": "Propuesto por el agente y confirmado por el dueño en el chat el 22-dic-2026: 40 de 40 corridas de TC-GMV-124f sin modificarla, y límite de 3 reintentos.",
+    "no_go_zone": "El dueño confirmó en el chat dejar fuera Configuración, no tocar la prueba, y vio sin objetar «guardar sin conexión» y «pantalla para elegir entre dos versiones» al aprobar; las exclusiones restantes las propuso el agente."
+  },
+  "idea_gaps": [
+    "no_go_zone: el dueño no vio expresamente tres exclusiones propuestas por el agente — no cambiar el modelo de escritura por snapshot, no cambiar el 409 del servidor, y dejar fuera las escrituras del agente (/api/agent/v1).",
+    "FR-3606 (la lectura espera al guardado en curso) nació de un hallazgo del diseño y el dueño no lo vio antes de escribirse; avanzó con «aprueba todo y avanza». Mostrárselo al cerrar.",
+    "FR-3607: la proporción de compresión (5 a 10 veces) es una estimación, no una medida; el tamaño del libro de dev (30-40 KB con 34 movimientos) se estimó por conteo de filas, no sobre el cuerpo real del guardado. Medirlo en la construcción.",
+    "FR-3607: por qué el servidor recibe dos veces un guardado interrumpido sigue sin explicación (BG-001 de la feature); el criterio exige que el segundo no se aplique, no que no llegue."
+  ],
+  "coverage_map": [
+    {
+      "need": "Ante un guardado rechazado por revisión vieja, traer el estado vigente y volver a aplicar el cambio sin intervención del usuario",
+      "disposition": "FR-3601"
+    },
+    {
+      "need": "Guardar el resultado de la reaplicación y dejar en pantalla el estado del servidor más el cambio del usuario",
+      "disposition": "FR-3601"
+    },
+    {
+      "need": "La reaplicación nunca pisa una escritura ajena",
+      "disposition": "FR-3602"
+    },
+    {
+      "need": "Cubrir también el conflicto real entre dos dispositivos de la misma cuenta",
+      "disposition": "FR-3602"
+    },
+    {
+      "need": "Cierre o reapertura de mes rechazados por revisión vieja: ponerse al día y reintentar",
+      "disposition": "FR-3604"
+    },
+    {
+      "need": "Cuando el cambio ya no se puede reaplicar, descartarlo y avisar",
+      "disposition": "FR-3603"
+    },
+    {
+      "need": "Decirle al cliente la revisión vigente al conectarse al canal en vivo, para que una página atrasada se ponga al día",
+      "disposition": "FR-3605"
+    },
+    {
+      "need": "Criterio: mover Mercado a Ocio, recargar antes de que guarde, borrar Prueba → Prueba borrada y Mercado en Ocio",
+      "disposition": "FR-3601"
+    },
+    {
+      "need": "Criterio: mismo arranque, cerrar el mes → el mes queda cerrado",
+      "disposition": "FR-3604"
+    },
+    {
+      "need": "Criterio: dos dispositivos editan categorías distintas a la vez → el servidor conserva los dos cambios",
+      "disposition": "FR-3602"
+    },
+    {
+      "need": "Criterio: TC-GMV-124f sin modificar pasa 40 de 40 con dos workers y sin reintentos",
+      "disposition": "NFR-3607"
+    },
+    {
+      "need": "No romper: una escritura con revisión vieja sigue recibiendo 409",
+      "disposition": "NFR-3601"
+    },
+    {
+      "need": "No romper: un cambio de otro dispositivo sigue apareciendo sin recargar en 5 s o menos",
+      "disposition": "NFR-3602"
+    },
+    {
+      "need": "No romper: los rechazos definitivos siguen descartando y avisando, sin reintento",
+      "disposition": "NFR-3603"
+    },
+    {
+      "need": "No romper: un fallo de red sigue avisando sin bloquear y sin perder lo que hay en pantalla",
+      "disposition": "NFR-3604"
+    },
+    {
+      "need": "No romper: ninguna operación usa una ruta de escritura nueva",
+      "disposition": "NFR-3605"
+    },
+    {
+      "need": "No romper: los guardados van de uno en uno y en orden",
+      "disposition": "NFR-3606"
+    },
+    {
+      "need": "Fusionar dos ediciones del mismo dato",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Cambio de modo de periodo y de mes de inicio en Configuración ante un conflicto",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Guardar sin conexión",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Cambiar el modelo de escritura por snapshot completo",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Hallazgo del diseño: una lectura que llega durante un guardado de la misma cuenta devuelve el estado posterior a ese guardado",
+      "disposition": "FR-3606"
+    },
+    {
+      "need": "Hallazgo de la revisión del diseño: un guardado de resultado incierto nunca se aplica dos veces",
+      "disposition": "FR-3603"
+    },
+    {
+      "need": "Decisión del dueño (22-dic-2026): el guardado sobrevive a la recarga",
+      "disposition": "FR-3607"
+    },
+    {
+      "need": "Decisión del dueño (22-dic-2026): comprimir el guardado para que quepa en el tope del navegador",
+      "disposition": "FR-3607"
+    },
+    {
+      "need": "Aceptar guardados comprimidos sin abrir una vía de abuso",
+      "disposition": "NFR-3608"
+    },
+    {
+      "need": "Avisar al salir con un guardado en curso",
+      "disposition": "out_of_scope"
+    },
+    {
+      "need": "Guardados que aun comprimidos pasan de 64 KB sobreviven a la recarga",
+      "disposition": "out_of_scope"
+    }
+  ],
+  "original_brief": "## Feature\nCuando el servidor rechaza un cambio porque la página iba atrasada, la app se pone al día y vuelve a aplicar ese cambio sola, en vez de descartarlo.\n\n## Problem / Why\nSi el usuario recarga la página antes de que termine de guardarse su último cambio, el siguiente cambio que haga se pierde.\n\nMecanismo observado el 22-dic-2026 (prueba TC-GMV-124f, 2-3 fallos de cada 12 con dos workers, y el log del servidor de esas corridas):\n\n- La página recargada lee el libro (`GET /api/v1/ledger`) un instante antes de que el guardado anterior entre, y se queda con una revisión vieja.\n- El canal en vivo (`/api/v1/sync/stream`) solo avisa de las escrituras posteriores a la conexión, así que la página no se entera de que va atrasada.\n- Su siguiente escritura sale con esa revisión vieja y recibe 409. El cliente converge al servidor y descarta el cambio (`src/state/store.ts`, rama `repo.conflicted`), bajo el supuesto escrito de que «un 409 solo puede venir de OTRA sesión». La propia página anterior del usuario también lo es.\n- Lo mismo le pasa al cierre del mes: `POST /api/v1/closure` con revisión vieja recibe 409 y el mes no se cierra.\n\nEl mismo descarte ocurre hoy en el conflicto real entre dos dispositivos del mismo usuario (ADR-06 de backend: «last-write-wins informado»): el que llega segundo pierde su cambio aunque no chocara con el del primero.\n\n## Target Users\nEl único usuario de la cuenta, en teléfono o escritorio, con una o varias pestañas o dispositivos abiertos.\n\n## New Behavior\n- El sistema debe, ante un guardado rechazado por revisión vieja, traer el estado vigente del servidor y volver a aplicar sobre él el cambio rechazado, sin intervención del usuario.\n- El sistema debe guardar el resultado de esa reaplicación y dejar en pantalla el estado del servidor más el cambio del usuario.\n- El sistema debe conservar lo que la otra sesión escribió: la reaplicación nunca pisa una escritura ajena.\n- El sistema debe, ante un cierre o una reapertura de mes rechazados por revisión vieja, ponerse al día y reintentar la operación.\n- El sistema debe, cuando el cambio ya no se puede reaplicar (por ejemplo, la categoría editada fue borrada en la otra sesión), descartarlo y avisar, como hoy.\n- [ASSUMPTION] El sistema debe decirle al cliente la revisión vigente al conectarse al canal en vivo, para que una página atrasada se ponga al día antes de que el usuario toque nada.\n\n## Success Criteria\n- Dado que muevo Mercado a Ocio y recargo la página antes de que ese guardado termine, cuando borro la categoría Prueba, entonces Prueba queda borrada en el servidor y Mercado sigue en Ocio.\n- Dado el mismo arranque, cuando cierro el mes, entonces el mes queda cerrado.\n- Dado que dos dispositivos editan categorías distintas a la vez, cuando el segundo guarda, entonces el servidor conserva los dos cambios.\n- [ASSUMPTION] La prueba TC-GMV-124f, sin modificar, pasa 40 de 40 veces con dos workers y sin reintentos.\n\n## Touch Points\nMODIFICA:\n- `src/state/store.ts` — el drenador de guardados y su rama de conflicto; las acciones que hoy persisten un estado ya calculado.\n- `src/data/serverRepository.ts` — `save` y `closure` ante 409.\n- `src/app/api/v1/sync/stream/route.ts`, `src/server/sync`, `src/data/syncClient.ts` — evento inicial con la revisión vigente.\n- Pantallas que cierran o reabren el mes (`ClosureScreen`, control de cierre de escritorio).\n- Regla aprobada: ADR-06 y la línea de fallo de FR-508 en `aitri/features/backend/spec/02_SYSTEM_DESIGN.md` («409 → re-hidratar + aviso»), y el aviso de conflicto de FR-1103 (servidor-fuente-unica).\n\nNo añade rutas ni cambia el contrato de las existentes, salvo el evento inicial del canal en vivo.\n\n## Must Not Break (Regression Boundary)\n- Una escritura con revisión vieja sigue recibiendo 409 del servidor: nada se pisa en silencio (ADR-06).\n- Un cambio hecho en otro dispositivo sigue apareciendo sin recargar en 5 s o menos (FR-511).\n- Los rechazos definitivos (mes cerrado, celda descuadrada, fecha fuera de periodo, regla de dominio) siguen descartando el cambio y avisando; no se reintentan.\n- Un fallo de red al guardar sigue avisando sin bloquear y sin perder lo que hay en pantalla (FR-1103).\n- Ninguna operación usa una ruta de escritura nueva (TC-GMV-124f).\n- El orden de los guardados se conserva: uno a la vez, nunca dos en vuelo.\n\n## Out of Scope\n- Fusionar dos ediciones del mismo dato: si las dos sesiones cambiaron lo mismo, gana la última en llegar.\n- El cambio de modo de periodo y de mes de inicio en Configuración: siguen pidiendo recargar y reintentar ante un conflicto.\n- Guardar con la app sin conexión.\n- Cambiar el modelo de escritura por snapshot completo.\n"
+}

@@ -774,7 +774,7 @@ test("TC-GMV-122e: lo renombrado en escritorio llega al teléfono", async ({ pag
   await expect(fila(page, "Súper")).toHaveCount(1);
 });
 
-test("TC-GMV-123f: el guardado falla: aviso y nada persistido", async ({ page }) => {
+test("TC-GMV-123f: el guardado falla: aviso, y nada persistido mientras el servidor no responde", async ({ page }) => {
   // @aitri-tc TC-GMV-123f
   await abrirPresupuesto(page);
   await irAOrganizar(page);
@@ -792,9 +792,13 @@ test("TC-GMV-123f: el guardado falla: aviso y nada persistido", async ({ page })
 
   await page.unroute("**/api/v1/ledger");
   expect((await nodosGuardados(page)).some((n) => n.name === "Hogar")).toBe(false);
+  // Feature cambio-no-se-pierde (decisión del dueño, 22-dic-2026): con el servidor ya respondiendo,
+  // el cambio que no se pudo guardar NO se pierde al recargar — la página que se va reintenta el
+  // guardado y el navegador lo termina (FR-3607). Antes esta prueba afirmaba que desaparecía.
   await page.goto("/?v=p&d=org");
   await expect(page.getByTestId("mb-organize")).toBeVisible();
-  await expect(filaOrg(page, "Hogar")).toHaveCount(0);
+  await expect(filaOrg(page, "Hogar")).toHaveCount(1);
+  await expect.poll(async () => (await nodosGuardados(page)).some((n) => n.name === "Hogar")).toBe(true);
 });
 
 test("TC-GMV-124f: ninguna operación usa una ruta nueva", async ({ page }) => {

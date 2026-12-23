@@ -1,0 +1,12 @@
+TC-CNP-130h — TC-GMV-124f (cuerpo de la prueba sin modificar), 40 veces con 2 workers
+Fecha: 22-dic-2026 (hora local, UTC-5). Rama develop, commit cf9f0fc.
+Comando: npx playwright test tests/e2e/gestion-movil.spec.ts -g TC-GMV-124f --repeat-each=40 --workers=2 --retries=0 (puerto y namespace propios)
+
+--- Playwright ---
+  40 passed (1.7m)
+exit 0
+--- servidor ---
+PUT /api/v1/ledger 200: 280
+PUT /api/v1/ledger 409: 80
+PUT /api/v1/ledger 500: 0
+closure 409: 0

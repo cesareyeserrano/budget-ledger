@@ -11,7 +11,8 @@ import { loadLedger, saveLedger } from "@/server/data/ledgerRepo";
 import { CUERPO_MAX, ledgerPutSchema, type LedgerPutBody } from "@/server/schemas";
 import { syncHub } from "@/server/sync";
 
-const getHandler = withApi({ auth: "required" }, async ({ userId }) => {
+// FR-3606: la lectura del libro espera a las escrituras en curso de la misma cuenta.
+const getHandler = withApi({ auth: "required", gate: "read" }, async ({ userId }) => {
   const loaded = await loadLedger(userId);
   if (!loaded) return new Response(null, { status: HTTP.NO_CONTENT });
   return json({ revision: loaded.revision, state: loaded.state });
@@ -19,7 +20,7 @@ const getHandler = withApi({ auth: "required" }, async ({ userId }) => {
 
 const putHandler = withApi<LedgerPutBody>(
   // El snapshot es el único cuerpo grande por diseño: lleva su propio límite de tamaño (BG-090).
-  { auth: "required", schema: ledgerPutSchema, mutation: true, maxBodyBytes: CUERPO_MAX.snapshot },
+  { auth: "required", schema: ledgerPutSchema, mutation: true, maxBodyBytes: CUERPO_MAX.snapshot, gate: "write", gzip: true },
   async ({ userId, body }) => {
     // El ownerId del payload se IGNORA: saveLedger fija el de la sesión.
     const res = await saveLedger(userId, body.state, body.baseRevision);

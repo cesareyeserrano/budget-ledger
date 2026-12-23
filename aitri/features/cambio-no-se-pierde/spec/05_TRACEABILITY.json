@@ -1,0 +1,179 @@
+{
+  "project": "cambio-no-se-pierde",
+  "version": "0.0.1-beta",
+  "version_source": "manifest",
+  "phases_completed": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "overall_status": "partial",
+  "deployment_model": "El modelo existente SIN CAMBIOS (contenedor Next standalone + Postgres en Ultron). Sin migraciones ni variables de entorno nuevas; el PUT del libro acepta además un cuerpo gzip (Content-Encoding) con los mismos límites. Rollback: imagen anterior, sin datos que revertir. Escrito en aitri/features/cambio-no-se-pierde/DEPLOYMENT.md.",
+  "deployment_files": [
+    "aitri/features/cambio-no-se-pierde/DEPLOYMENT.md"
+  ],
+  "environment_variables": [],
+  "verification_summary": "79/79 TCs en verde (75 automáticos + 4 manuales con evidencia; 0 fallos, 0 saltados) y 6/6 quality gates (typecheck, lint, coverage, smoke, e2e, security-config). verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e. La raíz se re-verificó después sobre d7c5f28: 59/59 y 8/8 gates. Un verify-run previo degradado (pruebas jsdom sin arrancar tras subir jsdom) se descartó y se corrigió en cf9f0fc.",
+  "requirement_compliance": [
+    {
+      "id": "FR-3601",
+      "title": "Un cambio rechazado por revisión vieja se vuelve a aplicar solo",
+      "level": "partial",
+      "evidence": "11 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-001h, TC-CNP-002h, TC-CNP-003e, TC-CNP-004f, TC-CNP-005f, TC-CNP-006e, TC-CNP-007e, TC-CNP-008e, TC-CNP-009f, TC-CNP-010f, TC-CNP-011e. Parcial por la deuda declarada: Se reescribieron pruebas vigentes de otras unidades que afirmaban «409 → descartar y avisar» para un cambio que ahora se reaplica: bg-088-conflicto-con-recarga-fallida (11 casos), bg-052-resync-en-vuelo (3), servidor-fue… / Límites que la revisión adversarial señaló y no se cubren: crear algo y corregirlo en la misma tanda sin confirmar se descarta entero si el original ya no cabe sobre el estado remoto; la ventana de «Deshacer» de un retir…"
+    },
+    {
+      "id": "FR-3602",
+      "title": "La reaplicación conserva lo que escribió la otra sesión",
+      "level": "complete",
+      "evidence": "5 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-020h, TC-CNP-021e, TC-CNP-022e, TC-CNP-023f, TC-CNP-024e."
+    },
+    {
+      "id": "FR-3603",
+      "title": "Un cambio que ya no se puede aplicar se descarta y se avisa",
+      "level": "partial",
+      "evidence": "8 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-030h, TC-CNP-031e, TC-CNP-032f, TC-CNP-033f, TC-CNP-034f, TC-CNP-035f, TC-CNP-036e, TC-CNP-037f. Parcial por la deuda declarada: Un cambio cuyo guardado falló por red y que solo FIJA un valor (renombrar, ícono, mover, presupuesto) se repite tras un conflicto aunque no se sepa si había entrado; lo que AÑADE algo se reconoce por su id y no se repite… / `mismoContenido` se comprobó contra el servidor real (TC-CNP-144h) con el libro de ejemplo: nodos, cifras y movimientos, incluida una transferencia. No se comprobó con notas de celda ni con ciclos activos."
+    },
+    {
+      "id": "FR-3604",
+      "title": "Cerrar o reabrir el mes desde una página atrasada se reintenta solo",
+      "level": "partial",
+      "evidence": "6 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-040h, TC-CNP-041e, TC-CNP-042f, TC-CNP-043f, TC-CNP-044f, TC-CNP-045h. Parcial por la deuda declarada: Si un cierre se reintenta con cambios propios sin guardar, esos cambios se reaplican sobre la versión del servidor y salen después del cierre; si se agotan los 3 reintentos se descartan con el aviso de conflicto, como ho…"
+    },
+    {
+      "id": "FR-3605",
+      "title": "Una página que cargó atrasada se pone al día sola",
+      "level": "complete",
+      "evidence": "5 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-050h, TC-CNP-051h, TC-CNP-052e, TC-CNP-053e, TC-CNP-054f."
+    },
+    {
+      "id": "FR-3606",
+      "title": "Una lectura del libro espera al guardado en curso de la misma cuenta",
+      "level": "partial",
+      "evidence": "7 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-060h, TC-CNP-061e, TC-CNP-062f, TC-CNP-063f, TC-CNP-064e, TC-CNP-065e, TC-CNP-066h. Parcial por la deuda declarada: La compuerta que hace esperar a la lectura vive en la memoria de un proceso."
+    },
+    {
+      "id": "FR-3607",
+      "title": "Un guardado que ya salió sobrevive a la recarga o al cierre de la página",
+      "level": "partial",
+      "evidence": "11 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-140h, TC-CNP-141h, TC-CNP-142e, TC-CNP-143e, TC-CNP-149e, TC-CNP-153h, TC-CNP-144h, TC-CNP-145e, TC-CNP-146f, TC-CNP-147f, TC-CNP-148f. Parcial por la deuda declarada: La garantía de que un guardado sobrevive a la recarga cubre el guardado que ya salió y que, comprimido, pesa 60.000 bytes o menos. No cubre el que espera en la cola detrás de otro en vuelo, ni los milisegundos que tarda… / TC-GMV-123f (gestion-movil) cambió su última comprobación: tras un guardado fallido, recargar con el servidor ya respondiendo deja el cambio guardado, en vez de desaparecer."
+    },
+    {
+      "id": "NFR-3601",
+      "title": "El servidor sigue rechazando con 409 toda escritura del libro o del cierre cuya revisión base no es la vigente",
+      "level": "complete",
+      "evidence": "4 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-070h, TC-CNP-071f, TC-CNP-072f, TC-CNP-073e."
+    },
+    {
+      "id": "NFR-3602",
+      "title": "Un cambio hecho en otro dispositivo de la misma cuenta sigue apareciendo sin recargar en 5 s o menos, y nunca ",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-080h, TC-CNP-081e, TC-CNP-082f."
+    },
+    {
+      "id": "NFR-3603",
+      "title": "Los rechazos definitivos del servidor (mes cerrado, celda descuadrada, fecha fuera de periodo, regla de domini",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-090h, TC-CNP-091e, TC-CNP-092f."
+    },
+    {
+      "id": "NFR-3604",
+      "title": "Un fallo de red o un 5xx al guardar sigue avisando sin bloquear y conserva en pantalla lo editado, que se guar",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-100h, TC-CNP-101e, TC-CNP-102f."
+    },
+    {
+      "id": "NFR-3605",
+      "title": "Ninguna operación de la app usa una ruta de escritura nueva: las escrituras del libro y del cierre siguen sali",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-110h, TC-CNP-111e, TC-CNP-112f."
+    },
+    {
+      "id": "NFR-3606",
+      "title": "Los guardados siguen saliendo de uno en uno y en orden: nunca hay dos escrituras del libro en vuelo desde la m",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-120h, TC-CNP-121e, TC-CNP-122f."
+    },
+    {
+      "id": "NFR-3607",
+      "title": "El escenario recargar-y-editar deja de perder cambios: la prueba e2e vigente TC-GMV-124f, sin modificarse, dej",
+      "level": "partial",
+      "evidence": "4 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-130h, TC-CNP-131e, TC-CNP-132f, TC-CNP-133h. 4 de ellos manuales, verificados con evidencia en aitri/features/cambio-no-se-pierde/evidence/ (corridas repetidas sobre cf9f0fc). Parcial por la deuda declarada: TC-CNP-130h, 131e, 132f y 133h son manuales: corridas repetidas de Playwright cuya salida resumida queda en aitri/features/cambio-no-se-pierde/evidence/."
+    },
+    {
+      "id": "NFR-3608",
+      "title": "Aceptar guardados comprimidos no abre una vía para agotar la memoria del servidor ni para saltarse sus control",
+      "level": "complete",
+      "evidence": "3 TCs en verde (verify-run 2026-12-22 23:46 (UTC-5) con Node 22 sobre cf9f0fc, exit 0 del runner y del e2e): TC-CNP-150h, TC-CNP-151e, TC-CNP-152f."
+    },
+    {
+      "id": "NFR-3609",
+      "title": "No aplica nada nuevo: cada petición de una reaplicación (el 409, la lectura y el guardado) queda en la línea d",
+      "level": "complete",
+      "evidence": "No aplica: sin rutas nuevas; el 409, la lectura y el guardado de una reaplicación usan rutas existentes, que ya escriben su línea de log por petición (sin cambios en el registro de peticiones de src/server/http.ts)."
+    },
+    {
+      "id": "NFR-3610",
+      "title": "No aplica nada nuevo: el pipeline vigente ya corre la suite completa, e2e incluido, en cada PR a main; las pru",
+      "level": "complete",
+      "evidence": "El workflow vigente .github/workflows/ci.yml corre en cada pull_request a main/staging/develop y en push a main: npm ci, typecheck, lint, test:run, coverage, build, test:e2e y la suite Playwright de backend. Las pruebas de esta feature están en tests/unit, tests/integration y tests/e2e, que esa suite ya recoge. Sin cambios al workflow."
+    }
+  ],
+  "technical_debt_inherited": [
+    {
+      "fr_id": "FR-3607",
+      "substitution": "La garantía de que un guardado sobrevive a la recarga cubre el guardado que ya salió y que, comprimido, pesa 60.000 bytes o menos. No cubre el que espera en la cola detrás de otro en vuelo, ni los milisegundos que tarda en comprimirse un cuerpo grande, ni un libro que aun comprimido pase del tope.",
+      "reason": "El navegador limita los envíos keepalive a 64 KiB y el modelo de escritura por snapshot (no-go) envía el libro entero; enviar la cola al descargar la página rompería NFR-3606. Medido sobre el libro de dev (40 nodos, 34 movimientos): 27.289 bytes en claro, 5.680 con gzip; el tope queda hacia 10 veces ese tamaño. No hay aviso cuando un libro lo cruza.",
+      "effort_to_fix": "high"
+    },
+    {
+      "fr_id": "FR-3606",
+      "substitution": "La compuerta que hace esperar a la lectura vive en la memoria de un proceso.",
+      "reason": "El despliegue es de una instancia (misma limitación que syncHub, TRF-01 de backend). Con varias instancias FR-3606 se degrada y queda FR-3601. Relevo documentado en ADR-02: bloqueo en PostgreSQL.",
+      "effort_to_fix": "medium"
+    },
+    {
+      "fr_id": "FR-3603",
+      "substitution": "Un cambio cuyo guardado falló por red y que solo FIJA un valor (renombrar, ícono, mover, presupuesto) se repite tras un conflicto aunque no se sepa si había entrado; lo que AÑADE algo se reconoce por su id y no se repite.",
+      "reason": "Descartar toda intención dudosa (primera redacción del diseño) tiraba cambios que con seguridad no habían entrado y contradecía TC-CNP-011e. Costo: si el valor sí entró y la otra sesión lo cambió después, repetirlo lo vuelve a poner; se muestra el aviso de conflicto. Diseño corregido y re-aprobado el 22-dic-2026.",
+      "effort_to_fix": "medium"
+    },
+    {
+      "fr_id": "FR-3603",
+      "substitution": "`mismoContenido` se comprobó contra el servidor real (TC-CNP-144h) con el libro de ejemplo: nodos, cifras y movimientos, incluida una transferencia. No se comprobó con notas de celda ni con ciclos activos.",
+      "reason": "Si la comparación diera distinto por una normalización del servidor no prevista, el efecto es el caso (b) de la regla de inciertas: nada se duplica y aparece el aviso de conflicto de más.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "NFR-3607",
+      "substitution": "TC-CNP-130h, 131e, 132f y 133h son manuales: corridas repetidas de Playwright cuya salida resumida queda en aitri/features/cambio-no-se-pierde/evidence/.",
+      "reason": "Ninguna prueba puede lanzar la suite (regla del proyecto). Resultados del 22-dic-2026: 40 de 40 con 2 workers y con 1; 60 de 60 del escenario estricto; contraprueba con el código anterior: 3 de 40 en rojo.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3601",
+      "substitution": "Se reescribieron pruebas vigentes de otras unidades que afirmaban «409 → descartar y avisar» para un cambio que ahora se reaplica: bg-088-conflicto-con-recarga-fallida (11 casos), bg-052-resync-en-vuelo (3), servidor-fuente-unica TC-SFU-203h y TC-SFU-203f, write-serialization (1).",
+      "reason": "FR-3601 sustituye esa regla de ADR-06 para los cambios reaplicables. En todas se conservó la aserción de que lo escrito por el otro dispositivo no se pisa. El plan de pruebas de servidor-fuente-unica sigue describiendo TC-SFU-203h como «converge»; su resultado esperado ya no incluye el aviso de descarte.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3604",
+      "substitution": "Si un cierre se reintenta con cambios propios sin guardar, esos cambios se reaplican sobre la versión del servidor y salen después del cierre; si se agotan los 3 reintentos se descartan con el aviso de conflicto, como hoy.",
+      "reason": "El cierre corre con la cola retenida (BG-067); no se cambia ese orden.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3607",
+      "substitution": "TC-GMV-123f (gestion-movil) cambió su última comprobación: tras un guardado fallido, recargar con el servidor ya respondiendo deja el cambio guardado, en vez de desaparecer.",
+      "reason": "Decisión del dueño del 22-dic-2026 («que quede guardado»): la página que se va reintenta el guardado y keepalive lo termina. El plan de pruebas de gestion-movil sigue describiendo TC-GMV-123f como «nada persistido»; lo sigue siendo mientras el servidor no responde. TC-GMV-124f no se tocó: la evidencia de NFR-3607 se tomó con el archivo idéntico al de main, antes de esta edición, y se repitió después (10 de 10).",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3601",
+      "substitution": "Límites que la revisión adversarial señaló y no se cubren: crear algo y corregirlo en la misma tanda sin confirmar se descarta entero si el original ya no cabe sobre el estado remoto; la ventana de «Deshacer» de un retiro se pierde tras una reaplicación; el cambio de modo de periodo y la apertura siguen descartando lo pendiente ante un conflicto.",
+      "reason": "Los dos primeros avisan (aviso de conflicto) y no pierden nada en silencio; el tercero es el no-go de Configuración. Ocho defectos que la misma revisión demostró sí se corrigieron, con prueba en tests/integration/cnp-revision-adversarial.test.ts.",
+      "effort_to_fix": "medium"
+    }
+  ]
+}
