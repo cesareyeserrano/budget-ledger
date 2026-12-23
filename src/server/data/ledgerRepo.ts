@@ -225,6 +225,18 @@ function rowsToState(
  * @param ownerId id del usuario autenticado (de la sesión, nunca del payload)
  * @returns { revision, state } o null si el usuario nunca persistió (→ el caller responde 204)
  */
+/**
+ * Feature cambio-no-se-pierde (FR-3605): solo la revisión vigente del libro, para el saludo del
+ * canal en vivo. No dispara migraciones: si hay una pendiente, la revisión que devuelve es anterior
+ * a la que dará la próxima lectura completa, y el cliente la ignora por ser menor que la suya.
+ *
+ * @returns la revisión, o null si la cuenta no tiene libro
+ */
+export async function loadRevision(ownerId: string): Promise<number | null> {
+  const [head] = await db.select({ revision: ledger.revision }).from(ledger).where(eq(ledger.ownerId, ownerId));
+  return head ? head.revision : null;
+}
+
 export async function loadLedger(ownerId: string, reparado = false): Promise<LoadResult | null> {
   let [head] = await db.select().from(ledger).where(eq(ledger.ownerId, ownerId));
   if (!head) return null;

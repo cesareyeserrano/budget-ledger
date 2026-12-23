@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "items": [
+    {
+      "id": "BL-001",
+      "title": "Decidir: un guardado cortado por una recarga instantanea se pierde (2 de 60 corridas)",
+      "priority": "P1",
+      "problem": "Aparte del conflicto 409 que arregla la compuerta, hay un segundo fallo: si la pagina se recarga 2-3 ms despues del clic, el navegador corta el PUT antes de que llegue completo y ese cambio se pierde. TC-CNP-066h fallo 2 de 60 por esto, con 0 respuestas 409. Con keepalive:true en el PUT (prototipo desechable, ya revertido) paso 120 de 120. keepalive tiene tope de 64 KB por cuerpo: el libro de prueba pesa 4,8 KB; un libro real con cientos de movimientos puede superarlo y entonces no aplicaria. Mientras no se decida, TC-CNP-066h y la metrica 40 de 40 de TC-GMV-124f no son fiables (la prueba original tambien depende de que el PUT del borrado no se corte). Opciones: (1) anadir keepalive como requisito de esta feature, con respaldo normal cuando el cuerpo no cabe; (2) dejarlo fuera y hacer que las pruebas recarguen con el guardado ya recibido por el servidor; (3) avisar al salir con cambios sin guardar.",
+      "status": "closed",
+      "createdAt": "2026-12-22T22:40:05.046Z",
+      "closedAt": "2026-12-23T02:16:45.423Z"
+    }
+  ]
+}

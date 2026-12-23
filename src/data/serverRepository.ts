@@ -29,6 +29,40 @@ const ledgerResponseSchema = z.object({
   state: ledgerStateSchema,
 });
 
+/**
+ * Feature cambio-no-se-pierde (FR-3607). Bytes de cuerpo hasta los que se pide `keepalive`: el
+ * navegador termina un envío `keepalive` aunque la página se recargue o se cierre, pero solo admite
+ * 64 KiB de cuerpo entre todos los que haya en vuelo, y rechaza con un error de red el que se pase.
+ * Se deja margen bajo ese tope.
+ */
+export const KEEPALIVE_MAX = 60_000;
+
+type Envio = { body: string | Uint8Array; gzip: boolean; keepalive: boolean };
+
+async function gzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const flujo = new Blob([bytes as BlobPart]).stream().pipeThrough(new CompressionStream("gzip"));
+  return new Uint8Array(await new Response(flujo).arrayBuffer());
+}
+
+/**
+ * Decide cómo sale el cuerpo de un guardado (FR-3607):
+ *  - cabe en el tope → tal cual, como texto, con `keepalive` (libros chicos: nada cambia en el envío);
+ *  - no cabe → comprimido con gzip; con `keepalive` solo si comprimido sí cabe;
+ *  - no cabe y no se puede comprimir → como antes de la feature, sin `keepalive`.
+ * Nunca lanza: un guardado no falla por su tamaño.
+ */
+export async function cuerpoDeGuardado(json: string): Promise<Envio> {
+  const bytes = new TextEncoder().encode(json);
+  if (bytes.byteLength <= KEEPALIVE_MAX) return { body: json, gzip: false, keepalive: true };
+  if (typeof CompressionStream === "undefined") return { body: json, gzip: false, keepalive: false };
+  try {
+    const comprimido = await gzip(bytes);
+    return { body: comprimido, gzip: true, keepalive: comprimido.byteLength <= KEEPALIVE_MAX };
+  } catch {
+    return { body: json, gzip: false, keepalive: false };
+  }
+}
+
 const OK = 200;
 const NO_CONTENT = 204;
 const UNAUTHORIZED = 401;
@@ -180,12 +214,37 @@ export class ServerRepository implements LedgerRepository {
     this.conflicted = false;
     this.definitiveRejection = null;
     try {
-      const res = await fetch(this.url("/api/v1/ledger"), {
+      // FR-3607: el guardado sobrevive a la recarga o al cierre de la página (`keepalive`).
+      // Un cuerpo que cabe sale en el mismo instante, sin ceder el turno: solo el que hay que
+      // comprimir espera a la compresión.
+      const cuerpo = JSON.stringify({ baseRevision: this.revision, state });
+      const envio: Envio =
+        cuerpo.length * 3 <= KEEPALIVE_MAX // cota superior de sus bytes en UTF-8, sin recorrerlo
+          ? { body: cuerpo, gzip: false, keepalive: true }
+          : await cuerpoDeGuardado(cuerpo);
+      let res = await fetch(this.url("/api/v1/ledger"), {
         method: "PUT",
         credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ baseRevision: this.revision, state }),
+        headers: envio.gzip
+          ? { "content-type": "application/json", "content-encoding": "gzip" }
+          : { "content-type": "application/json" },
+        body: envio.body as BodyInit,
+        keepalive: envio.keepalive,
       });
+      // Un servidor (o un proxy) que no entiende el cuerpo comprimido lo rechaza como ilegible. Antes
+      // de darlo por fallido se envía una vez como siempre, sin comprimir: sin esto, un libro grande
+      // se quedaría reintentando para siempre el mismo envío que nadie va a aceptar.
+      if (envio.gzip && (res.status === 400 || res.status === UNPROCESSABLE)) {
+        const codigo = ((await res.clone().json().catch(() => ({}))) as { error?: { code?: string } }).error?.code;
+        if (codigo === "invalid_encoding" || codigo === "invalid_payload") {
+          res = await fetch(this.url("/api/v1/ledger"), {
+            method: "PUT",
+            credentials: "include",
+            headers: { "content-type": "application/json" },
+            body: cuerpo,
+          });
+        }
+      }
       if (res.status === UNAUTHORIZED) {
         this.unauthorized = true;
         return false;

@@ -9268,6 +9268,28 @@
       "resolution": "tests/e2e/cierre-de-mes.spec.ts calcula el mes siguiente con Date (pasa a enero del ano siguiente). cierre-de-mes.spec.ts 13/13 el 2026-12-09.",
       "fix_commit_sha": "58594a3770a0a3aa9033d4e078493a55126f282c",
       "fix_at": "2026-12-09T13:58:34.082Z"
+    },
+    {
+      "id": "BG-112",
+      "title": "El chequeo de postura de seguridad cae: dos avisos altos nuevos de npm audit (better-auth y parse5 via jsdom)",
+      "description": "",
+      "steps_to_reproduce": [
+        "./scripts/security-config.sh  → exit 1; npm audit --json lista los dos avisos como high"
+      ],
+      "expected_result": "exit 0",
+      "actual_result": "exit 1, RQ-SEC-005",
+      "environment": null,
+      "severity": "medium",
+      "status": "open",
+      "fr": null,
+      "tc_reference": null,
+      "phase_detected": null,
+      "detected_by": "manual",
+      "evidence": null,
+      "reported_by": null,
+      "created_at": "2026-12-23T02:23:33.649Z",
+      "updated_at": "2026-12-23T02:23:33.649Z",
+      "resolution": null
     }
   ]
 }

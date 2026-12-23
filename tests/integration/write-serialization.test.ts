@@ -7,7 +7,8 @@
  * el usuario acababa de teclear. Estos tests fijan el contrato nuevo:
  *   · un solo save en vuelo, con coalescencia del último snapshot
  *   · cada PUT sale con la revisión que devolvió el anterior (cero 409 auto-infligidos)
- *   · un 409 genuino (otra sesión) converge al servidor Y avisa con un toast — nunca en silencio
+ *   · un 409 genuino (otra sesión) converge al servidor y el cambio propio se repite encima
+ *     (feature cambio-no-se-pierde, FR-3601); lo que no se pueda repetir se descarta AVISANDO
  *
  * Nota: el store es un singleton de módulo; cada test re-importa con vi.resetModules() y stubbea
  * fetch ANTES del import para que makeRepo() capture el entorno correcto.
@@ -113,7 +114,7 @@ describe("BL-010 escrituras serializadas", () => {
     expect(api.stored!.budgets["s-comida-mercado"]!["2026-01"]).toBe(600); // el último gana
   });
 
-  it("409 genuino (otra sesión) → converge al servidor Y avisa con toast, nunca en silencio", async () => {
+  it("409 genuino (otra sesión) → converge al servidor y el cambio propio se guarda encima, sin pisar lo ajeno", async () => {
     const api = stubApi({ putLatencyMs: 5, forceConflictOnce: true });
     const store = await freshStore();
 
@@ -128,10 +129,14 @@ describe("BL-010 escrituras serializadas", () => {
     await vi.waitFor(() => expect(api.stats.gets).toBeGreaterThanOrEqual(1)); // hubo resync
     await vi.waitFor(() => {
       const st = store.getState();
-      // Convergió al estado del servidor (ADR-06: last-write-wins informado)…
+      // Convergió al estado del servidor…
       expect(st.data.budgets["s-comida-mercado"]?.["2026-03"]).toBe(999);
-      // …y el descarte NO fue silencioso (BL-010).
-      expect(st.toast).toMatch(/Otro dispositivo/);
+      // …y, desde la feature cambio-no-se-pierde (FR-3601), el cambio propio no se descarta: se
+      // repite sobre esa versión y se guarda. El servidor termina con los dos.
+      expect(api.stored?.budgets["s-comida-mercado"]?.["2026-03"]).toBe(999);
+      expect(api.stored?.budgets["s-comida-mercado"]?.["2026-01"]).toBe(111);
     });
+    // Nada se descartó: no hay aviso. Cuando sí se descarta, el aviso sigue (TC-CNP-030h).
+    expect(store.getState().toast).toBeNull();
   });
 });

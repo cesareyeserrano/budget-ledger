@@ -1,0 +1,153 @@
+{
+  "files_created": [
+    "../../../src/server/writeGate.ts",
+    "../../../src/state/intents.ts",
+    "../../../tests/helpers/cnp-servidor.ts",
+    "../../../tests/unit/cnp-compuerta.test.ts",
+    "../../../tests/unit/cnp-envio.test.ts",
+    "../../../tests/unit/cnp-reaplicar.test.ts",
+    "../../../tests/integration/cnp-envio.test.ts",
+    "../../../tests/integration/cnp-puesta-al-dia.test.ts",
+    "../../../tests/integration/cnp-reaplicacion.test.ts",
+    "../../../tests/integration/cnp-regresiones-cola.test.ts",
+    "../../../tests/integration/cnp-cierre.test.ts",
+    "../../../tests/integration/backend/cnp-compuerta.test.ts",
+    "../../../tests/integration/backend/cnp-gzip.test.ts",
+    "../../../tests/integration/backend/cnp-saludo.test.ts",
+    "../../../tests/e2e/cambio-no-se-pierde.spec.ts",
+    "../../../tests/integration/cnp-revision-adversarial.test.ts"
+  ],
+  "files_modified": [
+    "../../../src/server/http.ts",
+    "../../../src/server/data/ledgerRepo.ts",
+    "../../../src/app/api/v1/ledger/route.ts",
+    "../../../src/app/api/v1/closure/route.ts",
+    "../../../src/app/api/v1/movements/route.ts",
+    "../../../src/app/api/v1/movements/[id]/route.ts",
+    "../../../src/app/api/v1/ledger/start/route.ts",
+    "../../../src/app/api/v1/ledger/cycles/route.ts",
+    "../../../src/app/api/v1/sync/stream/route.ts",
+    "../../../src/data/serverRepository.ts",
+    "../../../src/data/syncClient.ts",
+    "../../../src/domain/ids.ts",
+    "../../../src/state/store.ts",
+    "../../../src/components/auth/LoginGate.tsx",
+    "../../../tests/integration/bg-052-resync-en-vuelo.test.ts",
+    "../../../tests/integration/bg-088-conflicto-con-recarga-fallida.test.ts",
+    "../../../tests/integration/servidor-fuente-unica.test.ts",
+    "../../../tests/integration/write-serialization.test.ts",
+    "../../../tests/e2e/gestion-movil.spec.ts"
+  ],
+  "setup_commands": [],
+  "environment_variables": [],
+  "test_runner": "../../../unit.sh",
+  "test_runner_timeout_ms": 900000,
+  "test_files": [
+    "../../../tests/unit/cnp-compuerta.test.ts",
+    "../../../tests/unit/cnp-envio.test.ts",
+    "../../../tests/unit/cnp-reaplicar.test.ts",
+    "../../../tests/integration/cnp-envio.test.ts",
+    "../../../tests/integration/cnp-puesta-al-dia.test.ts",
+    "../../../tests/integration/cnp-reaplicacion.test.ts",
+    "../../../tests/integration/cnp-regresiones-cola.test.ts",
+    "../../../tests/integration/cnp-cierre.test.ts",
+    "../../../tests/integration/backend/cnp-compuerta.test.ts",
+    "../../../tests/integration/backend/cnp-gzip.test.ts",
+    "../../../tests/integration/backend/cnp-saludo.test.ts",
+    "../../../tests/e2e/cambio-no-se-pierde.spec.ts",
+    "../../../tests/integration/cnp-revision-adversarial.test.ts"
+  ],
+  "quality_gates": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "required": true
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "required": true
+    },
+    {
+      "name": "coverage",
+      "command": "../../../coverage.sh",
+      "required": true,
+      "timeout_ms": 900000
+    },
+    {
+      "name": "smoke",
+      "command": "../../../smoke.sh",
+      "required": true,
+      "timeout_ms": 420000
+    },
+    {
+      "name": "e2e",
+      "command": "../../../e2e.sh",
+      "required": true,
+      "timeout_ms": 900000
+    },
+    {
+      "name": "security-config",
+      "command": "../../../scripts/security-config.sh",
+      "required": true,
+      "timeout_ms": 120000,
+      "note": "NFR-3608 es un requisito de seguridad activo (cuerpos comprimidos). El 22-dic-2026 este gate sale en rojo por dos avisos de npm audit ajenos a la feature (better-auth y parse5 vía jsdom): bug BG-112 de la raíz."
+    }
+  ],
+  "technical_debt": [
+    {
+      "fr_id": "FR-3607",
+      "substitution": "La garantía de que un guardado sobrevive a la recarga cubre el guardado que ya salió y que, comprimido, pesa 60.000 bytes o menos. No cubre el que espera en la cola detrás de otro en vuelo, ni los milisegundos que tarda en comprimirse un cuerpo grande, ni un libro que aun comprimido pase del tope.",
+      "reason": "El navegador limita los envíos keepalive a 64 KiB y el modelo de escritura por snapshot (no-go) envía el libro entero; enviar la cola al descargar la página rompería NFR-3606. Medido sobre el libro de dev (40 nodos, 34 movimientos): 27.289 bytes en claro, 5.680 con gzip; el tope queda hacia 10 veces ese tamaño. No hay aviso cuando un libro lo cruza.",
+      "effort_to_fix": "high"
+    },
+    {
+      "fr_id": "FR-3606",
+      "substitution": "La compuerta que hace esperar a la lectura vive en la memoria de un proceso.",
+      "reason": "El despliegue es de una instancia (misma limitación que syncHub, TRF-01 de backend). Con varias instancias FR-3606 se degrada y queda FR-3601. Relevo documentado en ADR-02: bloqueo en PostgreSQL.",
+      "effort_to_fix": "medium"
+    },
+    {
+      "fr_id": "FR-3603",
+      "substitution": "Un cambio cuyo guardado falló por red y que solo FIJA un valor (renombrar, ícono, mover, presupuesto) se repite tras un conflicto aunque no se sepa si había entrado; lo que AÑADE algo se reconoce por su id y no se repite.",
+      "reason": "Descartar toda intención dudosa (primera redacción del diseño) tiraba cambios que con seguridad no habían entrado y contradecía TC-CNP-011e. Costo: si el valor sí entró y la otra sesión lo cambió después, repetirlo lo vuelve a poner; se muestra el aviso de conflicto. Diseño corregido y re-aprobado el 22-dic-2026.",
+      "effort_to_fix": "medium"
+    },
+    {
+      "fr_id": "FR-3603",
+      "substitution": "`mismoContenido` se comprobó contra el servidor real (TC-CNP-144h) con el libro de ejemplo: nodos, cifras y movimientos, incluida una transferencia. No se comprobó con notas de celda ni con ciclos activos.",
+      "reason": "Si la comparación diera distinto por una normalización del servidor no prevista, el efecto es el caso (b) de la regla de inciertas: nada se duplica y aparece el aviso de conflicto de más.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "NFR-3607",
+      "substitution": "TC-CNP-130h, 131e, 132f y 133h son manuales: corridas repetidas de Playwright cuya salida resumida queda en aitri/features/cambio-no-se-pierde/evidence/.",
+      "reason": "Ninguna prueba puede lanzar la suite (regla del proyecto). Resultados del 22-dic-2026: 40 de 40 con 2 workers y con 1; 60 de 60 del escenario estricto; contraprueba con el código anterior: 3 de 40 en rojo.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3601",
+      "substitution": "Se reescribieron pruebas vigentes de otras unidades que afirmaban «409 → descartar y avisar» para un cambio que ahora se reaplica: bg-088-conflicto-con-recarga-fallida (11 casos), bg-052-resync-en-vuelo (3), servidor-fuente-unica TC-SFU-203h y TC-SFU-203f, write-serialization (1).",
+      "reason": "FR-3601 sustituye esa regla de ADR-06 para los cambios reaplicables. En todas se conservó la aserción de que lo escrito por el otro dispositivo no se pisa. El plan de pruebas de servidor-fuente-unica sigue describiendo TC-SFU-203h como «converge»; su resultado esperado ya no incluye el aviso de descarte.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3604",
+      "substitution": "Si un cierre se reintenta con cambios propios sin guardar, esos cambios se reaplican sobre la versión del servidor y salen después del cierre; si se agotan los 3 reintentos se descartan con el aviso de conflicto, como hoy.",
+      "reason": "El cierre corre con la cola retenida (BG-067); no se cambia ese orden.",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3607",
+      "substitution": "TC-GMV-123f (gestion-movil) cambió su última comprobación: tras un guardado fallido, recargar con el servidor ya respondiendo deja el cambio guardado, en vez de desaparecer.",
+      "reason": "Decisión del dueño del 22-dic-2026 («que quede guardado»): la página que se va reintenta el guardado y keepalive lo termina. El plan de pruebas de gestion-movil sigue describiendo TC-GMV-123f como «nada persistido»; lo sigue siendo mientras el servidor no responde. TC-GMV-124f no se tocó: la evidencia de NFR-3607 se tomó con el archivo idéntico al de main, antes de esta edición, y se repitió después (10 de 10).",
+      "effort_to_fix": "low"
+    },
+    {
+      "fr_id": "FR-3601",
+      "substitution": "Límites que la revisión adversarial señaló y no se cubren: crear algo y corregirlo en la misma tanda sin confirmar se descarta entero si el original ya no cabe sobre el estado remoto; la ventana de «Deshacer» de un retiro se pierde tras una reaplicación; el cambio de modo de periodo y la apertura siguen descartando lo pendiente ante un conflicto.",
+      "reason": "Los dos primeros avisan (aviso de conflicto) y no pierden nada en silencio; el tercero es el no-go de Configuración. Ocho defectos que la misma revisión demostró sí se corrigieron, con prueba en tests/integration/cnp-revision-adversarial.test.ts.",
+      "effort_to_fix": "medium"
+    }
+  ]
+}

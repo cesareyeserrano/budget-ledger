@@ -143,7 +143,7 @@ describe("BG-052 · una recarga en vuelo no pisa la edición local", () => {
     expect(api.stored!.budgets["c-salario"]?.[cur]).toBe(7_000);
   });
 
-  it("otro dispositivo escribió y el usuario edita durante la recarga: no se pisa en silencio, hay 409 y aviso", async () => {
+  it("otro dispositivo escribió y el usuario edita durante la recarga: no se pisa en silencio, hay 409 y quedan los dos cambios", async () => {
     const { api, store, cur } = await setup();
     const ajeno: LedgerState = JSON.parse(JSON.stringify(api.stored));
     ajeno.budgets["c-salario"] = { [cur]: 7_000 };
@@ -155,20 +155,22 @@ describe("BG-052 · una recarga en vuelo no pisa la edición local", () => {
     await delay(10);
     store.getState().setLeafAmount("c-transporte", cur, "budget", 555);
     await resync;
+    await delay(100);
     api.getLatencyMs = 0;
     await delay(60);
 
-    // La escritura ajena no se borró del servidor: el guardado local salió con la revisión que
-    // este dispositivo conocía, recibió 409 y el conflicto se resolvió avisando.
+    // La escritura ajena no se borró del servidor: el guardado local salió con la revisión que este
+    // dispositivo conocía y recibió 409. Feature cambio-no-se-pierde (FR-3601): en vez de descartar
+    // la edición avisando, se repite sobre la versión del servidor y se guarda; no hay nada que avisar.
     expect(api.puts.some((p) => p.status === 409)).toBe(true);
     expect(api.stored!.budgets["c-salario"]?.[cur]).toBe(7_000);
-    expect(store.getState().toast).toMatch(/Otro dispositivo/);
+    expect(api.stored!.budgets["c-transporte"]?.[cur]).toBe(555);
+    expect(store.getState().toast).toBeNull();
     expect(store.getState().data.budgets["c-salario"]?.[cur]).toBe(7_000);
+    expect(store.getState().data.budgets["c-transporte"]?.[cur]).toBe(555);
   });
 
-  // ── Revisión adversarial (2026-09-29) ─────────────────────────────────────────────────────────
-
-  it("conflicto con edición durante la recarga de convergencia: el servidor gana, avisando, y no se pisa lo ajeno", async () => {
+  it("conflicto con edición durante la lectura que le sigue: sale un solo guardado con todo, y no se pisa lo ajeno", async () => {
     const { api, store, cur } = await setup();
     const ajeno: LedgerState = JSON.parse(JSON.stringify(api.stored));
     ajeno.budgets["c-salario"] = { [cur]: 7_000 };
@@ -176,43 +178,47 @@ describe("BG-052 · una recarga en vuelo no pisa la edición local", () => {
     api.revision += 1;
 
     const desde = api.puts.length;
-    api.getLatencyMs = 60; // la recarga de convergencia tarda
+    api.getLatencyMs = 60; // la lectura que sigue al 409 tarda
     store.getState().setLeafAmount("c-vivienda", cur, "budget", 150); // → 409
     await delay(30);
-    store.getState().setLeafAmount("c-transporte", cur, "budget", 200); // mientras viaja la recarga
+    store.getState().setLeafAmount("c-transporte", cur, "budget", 200); // mientras viaja la lectura
     await delay(120);
     api.getLatencyMs = 0;
     await delay(40);
 
     expect(api.stored!.budgets["c-salario"]?.[cur]).toBe(7_000);
-    // Después del arranque solo hubo el 409: ningún guardado con datos viejos llegó a aceptarse.
-    expect(api.puts.slice(desde).map((p) => p.status)).toEqual([409]);
+    // Tras el 409, UN guardado: ninguno salió con la revisión nueva sobre datos viejos mientras la
+    // lectura viajaba (BG-052), y el que sale lleva las dos ediciones (FR-3601).
+    expect(api.puts.slice(desde).map((p) => p.status)).toEqual([409, 200]);
+    expect(api.stored!.budgets["c-vivienda"]?.[cur]).toBe(150);
+    expect(api.stored!.budgets["c-transporte"]?.[cur]).toBe(200);
     expect(store.getState().data.budgets["c-salario"]?.[cur]).toBe(7_000);
-    expect(store.getState().toast).toMatch(/Otro dispositivo/);
+    expect(store.getState().toast).toBeNull();
   });
 
-  it("tras un conflicto cuya recarga falló, un fallo de red posterior se avisa como fallo de red", async () => {
+  it("tras un conflicto cuya lectura falló, un fallo de red posterior se avisa como fallo de red", async () => {
     const { api, store, cur } = await setup();
     const ajeno: LedgerState = JSON.parse(JSON.stringify(api.stored));
     ajeno.budgets["c-salario"] = { [cur]: 7_000 };
     api.stored = ajeno;
     api.revision += 1;
 
-    api.failNextGet = 503; // la recarga del conflicto no llega
+    api.failNextGet = 503; // la lectura que sigue al conflicto no llega
     store.getState().setLeafAmount("c-vivienda", cur, "budget", 150); // → 409
     await delay(40);
-    await delay(2_100); // se va el aviso del conflicto
+    // Feature cambio-no-se-pierde (AC-3601d): esa lectura fallida ya es un fallo de red, no un
+    // conflicto sin resolver; la edición sigue en pantalla.
+    expect(store.getState().storageError).toBe("network");
+    expect(store.getState().data.budgets["c-vivienda"]?.[cur]).toBe(150);
 
     api.failNextPut = 500;
     store.getState().setLeafAmount("c-transporte", cur, "budget", 300);
     await delay(40);
-    // BG-088: el fallo de red NO se trata como otro conflicto (ni aviso de «otro dispositivo» ni
-    // edición descartada), que es lo que esta prueba vigila. Lo que cambió es el aviso fijo: con la
-    // recarga del conflicto todavía debida, el que vale es el suyo —lo de pantalla se va a descartar
-    // cuando esa recarga llegue—, no el de «tus datos siguen intactos, reintenta».
-    expect(store.getState().storageError).toBe("conflict");
+    // El fallo de red NO se trata como otro conflicto: ni aviso de «otro dispositivo» ni edición descartada.
+    expect(store.getState().storageError).toBe("network");
     expect(store.getState().toast).toBe(null);
     expect(store.getState().data.budgets["c-transporte"]?.[cur]).toBe(300); // la edición sigue en pantalla
+    expect(api.stored!.budgets["c-salario"]?.[cur]).toBe(7_000); // y lo ajeno, en el servidor
   });
 
   it("una edición hecha tras cambiar de modo, antes de recargar, no pisa lo que el servidor reescribió", async () => {

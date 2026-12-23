@@ -22,6 +22,8 @@ import {
 import { blockMessage, retiroToast } from "@/components/reserveText";
 import { cycleLabel } from "@/components/cycleText";
 import { ServerRepository } from "@/data/serverRepository";
+import { withUidTape } from "@/domain/ids";
+import { idsDe, mismoContenido, reaplicar, type Intent } from "./intents";
 import { STORAGE_KEYS } from "@/domain/types";
 import { currentPeriodFor, todayISO } from "@/lib/date";
 import { buildCalendar, boundsFor, MONTH_CALENDAR, type Calendar, type CycleTarget, type RelocationSummary } from "@/domain/cycles";
@@ -245,6 +247,11 @@ interface LedgerStore {
   hydrate: () => Promise<void>;
   /** Re-carga el estado desde la fuente de verdad (usado por el sync en vivo, FR-511). */
   resync: (porReconexion?: boolean) => Promise<void>;
+  /**
+   * Feature cambio-no-se-pierde (FR-3605): el canal en vivo dice qué revisión tiene el servidor. Si
+   * es posterior a la de esta página, se pone al día; si no, no hace nada (0 lecturas de más).
+   */
+  revisionVista: (revision: number) => void;
 }
 
 const OWNER = "local";
@@ -274,6 +281,31 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
   // intermedios no importan: el modelo es snapshot-replace, ADR-06).
   let pendingSave: LedgerState | null = null;
   let saveInFlight = false;
+  /**
+   * Feature cambio-no-se-pierde (FR-3601) — el diario: los cambios del usuario que el servidor aún no
+   * ha confirmado, cada uno con la forma de volver a hacerlo. Ante un 409 se pliegan sobre el estado
+   * vigente del servidor en vez de descartarse.
+   *
+   * INVARIANTE: el diario y la cola (`pendingSave`) se sueltan JUNTOS, siempre por `soltarPendiente`.
+   * Una intención que sobreviviera a la cola que la contenía se re-ejecutaría en un conflicto
+   * posterior que no tiene nada que ver con ella: resucitaría un cambio ya descartado.
+   */
+  let diario: Intent[] = [];
+  /**
+   * Guardados que fallaron por red: pudieron haber entrado. Cada uno, con el snapshot que envió y
+   * cuántas intenciones del diario llevaba. En el siguiente 409 se sabe cuál entró comparando.
+   */
+  let inciertos: { snapshot: LedgerState; cubre: number }[] = [];
+  /** El servidor ya rechazó esta base: un guardado que salga con ella no puede entrar, falle como falle. */
+  let baseRechazada = false;
+  /** Suelta lo que quedaba por guardar: la cola, el diario y las dudas, a la vez. */
+  const soltarPendiente = () => {
+    pendingSave = null;
+    diario = [];
+    inciertos = [];
+  };
+  /** Reintentos de un guardado rechazado por revisión vieja antes de rendirse (FR-3601). */
+  const MAX_REAPLICACIONES = 3;
   // BG-081 (h), revisión adversarial: un guardado que falló por red deja en pantalla un estado que el
   // servidor NO tiene, y ya no está en la cola (`pendingSave` se vació al enviarlo). Mientras esta
   // marca esté puesta, recargar del servidor borraría esa edición; lo que toca es reintentar el
@@ -282,6 +314,8 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
   let sinGuardar = false;
   // Una puesta al día pedida por la reconexión que no pudo correr porque había un guardado en vuelo.
   let puestaAlDiaPendiente = false;
+  /** FR-3605: la mayor revisión que el servidor ha dicho tener por el canal en vivo en esta sesión. */
+  let mayorRevisionVista = 0;
   // BG-088: hubo un conflicto con otro dispositivo y la recarga de su versión NO llegó. En pantalla
   // sigue el estado perdedor; hasta que la recarga llegue, nada de lo que se edite se va a guardar.
   let convergenciaPendiente = false;
@@ -367,8 +401,9 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // también del servidor. Si traía una escritura de otro dispositivo, el guardado pendiente sale
       // con la revisión que este conocía, recibe 409 y el drenador converge avisando.
       if (modo === "si-no-cambio" && (get().data !== before || pendingSave)) return "descartada";
-      if (modo === "converge") { pendingSave = null; sinGuardar = false; }
+      if (modo === "converge") { soltarPendiente(); sinGuardar = false; }
       repo.adopt(snap.revision);
+      baseRechazada = false;
       // BG-010: adoptar datos ajenos sin subir el suelo de la secuencia haría que el próximo
       // movimiento naciera con un `createdAt` ya usado por otro dispositivo.
       seedSeqFrom(loaded);
@@ -402,9 +437,11 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
    */
   /** Descarta lo que hay en memoria: el estado de quien ya no está. Lo comparten caducar y salir. */
   const forget = () => {
-    pendingSave = null;
+    soltarPendiente();
+    baseRechazada = false;
     sinGuardar = false;
     puestaAlDiaPendiente = false;
+    mayorRevisionVista = 0;
     convergenciaPendiente = false;
     sesionEpoca += 1;
     cargaGen += 1;
@@ -426,10 +463,11 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
    * recarga que adopta siempre no puede cruzarse con un guardado en vuelo, o al llegar tarde borraría
    * lo que ese guardado acaba de dejar en el servidor.
    *
-   * @param avisar false para quien ya muestra su propio mensaje (la previsualización de ciclos).
+   * @param avisar false para quien ya muestra su propio mensaje (la previsualización de ciclos);
+   *   "si-falla" para quien sigue trabajando si la recarga llega (el reintento del cierre, FR-3604).
    * @returns true si la versión del servidor quedó cargada.
    */
-  const convergerTrasConflicto = async (avisar = true): Promise<boolean | "vacio"> => {
+  const convergerTrasConflicto = async (avisar: boolean | "si-falla" = true): Promise<boolean | "vacio"> => {
     const base = repo?.currentRevision ?? 0;
     const epoca = sesionEpoca;
     const yaDebia = convergenciaPendiente;
@@ -441,14 +479,15 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     if (r === "ok" || (repo?.currentRevision ?? 0) > base) {
       convergenciaPendiente = false;
       if (get().storageError === "conflict") set({ storageError: null });
-      if (avisar) get().showToast(CONFLICTO);
+      if (avisar === true) get().showToast(CONFLICTO);
       return true;
     }
     if (r === "vacio") {
       // El servidor no tiene ledger: el 409 no venía de otro dispositivo, sino de que la siembra de un
       // usuario nuevo no llegó a guardarse. No hay nada que recargar ni a quién culpar: se siembra.
       repo?.adopt(0);
-      persist(get().data);
+      baseRechazada = false;
+      reenviar();
       return "vacio";
     }
     convergenciaPendiente = true;
@@ -466,13 +505,168 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     set({ sessionExpired: true });
   };
 
+  /**
+   * FR-3601 / FR-3602 / FR-3603 — tras un 409, volver a hacer sobre la versión del servidor lo que el
+   * usuario hizo y el servidor aún no tiene. Corre DENTRO del drenador, con la cola retenida: sigue
+   * habiendo una sola petición del libro en vuelo (NFR-3606). Deja en `pendingSave` lo que hay que
+   * enviar, o nada si no quedó ningún cambio que guardar.
+   *
+   * Lo que se edite mientras viaja la lectura ya está en el diario cuando esta vuelve, así que entra
+   * en el resultado: el snapshot que esa edición dejó en la cola se sobrescribe (BG-052).
+   */
+  const reaplicarTrasConflicto = async (): Promise<Carga> => {
+    if (!repo) return "fallo";
+    const epoca = sesionEpoca;
+    let snap: { state: LedgerState | null; revision: number };
+    try {
+      snap = await repo.fetchSnapshot();
+    } catch {
+      if (epoca !== sesionEpoca) return "descartada";
+      if (repo.unauthorized) { onSessionExpired(); return "fallo"; }
+      // La LECTURA falló: es un fallo de red como cualquier otro, no un conflicto sin resolver
+      // (AC-3601d). No se adopta nada; pantalla y diario se conservan y el siguiente guardado —que
+      // recibirá otro 409— lo vuelve a intentar.
+      pendingSave = null;
+      sinGuardar = true;
+      set({ storageError: "network" });
+      return "fallo";
+    }
+    // La sesión se olvidó mientras la lectura viajaba: esta respuesta ya no es de nadie.
+    if (epoca !== sesionEpoca) return "descartada";
+    const remoto = snap.state;
+    if (!remoto) {
+      if (repo.malformed) {
+        // Cuerpo ilegible: no se sabe qué hay en el servidor. Se conserva lo que hay y se avisa.
+        pendingSave = null;
+        sinGuardar = true;
+        set({ storageError: "malformed" });
+        return "ilegible";
+      }
+      // 204: el servidor no tiene libro; el 409 venía de una siembra que no llegó. Se envía lo que hay.
+      repo.adopt(0);
+      baseRechazada = false;
+      pendingSave = get().data;
+      return "vacio";
+    }
+
+    // 1) Las dudas. Un guardado que falló por red pudo haber entrado.
+    let pendientes = diario;
+    let huboDudas = false;
+    if (inciertos.length > 0) {
+      const entro = [...inciertos].reverse().find((i) => mismoContenido(remoto, i.snapshot));
+      if (entro) {
+        // El servidor tiene exactamente lo que ese guardado envió: entró y nadie escribió después.
+        // Sus intenciones están hechas; las demás no pudieron entrar (llevaban la misma base).
+        pendientes = diario.slice(entro.cubre);
+      } else {
+        // Otra sesión escribió además. Lo que una intención dudosa CREÓ se reconoce por su id: si
+        // está en el servidor, entró y no se repite (un movimiento no se registra dos veces). Las que
+        // no crean nada fijan un valor, y repetirlas da el mismo resultado. Como no hay certeza
+        // completa de qué quedó, se avisa.
+        // Queda un tercer caso: la que SUMA sin dejar id (un retiro planeado sin nota). No hay forma
+        // de saber si entró, y repetirla la duplicaría: se descarta, con el mismo aviso.
+        const hay = idsDe(remoto);
+        pendientes = diario.filter((i) =>
+          !(i.incierta && (i.cinta.some((id) => hay.has(id)) || (i.aditiva === true && i.cinta.length === 0))));
+        huboDudas = diario.some((i) => i.incierta);
+      }
+    }
+    for (const i of pendientes) i.incierta = false;
+
+    // 2) Plegar sobre lo que devolvió el servidor.
+    seedSeqFrom(remoto);
+    const antes = get().data;
+    const r = reaplicar(remoto, pendientes);
+    repo.adopt(snap.revision);
+    baseRechazada = false;
+    cargaGen += 1;
+    convergenciaPendiente = false;
+    sinGuardar = false;
+    // La ventana de «Deshacer» de un retiro apuntaba a un estado que ya no es el de pantalla (ADR-07).
+    reserveUndo = null;
+    if (get().toastUndo) toastSeq += 1;
+    const cambioCalendario = JSON.stringify(antes.cycles ?? null) !== JSON.stringify(r.state.cycles ?? null);
+    set({
+      data: r.state,
+      storageError: null,
+      ...(get().toastUndo ? { toast: null, toastUndo: false } : {}),
+      ...(cambioCalendario ? { period: { mode: "month" as const, month: nowFor(r.state) } } : {}),
+    });
+    inciertos = [];
+    if (r.state !== remoto) {
+      diario = r.aplicadas;
+      pendingSave = r.state;
+    } else {
+      // Nada que guardar: todo se descartó o el servidor ya lo tenía.
+      diario = [];
+      pendingSave = null;
+    }
+
+    // 3) Un solo aviso, si algo no se pudo hacer o quedó en duda.
+    avisarDescartes(r.descartadas.map((d) => d.motivo), huboDudas);
+    return "ok";
+  };
+  /**
+   * El aviso de lo que una reaplicación no pudo conservar. Se guarda además en `avisoDescarte` para
+   * quien vaya a mostrar su propio mensaje justo después (el cierre): un aviso que tapa a otro en el
+   * mismo instante es un descarte en silencio.
+   */
+  let avisoDescarte: string | null = null;
+  const avisarDescartes = (motivos: string[], huboDudas: boolean) => {
+    avisoDescarte =
+      huboDudas || motivos.some((m) => m !== "cerrado") ? CONFLICTO
+      : motivos.length > 0 ? "Ese mes está cerrado: el cambio no se guardó."
+      : null;
+    if (avisoDescarte) get().showToast(avisoDescarte);
+  };
+  /** `aviso`, precedido de lo que la puesta al día descartó, si descartó algo. */
+  const trasDescarte = (aviso: string) => {
+    const previo = avisoDescarte;
+    avisoDescarte = null;
+    return previo && previo !== aviso ? `${previo} ${aviso}` : aviso;
+  };
+
+  /**
+   * FR-3604 — ponerse al día tras un 409 del cierre o de la reapertura, para decidir si se reintenta.
+   * Con cambios propios sin confirmar se conservan (la rutina de reaplicación); sin ellos, es la
+   * convergencia de siempre, callada si llega y con su aviso si no (BG-088). Corre dentro de `exclusive`.
+   *
+   * @returns true si la versión del servidor quedó en pantalla.
+   */
+  const alDiaTrasConflicto = async (): Promise<boolean> => {
+    avisoDescarte = null;
+    if (diario.length > 0) return (await reaplicarTrasConflicto()) === "ok";
+    // Sin cambios propios al empezar. Pero el usuario puede teclear mientras la lectura viaja: eso
+    // entra en ESTE array, que la convergencia suelta al llegar. Se guarda la referencia y, si algo
+    // entró, se vuelve a hacer sobre lo recién cargado en vez de perderse sin aviso.
+    const tecleado = diario;
+    if ((await convergerTrasConflicto("si-falla")) !== true) return false;
+    if (tecleado.length > 0) {
+      const remoto = get().data;
+      const r = reaplicar(remoto, tecleado);
+      if (r.state !== remoto) {
+        set({ data: r.state });
+        diario = r.aplicadas;
+        pendingSave = r.state; // sale cuando `exclusive` suelte la cola
+      }
+      avisarDescartes(r.descartadas.map((d) => d.motivo), false);
+    }
+    return true;
+  };
+
   const drainSaves = async () => {
     if (saveInFlight || !repo) return;
     saveInFlight = true;
+    // FR-3601: cuántos 409 seguidos lleva esta vuelta. Al cuarto se deja de insistir.
+    let rechazos = 0;
     try {
       while (pendingSave) {
         const data = pendingSave;
         pendingSave = null;
+        // El snapshot lleva TODO lo hecho hasta ahora: confirma el diario entero tal como está. Si
+        // mientras viaja el diario se suelta (salir, converger), ya no es este y no se toca.
+        const elDiario = diario;
+        const cubre = diario.length;
         /**
          * `save` devuelve false en DOS casos distintos y cada uno pide una respuesta distinta:
          *   · 409 stale  → converger al servidor (ADR-06/FR-508) y AVISAR: con las escrituras ya
@@ -492,6 +686,12 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           // cliente, así que lo que tiene es su versión más lo que acaba de escribir.
           sinGuardar = false;
           convergenciaPendiente = false;
+          baseRechazada = false; // el servidor aceptó esta base
+          rechazos = 0;
+          // Confirmado: esas intenciones ya están en el servidor. Y si entró con esta base, ningún
+          // guardado anterior de resultado dudoso había entrado.
+          if (diario === elDiario) diario.splice(0, cubre);
+          inciertos = [];
           if (get().storageError === "network" || get().storageError === "conflict") set({ storageError: null });
           continue;
         }
@@ -506,7 +706,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           const periodos = repo.closedViolation;
           repo.closedViolation = null;
           const habiaMas = pendingSave !== null;
-          pendingSave = null;
+          soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
           await doResync();
           get().showToast(conLoPosterior(
             periodos.length === 1
@@ -524,7 +724,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           const celdas = repo.cellMismatch;
           repo.cellMismatch = null;
           const habiaMas = pendingSave !== null;
-          pendingSave = null;
+          soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
           await doResync();
           get().showToast(conLoPosterior(
             celdas.length === 1
@@ -540,7 +740,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           const motivo = repo.definitiveRejection;
           repo.definitiveRejection = null;
           const habiaMas = pendingSave !== null;
-          pendingSave = null;
+          soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
           await doResync();
           get().showToast(conLoPosterior(
             motivo === "period_mismatch"
@@ -551,12 +751,27 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           return;
         }
         if (repo.conflicted) {
-          // Otra sesión escribió primero: el servidor gana (last-write-wins informado). Lo local
-          // que quedó por enviar ya nació de un estado perdedor — se descarta, pero AVISANDO.
-          pendingSave = null;
-          await convergerTrasConflicto();
+          // Otra sesión escribió primero —que puede ser la página anterior de este mismo usuario—.
+          // FR-3601: los cambios sin confirmar se vuelven a hacer sobre la versión del servidor y se
+          // guardan; la vuelta siguiente del bucle envía el resultado. Sin diario (un reenvío de lo
+          // que había en pantalla) o al cuarto rechazo seguido, lo de siempre: el servidor gana y se avisa.
+          baseRechazada = true;
+          rechazos += 1;
+          if (diario.length === 0 || rechazos > MAX_REAPLICACIONES) {
+            soltarPendiente();
+            await convergerTrasConflicto();
+          } else {
+            await reaplicarTrasConflicto();
+          }
         } else {
           sinGuardar = true;
+          // El guardado pudo haber entrado aunque su respuesta no llegara. Sus intenciones quedan en
+          // duda: no se re-ejecutan a ciegas sobre un servidor que podría tenerlas ya (duplicaría un
+          // movimiento). Si la base ya estaba rechazada no hay duda posible: no entró.
+          if (!baseRechazada && diario === elDiario && cubre > 0) {
+            for (let i = 0; i < cubre; i++) diario[i]!.incierta = true;
+            inciertos.push({ snapshot: data, cubre });
+          }
           // Con la recarga de un conflicto todavía debida, el aviso que vale es el suyo: lo que hay en
           // pantalla no «sigue intacto», va a descartarse cuando esa recarga llegue.
           set({ storageError: convergenciaPendiente ? "conflict" : "network" });
@@ -584,8 +799,18 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       }
     });
   };
-  const persist = (data: LedgerState) => {
+  /**
+   * Guarda un cambio del usuario (FR-3601): el snapshot va a la cola, como siempre, y la intención al
+   * diario, para poder repetirla si el servidor rechaza el guardado por revisión vieja.
+   */
+  const commit = (data: LedgerState, intent: Intent) => {
+    diario.push(intent);
     pendingSave = data;
+    kickDrain();
+  };
+  /** Vuelve a enviar lo que hay en pantalla, sin un cambio nuevo: no añade nada al diario. */
+  const reenviar = () => {
+    pendingSave = get().data;
     kickDrain();
   };
   /**
@@ -623,6 +848,16 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     exclusiveChain = run.catch(() => undefined);
     return run;
   };
+  // FR-3601 — piezas con las que cada acción describe su intención. `aplicar` recibe el estado sobre
+  // el que hay que volver a hacer el cambio y recalcula a partir de él periodos, calendario y reglas;
+  // solo los argumentos del usuario, la fecha y el horizonte se capturan como valor.
+  const periodosDe = (base: LedgerState, horizon: Horizon): PeriodKey[] => periodsFor(base, horizon, nowFor(base));
+  const NO_ESTA = { inaplicable: "ausente" as const };
+  const NO_REGLA = { inaplicable: "regla" as const };
+  const NO_CERRADO = { inaplicable: "cerrado" as const };
+  const intencion = (etiqueta: string, toca: PeriodKey[], cinta: string[], aplicar: Intent["aplicar"]): Intent =>
+    ({ etiqueta, aplicar, cinta, toca, incierta: false });
+
   // Anti doble-tap: firma + timestamp del último guardado (no persistido; vive en la sesión).
   let lastSig: string | null = null;
   let lastAt = 0;
@@ -669,16 +904,47 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
      *
      * @aitri-trace FR-ID: FR-2002, US-ID: US-2002, AC-ID: AC-2005, TC-ID: TC-CDM-093h
      */
-    closeMonth: async () => exclusive(async () => {
+    closeMonth: async () => {
+      // FR-3604: el mes que el usuario confirmó —el que rotulaba el botón— y la frontera de entonces,
+      // tomados EN EL CLIC: dentro de `exclusive` ya pudo correr la reaplicación de un guardado en
+      // vuelo y el estado ser otro. El servidor decide qué mes cierra con solo la revisión: pedirlo a
+      // ciegas cerraría el mes SIGUIENTE si otra sesión ya cerró este. Se pide —la primera vez y en
+      // cada reintento— solo si el mes por cerrar sigue siendo el mismo y la frontera no se movió.
+      const h = get().horizon;
+      const cerrable = (d: LedgerState) => nextClosable(d, nowFor(d), periodsFor(d, h, nowFor(d)));
+      const objetivo = cerrable(get().data);
+      const frontera = closureFor(get().data).closedThrough;
+      return exclusive(async () => {
       if (!repo) return;
-      const res = await repo.closure("close");
+      /** true si ya no toca cerrar lo que se confirmó; deja dicho por qué. */
+      const cambioElObjetivo = (): boolean => {
+        const ahora = get().data;
+        if (cerrable(ahora) === objetivo && closureFor(ahora).closedThrough === frontera) return false;
+        get().showToast(trasDescarte(
+          objetivo !== null && isClosed(ahora.closure, objetivo)
+            ? `${cycleLabel(calendarFor(ahora), objetivo)} ya estaba cerrado.`
+            : CONFLICTO
+        ));
+        return true;
+      };
+      avisoDescarte = null;
+      if (objetivo !== null && cambioElObjetivo()) return;
+      let res = await repo.closure("close");
+      for (let n = 0; !res.ok && res.reason === "revision_conflict" && n < MAX_REAPLICACIONES; n++) {
+        if (!(await alDiaTrasConflicto())) return;
+        if (objetivo === null || cambioElObjetivo()) {
+          if (objetivo === null) get().showToast(trasDescarte(CONFLICTO));
+          return;
+        }
+        res = await repo.closure("close");
+      }
       if (!res.ok && res.reason === "unauthorized") { onSessionExpired(); return; } // BG-073
       if (res.ok) {
         set({ data: { ...get().data, closure: res.closure } });
         // El aviso nombra el periodo que el SERVIDOR cerró (decisión del usuario, 8-oct-2026): con el
         // cierre también en el teléfono, «Mes cerrado.» a secas no decía cuál.
         const cerrado = res.closure.closedThrough;
-        get().showToast(cerrado ? `${cycleLabel(calendarFor(get().data), cerrado)} cerrado.` : "Mes cerrado.");
+        get().showToast(trasDescarte(cerrado ? `${cycleLabel(calendarFor(get().data), cerrado)} cerrado.` : "Mes cerrado."));
         return;
       }
       if (res.reason === "revision_conflict") {
@@ -701,7 +967,8 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           ? "No hay ningún mes por cerrar."
           : "No se pudo cerrar el mes."
       );
-    }),
+      });
+    },
 
     /**
      * Reabre el último mes cerrado (FR-2005). Los dos rechazos posibles se explican distinto
@@ -710,9 +977,33 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
      *
      * @aitri-trace FR-ID: FR-2005, US-ID: US-2005, AC-ID: AC-2015, TC-ID: TC-CDM-093h
      */
-    reopenMonth: async () => exclusive(async () => {
+    reopenMonth: async () => {
+      // FR-3604: igual que el cierre — el mes por reabrir se toma en el clic y se pide solo si sigue siendo ese.
+      const objetivo = nextReopenable(get().data.closure);
+      const frontera = closureFor(get().data).closedThrough;
+      return exclusive(async () => {
       if (!repo) return;
-      const res = await repo.closure("reopen");
+      const cambioElObjetivo = (): boolean => {
+        const ahora = get().data;
+        if (nextReopenable(ahora.closure) === objetivo && closureFor(ahora).closedThrough === frontera) return false;
+        get().showToast(trasDescarte(
+          objetivo !== null && !isClosed(ahora.closure, objetivo)
+            ? `${cycleLabel(calendarFor(ahora), objetivo)} ya estaba abierto.`
+            : CONFLICTO
+        ));
+        return true;
+      };
+      avisoDescarte = null;
+      if (objetivo !== null && cambioElObjetivo()) return;
+      let res = await repo.closure("reopen");
+      for (let n = 0; !res.ok && res.reason === "revision_conflict" && n < MAX_REAPLICACIONES; n++) {
+        if (!(await alDiaTrasConflicto())) return;
+        if (objetivo === null || cambioElObjetivo()) {
+          if (objetivo === null) get().showToast(trasDescarte(CONFLICTO));
+          return;
+        }
+        res = await repo.closure("reopen");
+      }
       if (!res.ok && res.reason === "unauthorized") { onSessionExpired(); return; } // BG-073
       if (res.ok) {
         set({ data: { ...get().data, closure: res.closure } });
@@ -733,7 +1024,8 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           ? "Ya tienes un mes reabierto: ciérralo antes de reabrir otro."
           : "No hay ningún mes cerrado que reabrir."
       );
-    }),
+      });
+    },
 
     setHorizon: (h) => {
       const next = normalizeHorizon(h);
@@ -828,11 +1120,19 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     },
 
     applyReserveEdit: (leafId, month, plane, newAmount) => {
-      const result = applyReserveCellEdit(get().data, { leafId, period: month, plane, newAmount }, get().activePeriods());
+      const h = get().horizon;
+      const cinta: string[] = [];
+      const calc = (base: LedgerState) => applyReserveCellEdit(base, { leafId, period: month, plane, newAmount }, periodosDe(base, h));
+      const result = withUidTape(cinta, () => calc(get().data));
       if ("rejected" in result || result.noop) return result;
       reserveUndo = null; // editar celdas descarta la ventana de undo del último retiro
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, intencion("applyReserveEdit", [month], cinta, (base) => {
+        if (!findNode(base.nodes, leafId)) return NO_ESTA;
+        const r = calc(base);
+        if ("rejected" in r) return NO_REGLA;
+        return r.noop ? base : r.state;
+      }));
       return result;
     },
 
@@ -849,12 +1149,24 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // el momento presente en UTC, fuera del periodo de la columna, y el servidor rechazaba el
       // snapshot entero con `period_mismatch`.
       const date = proposedDate(calendarFor(prev), month, new Date());
-      const result = applyReserveOp(prev, { from, to: AVAILABLE_ID, period: month, amount, date, ...(note !== undefined ? { note } : {}) }, get().activePeriods());
+      const h = get().horizon;
+      const cinta: string[] = [];
+      // La fecha propuesta vale mientras caiga en la columna; si el calendario del estado de destino es
+      // otro (la otra sesión cambió de modo de periodo), se vuelve a proponer con ese calendario.
+      const ahora = new Date();
+      const fechaEn = (base: LedgerState) => (isDateInPeriod(calendarFor(base), month, date) ? date : proposedDate(calendarFor(base), month, ahora));
+      const calc = (base: LedgerState) =>
+        applyReserveOp(base, { from, to: AVAILABLE_ID, period: month, amount, date: fechaEn(base), ...(note !== undefined ? { note } : {}) }, periodosDe(base, h));
+      const result = withUidTape(cinta, () => calc(prev));
       if ("rejected" in result) return result;
       // Retiro: red mínima para un gesto rápido — toast 6s con Deshacer (un nivel).
       reserveUndo = { movementId: result.movement.id, afterData: result.state };
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, intencion("applyReserveWithdrawal", [month], cinta, (base) => {
+        if (!findNode(base.nodes, from)) return NO_ESTA;
+        const r = calc(base);
+        return "rejected" in r ? NO_REGLA : r.state;
+      }));
       pushToast(retiroToast(prev, result.movement.target, result.movement.amount), true, 6000);
       return result;
     },
@@ -875,7 +1187,9 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
         get().showToast("Ese mes ya está cerrado: el retiro no se puede deshacer.");
         return;
       }
-      const result = removeReserveOp(actual, movementId, get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => removeReserveOp(base, movementId, periodosDe(base, h));
+      const result = calc(actual);
       if ("rejected" in result) {
         // Quitar el retiro rompería una regla: es lo que pasa cuando el retiro cubría un gasto —sin
         // él, el mes queda con gastos sin respaldo—. Se dice el motivo real, con el texto de la regla.
@@ -889,17 +1203,30 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       }
       toastSeq += 1; // el temporizador del aviso que se cierra ya no tiene nada que quitar
       set({ ...(result.state !== actual ? { data: result.state } : {}), toast: null, toastUndo: false });
-      if (result.state !== actual) persist(result.state);
+      if (result.state !== actual) {
+        commit(result.state, intencion("undoLastReserveOp", retiro ? [retiro.period] : [], [], (base) => {
+          if (!base.movements.some((m) => m.id === movementId)) return base; // ya no está: es lo que se quería
+          const r = calc(base);
+          return "rejected" in r ? NO_REGLA : r.state;
+        }));
+      }
     },
 
     removeReserveWithdrawal: (movementId) => {
       const prev = get().data;
-      const result = removeReserveOp(prev, movementId, get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => removeReserveOp(base, movementId, periodosDe(base, h));
+      const result = calc(prev);
       if ("rejected" in result) return { ok: false, rejected: result.rejected };
       if (result.state === prev) return { ok: true }; // no era una operación eliminable: no-op
+      const quitada = prev.movements.find((m) => m.id === movementId);
       reserveUndo = null;
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, intencion("removeReserveWithdrawal", quitada ? [quitada.period] : [], [], (base) => {
+        if (!base.movements.some((m) => m.id === movementId)) return base; // ya no está: es lo que se quería
+        const r = calc(base);
+        return "rejected" in r ? NO_REGLA : r.state;
+      }));
       return { ok: true };
     },
 
@@ -907,12 +1234,18 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       const prev = get().data;
       const editada = prev.movements.find((m) => m.id === movementId);
       if (editada && isClosed(prev.closure, editada.period)) return { ok: false, rejected: "invalid_target" as const }; // BG-080 (a)
-      const result = editReserveOp(prev, movementId, amount, get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => editReserveOp(base, movementId, amount, periodosDe(base, h));
+      const result = calc(prev);
       if ("rejected" in result) return { ok: false, rejected: result.rejected };
       if (result.state === prev) return { ok: true }; // mismo monto: no-op
       reserveUndo = null;
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, intencion("editReserveOp", editada ? [editada.period] : [], [], (base) => {
+        if (!base.movements.some((m) => m.id === movementId)) return NO_ESTA;
+        const r = calc(base);
+        return "rejected" in r ? NO_REGLA : r.state;
+      }));
       return { ok: true };
     },
 
@@ -922,23 +1255,41 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     // @aitri-trace FR-ID: FR-3002, US-ID: US-3002, AC-ID: AC-3005, TC-ID: TC-SDB-019h
     planWithdrawal: (from, month, amount, note) => {
       const prev = get().data;
-      const result = planRetiro(prev, { leafId: from, period: month, amount, note, day: todayISO() }, get().activePeriods());
+      const h = get().horizon;
+      const day = todayISO();
+      const cinta: string[] = [];
+      const calc = (base: LedgerState) => planRetiro(base, { leafId: from, period: month, amount, note, day }, periodosDe(base, h));
+      const result = withUidTape(cinta, () => calc(prev));
       if ("rejected" in result) return { ok: false, rejected: result.rejected };
       reserveUndo = null;
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, {
+        ...intencion("planWithdrawal", [month], cinta, (base) => {
+          if (!findNode(base.nodes, from)) return NO_ESTA;
+          const r = calc(base);
+          return "rejected" in r ? NO_REGLA : r.state;
+        }),
+        aditiva: true, // el plan SUMA al que hubiera, y sin nota no deja id
+      });
       return { ok: true };
     },
 
     // @aitri-trace FR-ID: FR-3003, US-ID: US-3003, AC-ID: AC-3009, TC-ID: TC-SDB-036h, TC-SDB-037f
     editPlannedWithdrawal: (leafId, month, amount) => {
       const prev = get().data;
-      const result = editPlannedRetiro(prev, leafId, month, amount, get().activePeriods());
+      const h = get().horizon;
+      const cinta: string[] = [];
+      const calc = (base: LedgerState) => editPlannedRetiro(base, leafId, month, amount, periodosDe(base, h));
+      const result = withUidTape(cinta, () => calc(prev));
       if ("rejected" in result) return { ok: false, rejected: result.rejected };
       if (result.state === prev) return { ok: true }; // mismo monto: no-op
       reserveUndo = null;
       set({ data: result.state });
-      persist(result.state);
+      commit(result.state, intencion("editPlannedWithdrawal", [month], cinta, (base) => {
+        if (!findNode(base.nodes, leafId)) return NO_ESTA;
+        const r = calc(base);
+        return "rejected" in r ? NO_REGLA : r.state;
+      }));
       return { ok: true };
     },
 
@@ -947,10 +1298,19 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     //
     // @aitri-trace FR-ID: FR-2601, US-ID: US-2601, AC-ID: AC-2601a, TC-ID: TC-FDC-001h, TC-FDC-002e
     addCellNote: (leafId, month, text, plane = "actual") => {
-      const result = addCellNote(get().data, leafId, month, text, get().activePeriods(), todayISO(), plane);
+      const h = get().horizon;
+      const day = todayISO();
+      const cinta: string[] = [];
+      const calc = (base: LedgerState) => addCellNote(base, leafId, month, text, periodosDe(base, h), day, plane);
+      const result = withUidTape(cinta, () => calc(get().data));
       if ("rejected" in result) return false;
       set({ data: result.state });
-      persist(result.state);
+      // Un comentario no es una cifra: el cierre del mes no lo impide (`toca` vacío).
+      commit(result.state, intencion("addCellNote", [], cinta, (base) => {
+        if (!findNode(base.nodes, leafId)) return NO_ESTA;
+        const r = calc(base);
+        return "rejected" in r ? NO_REGLA : r.state;
+      }));
       return true;
     },
 
@@ -1013,13 +1373,14 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // aquí: antes de ella no hay nada que el usuario haya podido editar.
       // Y con una edición que no llegó a guardarse: lo cargado no la tiene (ver `sinGuardar`).
       if (yaHidratado && (get().data !== antes || saveInFlight || pendingSave || sinGuardar)) {
-        if (sinGuardar && !saveInFlight && !pendingSave) persist(get().data);
+        if (sinGuardar && !saveInFlight && !pendingSave) reenviar();
         return;
       }
       // Y nunca hacia atrás: la respuesta de una re-hidratación que viajó mientras un guardado llegaba
       // trae un estado anterior al que este cliente ya tiene confirmado (BG-088, revisión adversarial).
       if (yaHidratado && loaded && revision < repo.currentRevision) return;
       repo.adopt(loaded ? revision : 0);
+      baseRechazada = false; // base nueva: toda adopción de revisión la baja
       alCargar(loaded ? revision : 0);
       // BG-010: `nextSeq()` solo era monotónico dentro del proceso, así que la primera escritura de
       // esta sesión reutilizaba `createdAt` bajos y se colaba delante de las anteriores en el orden
@@ -1042,6 +1403,17 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => { if (j && typeof j.horizon === "number") set({ horizon: normalizeHorizon(j.horizon) }); })
         .catch(() => { /* preferencia ilegible: se queda el defecto */ });
+      // FR-3605: el saludo del canal en vivo pudo llegar mientras esta carga viajaba (arrancan
+      // juntos). Si dijo una revisión posterior a la que se acaba de cargar, la página nació atrasada.
+      if (mayorRevisionVista > repo.currentRevision) void get().resync();
+    },
+
+    revisionVista: (revision) => {
+      if (!Number.isFinite(revision)) return;
+      if (revision > mayorRevisionVista) mayorRevisionVista = revision;
+      // Antes de la primera carga no hay con qué comparar: `hydrate()` compara al terminar.
+      if (!repo || !get().hydrated) return;
+      if (revision > repo.currentRevision) void get().resync();
     },
 
     /** Re-carga desde la fuente de verdad (sync en vivo / resolución de conflicto). */
@@ -1067,7 +1439,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // Hay una edición en pantalla que el servidor no tiene: recargar la borraría. Se reintenta el
       // guardado; si llega, apaga el aviso, y si otro dispositivo escribió antes, el 409 converge
       // avisando, como cualquier conflicto.
-      if (sinGuardar) { persist(get().data); return; }
+      if (sinGuardar) { reenviar(); return; }
       await doResync("si-no-cambio");
     },
 
@@ -1081,51 +1453,91 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       if (lastSig === sig && now - lastAt < DOUBLE_TAP_MS) return false;
 
       const prev = get().data;
-      const data = addMovement(prev, input, get().activePeriods());
+      const h = get().horizon;
+      const cinta: string[] = [];
+      const calc = (base: LedgerState) => addMovement(base, input, periodosDe(base, h));
+      const data = withUidTape(cinta, () => calc(prev));
       if (data === prev) return false; // inválido: no se persiste
       lastSig = sig;
       lastAt = now;
       set({ data });
-      persist(data);
+      commit(data, intencion("addMovement", [input.period], cinta, (base) => {
+        if (!findNode(base.nodes, input.catId) || (input.subId && !findNode(base.nodes, input.subId))) return NO_ESTA;
+        // Con otro calendario en el estado de destino, la fecha puede haber quedado fuera de su periodo.
+        if (input.date && !isDateInPeriod(calendarFor(base), input.period, input.date)) return NO_REGLA;
+        const r = calc(base);
+        return r === base ? NO_REGLA : r;
+      }));
       return true;
     },
     createNode: (input) => {
       const prev = get().data;
-      const data = createNode(prev, input);
-      if (data === prev) return null; // rechazado (forma inválida)
-      // BG-095: el primer hijo de una hoja se lleva sus cifras; si alguna es de un mes cerrado, el
-      // servidor rechazaría el guardado. No se aplica ni se envía.
-      if (structureChangeTouchesClosed(prev, data)) { get().showToast(TOCA_CERRADO); return null; }
+      const cinta: string[] = [];
+      // Una sola definición para la primera vez y para la reaplicación (FR-3601).
+      const calc = (base: LedgerState): LedgerState | typeof NO_REGLA | typeof NO_CERRADO => {
+        const r = createNode(base, input);
+        if (r === base) return NO_REGLA; // rechazado (forma inválida)
+        // BG-095: el primer hijo de una hoja se lleva sus cifras; si alguna es de un mes cerrado, el
+        // servidor rechazaría el guardado. No se aplica ni se envía.
+        return structureChangeTouchesClosed(base, r) ? NO_CERRADO : r;
+      };
+      const data = withUidTape(cinta, () => calc(prev));
+      if ("inaplicable" in data) {
+        if (data === NO_CERRADO) get().showToast(TOCA_CERRADO);
+        return null;
+      }
       set({ data });
-      persist(data);
+      commit(data, intencion("createNode", [], cinta, (base) =>
+        input.parentId !== null && !findNode(base.nodes, input.parentId) ? NO_ESTA : calc(base)));
       return data.nodes[data.nodes.length - 1]?.id ?? null;
     },
     renameNode: (id, name) => {
       const data = renameNode(get().data, id, name);
       set({ data });
-      persist(data);
+      commit(data, intencion("renameNode", [], [], (base) => (findNode(base.nodes, id) ? renameNode(base, id, name) : NO_ESTA)));
     },
     setNodeIcon: (id, icon) => {
       const data = setNodeIcon(get().data, id, icon);
       set({ data });
-      persist(data);
+      commit(data, intencion("setNodeIcon", [], [], (base) => (findNode(base.nodes, id) ? setNodeIcon(base, id, icon) : NO_ESTA)));
     },
     deleteNode: (id) => {
       const prev = get().data;
-      const res = deleteNode(prev, id, get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => {
+        const r = deleteNode(base, id, periodosDe(base, h));
+        if ("blocked" in r) return r;
+        return structureChangeTouchesClosed(base, r.state) ? NO_CERRADO : r; // BG-095
+      };
+      const res = calc(prev);
       if ("blocked" in res) return res.blocked;
-      if (structureChangeTouchesClosed(prev, res.state)) { get().showToast(TOCA_CERRADO); return "closed_period"; } // BG-095
+      if ("inaplicable" in res) { get().showToast(TOCA_CERRADO); return "closed_period"; }
       set({ data: res.state });
-      persist(res.state);
+      commit(res.state, intencion("deleteNode", [], [], (base) => {
+        if (!findNode(base.nodes, id)) return base; // la otra sesión ya lo borró: es lo que se quería
+        const r = calc(base);
+        if ("blocked" in r) return NO_REGLA;
+        return "inaplicable" in r ? r : r.state;
+      }));
       return "ok";
     },
     moveNode: (id, dest) => {
       const prev = get().data;
-      const res = moveNode(prev, id, dest);
+      const calc = (base: LedgerState) => {
+        const r = moveNode(base, id, dest);
+        if ("rejected" in r) return r;
+        return structureChangeTouchesClosed(base, r.state) ? NO_CERRADO : r; // BG-095
+      };
+      const res = calc(prev);
       if ("rejected" in res) return res.rejected;
-      if (structureChangeTouchesClosed(prev, res.state)) { get().showToast(TOCA_CERRADO); return "closed_period"; } // BG-095
+      if ("inaplicable" in res) { get().showToast(TOCA_CERRADO); return "closed_period"; }
       set({ data: res.state });
-      persist(res.state);
+      commit(res.state, intencion("moveNode", [], [], (base) => {
+        if (!findNode(base.nodes, id)) return NO_ESTA;
+        const r = calc(base);
+        if ("rejected" in r) return NO_REGLA;
+        return "inaplicable" in r ? r : r.state;
+      }));
       return "ok";
     },
     /**
@@ -1160,12 +1572,24 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       const now = Date.now();
       if (lastSig === sig && now - lastAt < DOUBLE_TAP_MS) return false;
 
-      const data = addMovement(prev, { type: node.type, catId, subId, amount, period, date, ...(note !== undefined ? { note } : {}) }, get().activePeriods());
-      if (data === prev) return false; // monto inválido: no se persiste
+      const h = get().horizon;
+      const cinta: string[] = [];
+      // La hoja se vuelve a mirar en el estado de destino: su tipo y su lugar en el árbol pudieron cambiar.
+      const calc = (base: LedgerState): LedgerState | typeof NO_ESTA | typeof NO_REGLA => {
+        const hoja = findNode(base.nodes, leafId);
+        if (!hoja) return NO_ESTA;
+        if (hoja.type === "transfer" || !isDateInPeriod(calendarFor(base), period, date)) return NO_REGLA;
+        const cat = hoja.level === "sub" && hoja.parentId ? hoja.parentId : leafId;
+        const sub = hoja.level === "sub" ? leafId : null;
+        const r = addMovement(base, { type: hoja.type, catId: cat, subId: sub, amount, period, date, ...(note !== undefined ? { note } : {}) }, periodosDe(base, h));
+        return r === base ? NO_REGLA : r;
+      };
+      const data = withUidTape(cinta, () => calc(prev));
+      if ("inaplicable" in data) return false; // monto inválido: no se persiste
       lastSig = sig;
       lastAt = now;
       set({ data });
-      persist(data);
+      commit(data, intencion("addMovementInCell", [period], cinta, calc));
       return true;
     },
     /**
@@ -1184,14 +1608,25 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       if (!mv) return { ok: false, reason: "not_found" };
       if (isClosed(prev.closure, mv.period)) return { ok: false, reason: "closed" };
 
-      const r = editMovement(prev, id, patch, calendarFor(prev), get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => editMovement(base, id, patch, calendarFor(base), periodosDe(base, h));
+      const r = calc(prev);
       if ("rejected" in r) {
         return r.rejected === "negative_cell"
           ? { ok: false, reason: "negative_cell", cells: r.cells }
           : { ok: false, reason: r.rejected };
       }
       set({ data: r.state });
-      persist(r.state);
+      commit(r.state, intencion("editMovement", [], [], (base) => {
+        const actual = base.movements.find((m) => m.id === id);
+        if (!actual) return NO_ESTA;
+        if (isClosed(base.closure, actual.period)) return NO_CERRADO;
+        const x = calc(base);
+        if ("rejected" in x) return NO_REGLA;
+        // El cambio pudo MOVER el movimiento a otro periodo: tampoco puede caer en uno cerrado.
+        const movido = x.state.movements.find((m) => m.id === id);
+        return movido && isClosed(base.closure, movido.period) ? NO_CERRADO : x.state;
+      }));
       return { ok: true };
     },
 
@@ -1213,7 +1648,13 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           : { ok: false, reason: r.rejected };
       }
       set({ data: r.state });
-      persist(r.state);
+      commit(r.state, intencion("deleteMovement", [], [], (base) => {
+        const actual = base.movements.find((m) => m.id === id);
+        if (!actual) return base; // la otra sesión ya lo borró: es lo que se quería
+        if (isClosed(base.closure, actual.period)) return NO_CERRADO;
+        const x = deleteMovement(base, id);
+        return "rejected" in x ? NO_REGLA : x.state;
+      }));
       return { ok: true };
     },
 
@@ -1226,21 +1667,42 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // (NFR-2503) siguen exactamente por donde iban.
       if (kind === "actual" && node && node.type !== "transfer") {
         const fecha = proposedDate(calendarFor(prev), month, new Date());
-        const r = adjustCell(prev, leafId, month, value, fecha, get().activePeriods());
+        const h = get().horizon;
+        const cinta: string[] = [];
+        const ahora = new Date();
+        const fechaEn = (base: LedgerState) => (isDateInPeriod(calendarFor(base), month, fecha) ? fecha : proposedDate(calendarFor(base), month, ahora));
+        const calc = (base: LedgerState) => adjustCell(base, leafId, month, value, fechaEn(base), periodosDe(base, h));
+        const r = withUidTape(cinta, () => calc(prev));
         if ("rejected" in r) return;
         // Confirmar la cifra que la celda ya tiene, cuadrada: no hay nada que escribir. Sin esto, cada
         // «Guardar» o Enter sobre una celda sin tocar mandaba un snapshot idéntico —una revisión más
         // para chocar con otro dispositivo— y mataba la ventana de «Deshacer» dejando su botón a la vista.
         if (r.created === null && (prev.actuals[leafId]?.[month] ?? 0) === (r.state.actuals[leafId]?.[month] ?? 0)) return;
         set({ data: r.state });
-        persist(r.state);
+        // Teclear el ejecutado FIJA el total de la celda: si la otra sesión registró algo en ella, el
+        // ajuste se recalcula contra lo que haya y su movimiento se conserva (FR-3602, «mismo dato»).
+        commit(r.state, intencion("setLeafAmount:ajuste", [month], cinta, (base) => {
+          if (!findNode(base.nodes, leafId)) return NO_ESTA;
+          const x = calc(base);
+          return "rejected" in x ? NO_REGLA : x.state;
+        }));
         return;
       }
-      const data = setLeafAmount(prev, leafId, month, kind, value, get().activePeriods());
+      const h = get().horizon;
+      const calc = (base: LedgerState) => setLeafAmount(base, leafId, month, kind, value, periodosDe(base, h));
+      const data = calc(prev);
       const mapa = kind === "budget" ? "budgets" : "actuals";
       if (data === prev || (prev[mapa][leafId]?.[month] ?? 0) === (data[mapa][leafId]?.[month] ?? 0)) return; // misma cifra: nada que guardar
+      const fijado = data[mapa][leafId]?.[month] ?? 0;
       set({ data });
-      persist(data);
+      commit(data, intencion("setLeafAmount", [month], [], (base) => {
+        const hoja = findNode(base.nodes, leafId);
+        if (!hoja) return NO_ESTA;
+        // La hoja dejó de serlo (la otra sesión le creó un hijo, que se llevó sus cifras): ya no es editable.
+        if (base.nodes.some((n) => n.parentId === leafId)) return NO_REGLA;
+        const x = calc(base);
+        return x === base && (base[mapa][leafId]?.[month] ?? 0) !== fijado ? NO_REGLA : x;
+      }));
     },
     setPeriod: (period) => set({ period }),
   };

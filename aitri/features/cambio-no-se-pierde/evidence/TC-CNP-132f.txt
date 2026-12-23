@@ -1,0 +1,12 @@
+TC-CNP-132f — Contraprueba: la corrida de 130h contra el código ANTERIOR a la feature (worktree desechable en da39c2e)
+Fecha: 22-dic-2026 (hora local, UTC-5). Rama develop, árbol de trabajo de la feature sobre da39c2e.
+Comando: npx playwright test tests/e2e/gestion-movil.spec.ts -g TC-GMV-124f --repeat-each=40 --workers=2 --retries=0
+
+--- Playwright ---
+  3 failed
+  37 passed (59.9s)
+exit 1
+--- servidor (código anterior a la feature, commit da39c2e) ---
+PUT /api/v1/ledger 200: 279
+PUT /api/v1/ledger 409: 1
+closure 409: 2

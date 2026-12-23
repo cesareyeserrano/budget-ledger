@@ -65,7 +65,7 @@ function errorDe(res: Exclude<MovementWriteResult, { ok: true }>, id?: string): 
 }
 
 const patchHandler = withApi<MovementPatchInput>(
-  { auth: "required", mutation: true, schema: movementPatchSchema },
+  { auth: "required", mutation: true, gate: "write", schema: movementPatchSchema },
   async ({ userId, params, body }) => {
     const res = await updateMovement(userId, params.id, body);
     if (!res.ok) return errorDe(res, params.id);
@@ -75,7 +75,7 @@ const patchHandler = withApi<MovementPatchInput>(
 );
 
 const deleteHandler = withApi(
-  { auth: "required", mutation: true },
+  { auth: "required", mutation: true, gate: "write" },
   async ({ userId, params }) => {
     const res = await removeMovement(userId, params.id);
     if (!res.ok) return errorDe(res);

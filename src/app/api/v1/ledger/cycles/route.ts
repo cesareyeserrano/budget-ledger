@@ -13,7 +13,7 @@ import { serverToday } from "@/server/clock";
 
 /** @aitri-trace FR-ID: FR-2404, US-ID: US-2404, AC-ID: AC-2412, TC-ID: TC-CIC-037h, TC-CIC-039f, TC-CIC-127h */
 const putHandler = withApi<CyclesPutBody>(
-  { auth: "required", schema: cyclesPutSchema, mutation: true },
+  { auth: "required", schema: cyclesPutSchema, mutation: true, gate: "write" },
   async ({ userId, body, req }) => {
     const res = await applyCyclesFor(userId, body.baseRevision, body.target, serverToday(req));
     if (!res.ok && "conflict" in res) {
