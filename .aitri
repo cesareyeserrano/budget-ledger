@@ -23,25 +23,9 @@
   "aitriVersion": "2.2.0",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-12-23T04:04:01.137Z",
+  "updatedAt": "2026-12-23T05:05:54.295Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-11-30T14:30:25.749Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0
-    },
-    {
-      "at": "2026-11-30T15:28:52.200Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 4,
-      "method": "git",
-      "baseRefFrom": "883084db9a7830f47816cf91079d7ae37f48ad09",
-      "baseRefTo": "10494b22ee36e029bf49b6f90987ffa7ec1b5290"
-    },
     {
       "at": "2026-12-09T13:41:19.723Z",
       "event": "reconcile-pending",
@@ -190,6 +174,22 @@
       "files": 35,
       "method": "git",
       "verifyPassedCleared": true
+    },
+    {
+      "at": "2026-12-23T05:05:42.794Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-23T05:05:54.273Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0
     }
   ],
   "cascadedPhases": [],
@@ -202,7 +202,7 @@
     "discovery": "42db4837a338f3ef50b60fb81036066d5e1111492f40522f723d4809e8a35732",
     "ux": "5c87d69120d61b586f003e597f85c6af96aed36a19ce76ba9e4b15937269954b"
   },
-  "verifyPassed": false,
+  "verifyPassed": true,
   "frSnapshots": {
     "2": [
       "FR-001",
@@ -362,7 +362,7 @@
       "at": "2026-10-05T01:32:58.898Z"
     }
   ],
-  "verifyRanRef": "a95d1a2ee5b7cc7907802db2dd68051b357a0cc9",
+  "verifyRanRef": "d7c5f28d7a960ad4cdf928a58b34c38989f65caa",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -398,13 +398,23 @@
       "FR-016": "027e93ef7fe6dbb0"
     }
   },
-  "verifyResultsHash": "1b6e8e7a66fc4e743d77a6dcf13451f98050be97b761f829240d450d3c77759c",
-  "verifyRanAt": "2026-12-15T21:52:59.283Z",
+  "verifyResultsHash": "d7508fac8e9582509878609ed32ecde8a46d8ae8ea4d5255be162b1c9b7a2b2b",
+  "verifyRanAt": "2026-12-23T05:05:42.752Z",
   "lastVerifyRun": {
     "passed": 59,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-12-15T21:52:59.283Z"
+    "at": "2026-12-23T05:05:42.752Z"
+  },
+  "verifySummary": {
+    "total": 59,
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_e2e": 0,
+    "skipped_no_marker": 0,
+    "manual": 0,
+    "manual_verified": 6
   }
 }
