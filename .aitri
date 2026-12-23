@@ -23,18 +23,9 @@
   "aitriVersion": "2.2.0",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-12-22T20:18:36.345Z",
+  "updatedAt": "2026-12-23T04:04:01.137Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-11-30T14:30:20.022Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
     {
       "at": "2026-11-30T14:30:25.749Z",
       "event": "verify-complete",
@@ -191,6 +182,14 @@
       "method": "git",
       "baseRefFrom": "2834294a4ff3a2a70a3da8229c3382bd315fa944",
       "baseRefTo": "f4cefe9529923a2e464810d721507e2b745413a6"
+    },
+    {
+      "at": "2026-12-23T04:04:01.136Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 35,
+      "method": "git",
+      "verifyPassedCleared": true
     }
   ],
   "cascadedPhases": [],
@@ -203,7 +202,7 @@
     "discovery": "42db4837a338f3ef50b60fb81036066d5e1111492f40522f723d4809e8a35732",
     "ux": "5c87d69120d61b586f003e597f85c6af96aed36a19ce76ba9e4b15937269954b"
   },
-  "verifyPassed": true,
+  "verifyPassed": false,
   "frSnapshots": {
     "2": [
       "FR-001",
@@ -407,15 +406,5 @@
     "skipped": 0,
     "manual": 0,
     "at": "2026-12-15T21:52:59.283Z"
-  },
-  "verifySummary": {
-    "total": 59,
-    "passed": 59,
-    "failed": 0,
-    "skipped": 0,
-    "skipped_e2e": 0,
-    "skipped_no_marker": 0,
-    "manual": 0,
-    "manual_verified": 6
   }
 }

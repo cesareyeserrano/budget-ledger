@@ -15,7 +15,7 @@
   "projectName": "cambio-no-se-pierde",
   "createdAt": "2026-12-22T21:24:21.000Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-12-23T04:01:33.967Z",
+  "updatedAt": "2026-12-23T04:52:05.897Z",
   "driftPhases": [],
   "events": [
     {
@@ -35,16 +35,6 @@
       "agent": "claude"
     },
     {
-      "at": "2026-12-22T22:18:40.732Z",
-      "event": "completed",
-      "phase": 2
-    },
-    {
-      "at": "2026-12-22T22:25:34.357Z",
-      "event": "completed",
-      "phase": 1
-    },
-    {
       "at": "2026-12-22T22:25:34.458Z",
       "event": "approved",
       "phase": 1,
@@ -52,21 +42,11 @@
       "agent": "claude"
     },
     {
-      "at": "2026-12-22T22:25:34.509Z",
-      "event": "completed",
-      "phase": 2
-    },
-    {
       "at": "2026-12-22T22:25:34.566Z",
       "event": "approved",
       "phase": 2,
       "interactive": false,
       "agent": "claude"
-    },
-    {
-      "at": "2026-12-22T22:25:49.595Z",
-      "event": "completed",
-      "phase": 1
     },
     {
       "at": "2026-12-22T22:25:57.029Z",
@@ -232,6 +212,38 @@
       "rootBaselineHeld": 35,
       "interactive": false,
       "agent": "claude"
+    },
+    {
+      "at": "2026-12-23T04:20:59.575Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 35,
+      "manual": 4
+    },
+    {
+      "at": "2026-12-23T04:46:01.152Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 4
+    },
+    {
+      "at": "2026-12-23T04:51:58.230Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 75,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-23T04:52:05.874Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 79,
+      "failed": 0
     }
   ],
   "cascadedPhases": [],
@@ -247,7 +259,7 @@
     "3": "96d4d6c8aa7d872f17fea3c93ac92472c64aa7112d41acb98cd51f19ab4af39c",
     "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb"
   },
-  "verifyPassed": false,
+  "verifyPassed": true,
   "driftReapprovals": [
     {
       "phase": 1,
@@ -322,5 +334,26 @@
       "FR-3606": "52ae44ee3aab38cc",
       "FR-3607": "f48c14f73b59b49c"
     }
+  },
+  "verifyResultsHash": "9194ec60e692f08403480097c5b2c30b88a296a49c4bca710338d332b64cf72e",
+  "verifyRanAt": "2026-12-23T04:46:01.104Z",
+  "verifyRanRef": "cf9f0fc79561005a485ff2da47849288f0605666",
+  "verifyRanDirty": false,
+  "lastVerifyRun": {
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0,
+    "manual": 4,
+    "at": "2026-12-23T04:46:01.104Z"
+  },
+  "verifySummary": {
+    "total": 79,
+    "passed": 79,
+    "failed": 0,
+    "skipped": 0,
+    "skipped_e2e": 0,
+    "skipped_no_marker": 0,
+    "manual": 0,
+    "manual_verified": 4
   }
 }
