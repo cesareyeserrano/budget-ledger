@@ -9082,8 +9082,14 @@
       "evidence": "aitri/product/spec/AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BUG-40",
       "reported_by": "aitri audit 2026-12-03",
       "created_at": "2026-12-08T18:11:36.270Z",
-      "updated_at": "2026-12-08T18:11:36.270Z",
-      "resolution": null
+      "updated_at": "2026-12-23T17:39:56.858Z",
+      "resolution": null,
+      "log": [
+        {
+          "at": "2026-12-23T17:39:56.858Z",
+          "text": "23-dic: la revisión automática del PR #99 encontró el mismo hueco en la puerta del agente: un PATCH de ingreso que trae a la vez una fecha anterior a todos los datos y un periodo posterior se rechaza (period_not_allowed), porque agentUpdate pasa a writeMovementWith un solo periodo de destino (patch.period) y calendarOf no cubre el mes de la nueva fecha. El registro (agentCreate) sí incluye los dos (calendarOf con body.period y el derivado de la fecha). Arreglo probable: que destino devuelva los dos periodos, en las dos vías (agente y navegador)."
+        }
+      ]
     },
     {
       "id": "BG-103",
