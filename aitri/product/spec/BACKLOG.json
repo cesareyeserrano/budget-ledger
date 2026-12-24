@@ -1385,6 +1385,32 @@
       "problem": "(1) catSubOf repetido en cinco sitios (tree.ts:94, agentRepo.ts:356, adjust.ts:156-157, mutations.ts rewriteForDelete y repointMovements). (2) Duplicados en movil: NAME_MAX en NodeScreen/NewNodeScreen, TYPE_NAME, REJECT_TEXT, busqueda de iconos, alertdialog x3. (3) setNodeIcon con el mismo icono sube la revision. (4) Comentarios desfasados en closureScope (ledgerRepo.ts:927-930) y en las reparaciones (leafDescendants[0] no sigue el orden de la grilla). Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AH",
       "status": "open",
       "createdAt": "2026-12-08T18:12:00.154Z"
+    },
+    {
+      "id": "BL-107",
+      "title": "Comentarios del Detalle: poder editar y eliminar un comentario",
+      "priority": "P2",
+      "problem": "Pedido del usuario el 2026-12-15. En el Detalle de una celda un comentario de solo texto se puede añadir (FR-2504 de diario-de-celda) y muestra su día (fecha-de-comentario), pero una vez guardado no se puede editar ni eliminar: un error de tipeo o un comentario que ya no aplica queda para siempre.",
+      "status": "open",
+      "createdAt": "2026-12-15T21:44:23.414Z"
+    },
+    {
+      "id": "BL-108",
+      "title": "Saldo real actual de cada alcancia: un lugar donde ver cuanto hay en cada una",
+      "priority": "P2",
+      "problem": "Pedido del usuario el 2026-12-15: «no sé cuánto saldo tengo en las alcancías, no hay una parte donde pueda saber cuál es el saldo real actual de cada alcancía; solo registran movimientos, no saldos». La grilla muestra por alcancía lo aportado en el mes (decisión de saldo-de-bolsillo, 2026-09-27) y el módulo de Balance solo muestra el Saldo reservado GLOBAL (suma de todas). Ninguna vista da el saldo acumulado de UNA alcancía (aportes menos retiros y traslados, arrastrado desde el inicio).",
+      "status": "open",
+      "createdAt": "2026-12-15T21:46:13.113Z"
+    },
+    {
+      "id": "BL-109",
+      "title": "Un traslado a un bolsillo pagado con un salario adelantado puede contar en el ciclo de ese salario",
+      "priority": "P2",
+      "problem": "Un ingreso puede contar en un ciclo posterior al de su fecha (ingreso-en-ciclo-futuro), pero un traslado entre bolsillos no: siempre cuenta en el ciclo de su fecha. Cuando el salario llega antes del corte y se deja contando en el ciclo siguiente, un traslado del mismo día que lo usa cae en el ciclo actual, donde ese dinero todavía no está, y la app lo rechaza por falta de saldo en Disponible. Ejemplo con cifras inventadas: entra un salario de 3.000.000 dos días antes del corte y cuenta en el ciclo siguiente; ese mismo día se mueven 800.000 a un bolsillo; el traslado cae en el ciclo que cierra, Disponible no tiene saldo y se rechaza. Ya pasó en diciembre de 2026: T-Agent lo dejó pendiente y días después lo registró con la fecha de ese día para que cayera en el ciclo nuevo (César aceptó). Se repetirá cada vez que el salario llegue adelantado y se mueva dinero ese día.",
+      "status": "open",
+      "createdAt": "2026-12-24T00:28:19.663Z",
+      "behavior": "Un traslado (aporte o mover entre bolsillos) puede contar en el ciclo que abre, igual que un ingreso en la ventana del pago adelantado, desde la app y desde la puerta del agente (period opcional), conservando su fecha real.",
+      "acceptance": "Con el salario adelantado contando en el ciclo siguiente, un traslado del mismo día que se pide en ese ciclo se acepta y conserva su fecha; sin pedirlo, sigue contando en el ciclo de su fecha como hoy; los saldos de cada ciclo cuadran; T-Agent puede registrarlo sin cambiar la fecha."
     }
   ]
 }
