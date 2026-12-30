@@ -24,7 +24,7 @@ import { BalanceModule, RetirosRow } from "./BalanceModule";
 import { OpeningCard } from "./OpeningCard";
 import { LABEL_W, CELL_W, STICKY_BASE } from "./gridLayout";
 import { cn } from "@/lib/utils";
-import { FOCUS_RING, cellAriaLabel, cellButtonProps, devolverFocoSiSePerdio, entradaFueTeclado, instalarRastreoDeEntrada, useKeyboardFocusWithin } from "./gridKeyboard";
+import { FOCUS_RING, cellAriaLabel, cellButtonProps, devolverFocoSiSePerdio, entradaFueTeclado, instalarRastreoDeEntrada, useFilaBajoElPuntero, useKeyboardFocusWithin } from "./gridKeyboard";
 import { readCatWidth, writeCatWidth, clampCatWidth } from "@/lib/gridWidth";
 import { amountChars, amountInputError, parsePesos } from "@/lib/money";
 import { focusStaysInEditor } from "./focusInside";
@@ -643,14 +643,15 @@ function TypeTotalRow({ type, label, Icon, highlightMonth, activeType, isExpande
   // rechazó el hue de estructura al verlo ("prefiero blancos, color neutro"), así que la grilla
   // queda con cero color de identidad y el canal cromático se libera para el estado.
   const color = "var(--fg)";
-  const [hover, setHover] = useState(false);
+  const puntero = useFilaBajoElPuntero(); // BG-005
+  const hover = puntero.hover;
   const teclado = useKeyboardFocusWithin(); // BG-069: el «+» también aparece al llegar con Tab
   // FR-601: la fila de tipo es destino de promoción a grupo. Solo el tipo COMPATIBLE con el nodo
   // arrastrado muestra la afordancia (prevención de error / cross-type, H5).
   const droppable = useDroppable({ id: `root:${type}` });
   const showDrop = droppable.isOver && activeType === type;
   return (
-    <div className={cn("flex", bandTop && "border-t border-t-border-strong")} data-testid="type-total-row" data-type={type} ref={droppable.setNodeRef} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={teclado.onFocus} onBlur={teclado.onBlur}>
+    <div className={cn("flex", bandTop && "border-t border-t-border-strong")} data-testid="type-total-row" data-type={type} ref={(el) => { puntero.ref.current = el; droppable.setNodeRef(el); }} onMouseEnter={puntero.onMouseEnter} onMouseLeave={puntero.onMouseLeave} onFocus={teclado.onFocus} onBlur={teclado.onBlur}>
       {/* FR-404/ADR-04: la fila de total por tipo NO es editable, así que migra de la capa elevada a
           la hundida. Efecto buscado: su rojo de identidad de tipo deja de confundirse con el rojo de
           sobre-consumo de una celda de datos. */}
@@ -739,7 +740,8 @@ function NodeRow(props: {
   const data = useLedgerStore((s) => s.data);
   const notesOf = useNotesOf(data);
   const rollups = useRollups(data, periods);
-  const [hover, setHover] = useState(false);
+  const puntero = useFilaBajoElPuntero(); // BG-005
+  const hover = puntero.hover;
   const teclado = useKeyboardFocusWithin(); // BG-069: las acciones también aparecen al llegar con Tab
   const [nameVal, setNameVal] = useState(node.name);
   const [confirmDel, setConfirmDel] = useState(false);
@@ -783,7 +785,7 @@ function NodeRow(props: {
   const rowSurface = row.leaf ? "var(--bg)" : "var(--bg-sunken)";
 
   return (
-    <div className="flex flex-col" data-testid="node-row" data-level={node.level} data-leaf={String(row.leaf)} style={{ opacity: draggable.isDragging ? 0.4 : 1 }} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={teclado.onFocus} onBlur={teclado.onBlur} ref={(el) => { rowRef.current = el; if (dropId) droppable.setNodeRef(el); }}>
+    <div className="flex flex-col" data-testid="node-row" data-level={node.level} data-leaf={String(row.leaf)} style={{ opacity: draggable.isDragging ? 0.4 : 1 }} onMouseEnter={puntero.onMouseEnter} onMouseLeave={puntero.onMouseLeave} onFocus={teclado.onFocus} onBlur={teclado.onBlur} ref={(el) => { rowRef.current = el; puntero.ref.current = el; if (dropId) droppable.setNodeRef(el); }}>
       <div className="flex">
         <div
           ref={(el) => { labelRef.current = el; draggable.setNodeRef(el); }}

@@ -62,6 +62,8 @@ function blockedMessage(code: string, detail: Record<string, unknown> | undefine
     case "first_pay_required": return firstPayMessage(undefined);
     case "first_pay_invalid": return firstPayMessage(typeof d.lastPay === "string" ? d.lastPay : undefined);
     case "no_change": return MSG.noChange;
+    // BG-096: un guardado anterior no llegó y el reintento tampoco; la recarga del cambio lo borraría.
+    case "unsaved_changes": return "Tu último cambio todavía no se guardó, así que no cambiamos el periodo. Revisa la conexión y vuelve a intentarlo.";
     case "revision_conflict": return "Tu ledger cambió desde otro dispositivo. Recarga la página y vuelve a intentarlo.";
     case "relocation_invariant": {
       const rule = String(d.rule ?? "");

@@ -77,7 +77,7 @@ export function MovementEditor({ movement, month, onDone }: { movement: Movement
   const v = movementEditVerdict(data, movement, { amount: monto, note: nota, date: fecha, target: destino, ...(elegidoVigente ? { period: elegidoVigente } : {}) }, cal, periods);
   const errorMonto = v.amountError;
   const notaLarga = v.noteTooLong;
-  const eliminar = monto !== "" && v.amount === 0;
+  const eliminar = v.erase; // BG-104: un «-» suelto no es un cero
   const patch = v.patch;
   const negativa = v.negative;
   const otroRechazo = v.otherReject;

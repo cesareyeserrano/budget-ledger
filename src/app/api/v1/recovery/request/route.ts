@@ -23,7 +23,8 @@
  */
 import "server-only";
 import { z } from "zod";
-import { HTTP, json, withApi } from "@/server/http";
+import { HTTP, json, leerJson, withApi } from "@/server/http";
+import { CUERPO_MAX } from "@/server/schemas";
 import { getAuth, RESET_CALLBACK_PATH } from "@/server/auth";
 import { isConfigured, probe } from "@/server/mail/mailer";
 import { env } from "@/server/env";
@@ -51,11 +52,16 @@ const ACK = { ok: true } as const;
  * El esquema NO se pasa a withApi a propósito: su fallo de validación devuelve 422, y el contrato
  * de esta ruta declara 400 con un código propio. La validación va dentro para controlar la forma.
  *
- * @returns 200 {ok:true} · 400 INVALID_EMAIL · 429 TOO_MANY_REQUESTS · 502 SEND_FAILED · 503 RECOVERY_UNAVAILABLE
+ * @returns 200 {ok:true} · 400 INVALID_EMAIL · 413 PAYLOAD_TOO_LARGE · 429 TOO_MANY_REQUESTS · 502 SEND_FAILED · 503 RECOVERY_UNAVAILABLE
  */
 const postHandler = withApi({ auth: "public", mutation: true }, async ({ req }) => {
-  const raw = await req.json().catch(() => undefined);
-  const parsed = requestSchema.safeParse(raw);
+  // BG-098: el cuerpo se lee con el MISMO tope que withApi aplica a las rutas con esquema (BG-090).
+  // Antes era `req.json()`: esta es la única ruta sin sesión que lee un cuerpo, y la de recuperación
+  // lo buferaba y parseaba entero, fuera cual fuera su tamaño, antes de llegar al límite de frecuencia.
+  // Un cuerpo que no se puede leer sigue siendo el 400 de siempre, como con el `.catch` de antes.
+  const leido = await leerJson(req, CUERPO_MAX.porDefecto).catch(() => ({ raw: undefined }));
+  if (!leido) return json({ error: "PAYLOAD_TOO_LARGE" }, HTTP.PAYLOAD_TOO_LARGE);
+  const parsed = requestSchema.safeParse(leido.raw);
   if (!parsed.success) return json({ error: "INVALID_EMAIL" }, HTTP.BAD_REQUEST);
 
   // Paso 1.5 — BG-015: el límite va AQUÍ, antes de sondear el SMTP y mucho antes de mirar la

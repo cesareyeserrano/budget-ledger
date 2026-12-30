@@ -174,7 +174,7 @@ interface LedgerStore {
    *  antes señalaba la cuota de localStorage, disparador que murió con el modo retirado (FR-1103).
    *  "malformed": el servidor respondió pero con un cuerpo que no cumple el contrato (BG-012) —
    *  no se sembró nada encima y lo que hay en pantalla no es de fiar. */
-  storageError: "network" | "malformed" | "conflict" | null;
+  storageError: "network" | "malformed" | "conflict" | "rejected" | null;
   /**
    * La sesión murió estando la app abierta (expiró o la revocaron desde otro dispositivo). El gate
    * vuelve al login y los datos en memoria se descartan: FR-1102 exige no dejarlos en pantalla.
@@ -195,6 +195,15 @@ interface LedgerStore {
    * de la anterior.
    */
   clearForLogout: () => void;
+  /**
+   * BG-106: lo que hay que hacer ANTES de cerrar la sesión. Espera, con tope, a los guardados en cola y
+   * a la escritura exclusiva en curso, y reintenta una vez el guardado que había fallado. Después de
+   * cerrar la sesión ya no se puede guardar nada (el servidor respondería 401).
+   *
+   * @param topeMs Cuánto esperar como mucho; un servidor colgado no puede dejar al usuario sin salir.
+   * @returns true si no queda nada sin guardar.
+   */
+  prepararSalida: (topeMs?: number) => Promise<boolean>;
   showToast: (msg: string) => void;
   /**
    * Edita una celda transfer de la grilla (modelo v4: el APORTE del mes): valida en el dominio y
@@ -319,6 +328,15 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
   // BG-088: hubo un conflicto con otro dispositivo y la recarga de su versión NO llegó. En pantalla
   // sigue el estado perdedor; hasta que la recarga llegue, nada de lo que se edite se va a guardar.
   let convergenciaPendiente = false;
+  /**
+   * BG-105: el servidor rechazó un guardado de forma definitiva (422) y la recarga de su versión no
+   * llegó. En pantalla sigue el cambio rechazado: un snapshot que saliera de ella lo volvería a llevar
+   * y hundiría, con él, la edición siguiente. Mientras esté puesta, el drenador lee la versión del
+   * servidor antes de enviar y vuelve a hacer encima solo lo que el usuario hizo después (el diario).
+   */
+  let recargaDebida = false;
+  /** BG-100: el último periodo que cerró ESTA página, para reconocer una confirmación repetida. */
+  let cerradoAqui: PeriodKey | null = null;
   // La revisión que este cliente tenía cuando se detectó ese conflicto. La deuda solo se salda con una
   // carga POSTERIOR a ella: una lectura que ya viajaba con la foto de antes no trae lo del otro dispositivo.
   let revisionEnConflicto = 0;
@@ -333,6 +351,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
    */
   const conLoPosterior = (aviso: string, habiaMas: boolean) =>
     habiaMas ? `${aviso} Tampoco lo que hiciste justo después: revísalo y repítelo.` : aviso;
+  const NO_CERRO_SIN_GUARDAR = "Tu último cambio no se pudo guardar, así que el mes no se cerró. Revisa la conexión y vuelve a intentarlo.";
   const CONFLICTO_SIN_RECARGA = "Otro dispositivo guardó cambios, pero no se pudo recargar su versión.";
   // Cuántas cargas del servidor se han adoptado, y cuántas sesiones se han olvidado. Una respuesta que
   // llega tarde se compara contra estos contadores: si entre tanto se adoptó otra carga, o la sesión
@@ -347,11 +366,12 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
    */
   const alCargar = (revision: number) => {
     cargaGen += 1;
+    recargaDebida = false; // BG-105: lo cargado ya no trae el cambio rechazado
     // Lo cargado es lo que hay en el servidor y no queda nada local sin guardar (quien llama lo
     // garantiza): cualquier aviso fijo que hubiera —red, cuerpo ilegible— ya no describe nada.
     const habiaAviso = get().storageError;
     if (!convergenciaPendiente) {
-      if (habiaAviso === "network" || habiaAviso === "malformed") set({ storageError: null });
+      if (habiaAviso === "network" || habiaAviso === "malformed" || habiaAviso === "rejected") set({ storageError: null });
       return;
     }
     if (revision <= revisionEnConflicto) return; // una foto de antes del conflicto: sigue debida
@@ -429,6 +449,17 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
   };
   const doResync = async (modo: "converge" | "si-no-cambio" = "converge"): Promise<boolean> =>
     (await cargar(modo)) === "ok";
+  /**
+   * BG-105 — la recarga que sigue a un rechazo definitivo. Si no llega, queda debida (ver
+   * `recargaDebida`) con su aviso fijo; antes se ignoraba y el cambio rechazado seguía viajando.
+   */
+  const recargarTrasRechazo = async (): Promise<void> => {
+    const r = await cargar("converge");
+    if (r === "ok" || r === "descartada" || get().sessionExpired) return;
+    recargaDebida = true;
+    // Un cuerpo ilegible ya dejó su propio aviso, que pide otra cosa («no edites»).
+    if (r !== "ilegible") set({ storageError: "rejected" });
+  };
 
   /**
    * La sesión dejó de ser válida: se descarta lo pendiente y se BORRAN los datos en memoria. No
@@ -443,6 +474,8 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     puestaAlDiaPendiente = false;
     mayorRevisionVista = 0;
     convergenciaPendiente = false;
+    recargaDebida = false;
+    cerradoAqui = null;
     sesionEpoca += 1;
     cargaGen += 1;
     reserveUndo = null;
@@ -545,6 +578,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // 204: el servidor no tiene libro; el 409 venía de una siembra que no llegó. Se envía lo que hay.
       repo.adopt(0);
       baseRechazada = false;
+      recargaDebida = false;
       pendingSave = get().data;
       return "vacio";
     }
@@ -581,6 +615,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     baseRechazada = false;
     cargaGen += 1;
     convergenciaPendiente = false;
+    recargaDebida = false;
     sinGuardar = false;
     // La ventana de «Deshacer» de un retiro apuntaba a un estado que ya no es el de pantalla (ADR-07).
     reserveUndo = null;
@@ -661,6 +696,14 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     let rechazos = 0;
     try {
       while (pendingSave) {
+        if (recargaDebida) {
+          // BG-105: la versión del servidor primero, con lo hecho después encima; la vuelta siguiente
+          // envía el resultado. Si la lectura vuelve a fallar, `pendingSave` queda vacío y el diario
+          // conserva la edición (`sinGuardar`): la reintentan la reconexión y el siguiente guardado.
+          const r = await reaplicarTrasConflicto();
+          if (r === "fallo" && recargaDebida && get().storageError === "network") set({ storageError: "rejected" });
+          continue;
+        }
         const data = pendingSave;
         pendingSave = null;
         // El snapshot lleva TODO lo hecho hasta ahora: confirma el diario entero tal como está. Si
@@ -707,7 +750,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           repo.closedViolation = null;
           const habiaMas = pendingSave !== null;
           soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
-          await doResync();
+          await recargarTrasRechazo();
           get().showToast(conLoPosterior(
             periodos.length === 1
               ? `Ese mes está cerrado: el cambio no se guardó.`
@@ -725,7 +768,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           repo.cellMismatch = null;
           const habiaMas = pendingSave !== null;
           soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
-          await doResync();
+          await recargarTrasRechazo();
           get().showToast(conLoPosterior(
             celdas.length === 1
               ? "Esa celda no cuadra con sus movimientos: el cambio no se guardó."
@@ -741,7 +784,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           repo.definitiveRejection = null;
           const habiaMas = pendingSave !== null;
           soltarPendiente(); // con su diario: lo rechazado no vuelve en un conflicto posterior
-          await doResync();
+          await recargarTrasRechazo();
           get().showToast(conLoPosterior(
             motivo === "period_mismatch"
               ? "Una fecha no corresponde a su periodo: el cambio no se guardó."
@@ -831,13 +874,24 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
    * tanto espera y sale después, con la revisión buena; si hubo conflicto, la recarga lo descarta
    * avisando. Las escrituras exclusivas se encadenan entre sí.
    */
+  /*
+   * BG-096 — `guardarAntes`: la escritura va a fijar cifras en el servidor (cerrar el mes) o a recargar
+   * el libro entero (cambiar el modo de periodo). Si un guardado anterior falló por red, la edición que
+   * llevaba está en pantalla pero no en el servidor: el cierre congelaba cifras sin ella y la recarga la
+   * borraba, con su aviso, sin decir nada. Antes de seguir se reintenta UNA vez; `fn` recibe si quedó
+   * guardado todo, para negarse y decirlo si no.
+   */
   let exclusiveChain: Promise<unknown> = Promise.resolve();
-  const exclusive = <T>(fn: () => Promise<T>): Promise<T> => {
+  const exclusive = <T>(fn: (todoGuardado: boolean) => Promise<T>, guardarAntes = false): Promise<T> => {
     const run = exclusiveChain.then(async () => {
+      // Lo que se descarte desde aquí (la cola que se espera, el reintento) se dice con el aviso de `fn`.
+      if (guardarAntes) avisoDescarte = null;
       await waitSaves();
+      if (guardarAntes && sinGuardar && !pendingSave) { reenviar(); await waitSaves(); }
+      const todoGuardado = !sinGuardar;
       saveInFlight = true; // `drainSaves` no arranca mientras esté puesto
       try {
-        return await fn();
+        return await fn(todoGuardado);
       } finally {
         saveInFlight = false;
         if (pendingSave) kickDrain();
@@ -914,12 +968,18 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       const cerrable = (d: LedgerState) => nextClosable(d, nowFor(d), periodsFor(d, h, nowFor(d)));
       const objetivo = cerrable(get().data);
       const frontera = closureFor(get().data).closedThrough;
-      return exclusive(async () => {
+      return exclusive(async (todoGuardado) => {
       if (!repo) return;
+      // BG-096: cerrar sin la edición que no se pudo guardar congelaría el mes sin ella.
+      if (!todoGuardado) { get().showToast(NO_CERRO_SIN_GUARDAR); return; }
       /** true si ya no toca cerrar lo que se confirmó; deja dicho por qué. */
       const cambioElObjetivo = (): boolean => {
         const ahora = get().data;
         if (cerrable(ahora) === objetivo && closureFor(ahora).closedThrough === frontera) return false;
+        // BG-100: lo cerró ESTA página, con una confirmación anterior (un segundo «Cerrar» desde otra
+        // pantalla de Cierre mientras el primero viajaba). No hay nada que contar: el aviso del cierre
+        // ya está en pantalla y taparlo con «ya estaba cerrado» lo convertiría en un error que no hubo.
+        if (objetivo !== null && objetivo === cerradoAqui && isClosed(ahora.closure, objetivo)) return true;
         get().showToast(trasDescarte(
           objetivo !== null && isClosed(ahora.closure, objetivo)
             ? `${cycleLabel(calendarFor(ahora), objetivo)} ya estaba cerrado.`
@@ -927,7 +987,8 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
         ));
         return true;
       };
-      avisoDescarte = null;
+      // El aviso de lo que se descartó se limpia al ENTRAR en `exclusive` (ver `guardarAntes`), no aquí:
+      // lo que el reintento del guardado acaba de descartar tiene que verse junto al aviso del cierre.
       if (objetivo !== null && cambioElObjetivo()) return;
       let res = await repo.closure("close");
       for (let n = 0; !res.ok && res.reason === "revision_conflict" && n < MAX_REAPLICACIONES; n++) {
@@ -941,6 +1002,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       if (!res.ok && res.reason === "unauthorized") { onSessionExpired(); return; } // BG-073
       if (res.ok) {
         set({ data: { ...get().data, closure: res.closure } });
+        cerradoAqui = res.closure.closedThrough;
         // El aviso nombra el periodo que el SERVIDOR cerró (decisión del usuario, 8-oct-2026): con el
         // cierre también en el teléfono, «Mes cerrado.» a secas no decía cuál.
         const cerrado = res.closure.closedThrough;
@@ -967,7 +1029,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
           ? "No hay ningún mes por cerrar."
           : "No se pudo cerrar el mes."
       );
-      });
+      }, true);
     },
 
     /**
@@ -1007,6 +1069,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       if (!res.ok && res.reason === "unauthorized") { onSessionExpired(); return; } // BG-073
       if (res.ok) {
         set({ data: { ...get().data, closure: res.closure } });
+        cerradoAqui = null; // BG-100: lo que esta página cerró ya no está cerrado
         const reabierto = res.closure.reopened;
         get().showToast(
           reabierto
@@ -1051,8 +1114,10 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       if (!res.ok && res.code === "revision_conflict") await convergerTrasConflicto(false);
       return res;
     }),
-    applyPeriodMode: async (target) => exclusive(async () => {
+    applyPeriodMode: async (target) => exclusive(async (todoGuardado) => {
       if (!repo) return { ok: false as const, code: "network" };
+      // BG-096: la recarga que sigue al cambio borraría la edición que no se pudo guardar.
+      if (!todoGuardado) return { ok: false as const, code: "unsaved_changes" };
       const res = await repo.applyCycles(target);
       if (!res.ok) {
         if (res.code === "unauthorized") { onSessionExpired(); return res; } // BG-073
@@ -1070,7 +1135,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // BG-066: el calendario cambió; el filtro pasa al periodo en curso del calendario nuevo.
       set({ storageError: null, period: { mode: "month", month: nowFor(get().data) } });
       return { ok: true as const };
-    }),
+    }, true),
     setStart: async (startMonth, openingBalance, opts) => exclusive(async () => {
       if (!repo) return { ok: false as const, reason: "no_repo" };
       // La declaración AUTOMÁTICA de la tarjeta de arranque solo vale si nadie declaró antes. Se mira
@@ -1109,6 +1174,22 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     sessionExpired: false,
     loadFailed: false,
     clearForLogout: () => forget(),
+    prepararSalida: async (topeMs = 5000) => {
+      if (!repo) return true;
+      let reloj: ReturnType<typeof setTimeout> | undefined;
+      const tope = new Promise<void>((r) => { reloj = setTimeout(r, topeMs); });
+      const vaciar = (async () => {
+        await exclusiveChain; // un cierre o un cambio de modo en curso termina primero
+        await waitSaves();
+        if (sinGuardar && !pendingSave) { reenviar(); await waitSaves(); }
+      })();
+      try {
+        await Promise.race([vaciar, tope]);
+      } finally {
+        clearTimeout(reloj);
+      }
+      return !sinGuardar && !pendingSave && !saveInFlight;
+    },
     clearSessionExpired: () => {
       if (repo) repo.unauthorized = false;
       set({ sessionExpired: false, storageError: null });

@@ -100,7 +100,7 @@ export function MovementEditScreen({ movement, leaf }: { movement: Movement; lea
   try { periodoDeFecha = cal.periodForDate(date); } catch { periodoDeFecha = null; }
   const elegidoVigente = elegido !== null && periodoDeFecha !== null && comparePeriods(elegido, periodoDeFecha) >= 0 ? elegido : null;
   const verdict = movementEditVerdict(data, movement, { amount: amountText, note, date, target, ...(elegidoVigente ? { period: elegidoVigente } : {}) }, cal, periods);
-  const erase = amountText !== "" && verdict.amount === 0;
+  const erase = verdict.erase; // BG-104: un «-» suelto no es un cero; no ofrece «Borrar movimiento»
   const unchanged =
     amountText === initial.amount && note === initial.note && date === initial.date &&
     target === (initial.sel.subId ?? initial.sel.catId) && verdict.targetPeriod === movement.period;

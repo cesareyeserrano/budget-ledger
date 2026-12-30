@@ -8,7 +8,7 @@
  */
 import "server-only";
 import {
-  calendarOf, closureScope, insertMovementWith, loadLedger, writeMovementWith,
+  calendarOf, closureScope, editDestinations, insertMovementWith, loadLedger, writeMovementWith,
   type InsertMovementResult, type InsertPlan, type MovementWriteResult,
 } from "./ledgerRepo";
 import { deleteMovement, editMovement, type MovementPatch } from "@/domain/adjust";
@@ -547,7 +547,9 @@ export async function agentUpdate(ownerId: string, key: string, patch: AgentPatc
       soloDeAgente: true,
       // Corregir la fecha —o pedir otro periodo (FR-3506)— puede llevar el movimiento a un periodo que
       // aún no tiene datos (el 1 de enero de un año sin plan): se añade al rango, igual que el registro.
-      destino: (prev) => patch.period ?? (patch.date !== undefined ? periodOfDate(prev, patch.date) : null),
+      // BG-102: el periodo pedido Y el de la fecha nueva, los dos: con solo el pedido, una fecha anterior
+      // a todos los datos quedaba fuera del calendario y la regla del periodo la rechazaba.
+      destino: (prev) => editDestinations(prev, patch),
     }
   );
   const base = estado as LedgerState | null;

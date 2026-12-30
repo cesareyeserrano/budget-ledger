@@ -18,7 +18,7 @@ import { useLedgerStore } from "@/state/store";
  *
  * @aitri-trace FR-ID: FR-1103, US-ID: US-1103, AC-ID: AC-1103c, TC-ID: TC-SFU-103e
  */
-const MENSAJE: Record<"network" | "malformed" | "conflict", string> = {
+const MENSAJE: Record<"network" | "malformed" | "conflict" | "rejected", string> = {
   network:
     "No pudimos guardar el último cambio en el servidor. Tus datos en pantalla siguen intactos; vuelve a intentarlo cuando se restablezca la conexión.",
   malformed:
@@ -27,6 +27,10 @@ const MENSAJE: Record<"network" | "malformed" | "conflict", string> = {
   // que hay en pantalla ya perdió, y decir «tus datos siguen intactos, reintenta» sería mentir.
   conflict:
     "Otro dispositivo guardó cambios y todavía no pudimos cargar su versión. Lo que edites ahora no se va a guardar; se cargará sola en cuanto vuelva la conexión.",
+  // BG-105: el servidor rechazó un cambio y su versión no se pudo recargar: en pantalla puede seguir
+  // el cambio rechazado. Lo que se edite después no se pierde: se guarda sobre esa versión al recargarla.
+  rejected:
+    "El servidor no aceptó un cambio y todavía no pudimos cargar su versión, así que en pantalla puede seguir ese cambio. Se corregirá sola en cuanto vuelva la conexión; lo que edites mientras tanto se guardará encima.",
 };
 
 /**

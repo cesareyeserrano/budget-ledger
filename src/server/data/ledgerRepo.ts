@@ -36,6 +36,7 @@ import {
 import { normalizeOpeningBalance, normalizeStartMonth } from "@/domain/opening";
 import { closedStartBlocker, newlyOrphanedByStart } from "@/domain/openingGuard";
 import { seedSeqFrom } from "@/domain/ids";
+import { PERIOD_KEY } from "@/domain/validation";
 import type { Closure, CycleConfig, CycleVersion, MovementOrigin, OriginPart
 } from "@/domain/types";
 
@@ -1240,6 +1241,33 @@ async function writeMovement(
   return writeMovementWith(ownerId, (state) => state.movements.find((m) => m.id === id), mutar);
 }
 
+/**
+ * BG-102: los periodos que una edición puede tocar, para `WriteMovementOpts.destino`: el pedido y, si
+ * cambia la fecha, su mes y el periodo que el calendario le da. Son los mismos que el registro ya
+ * añade al calendario (`calendarOf(prev, input.period, input.date.slice(0, 7))`); el periodo de la
+ * fecha hace falta además del mes porque en ciclos puede ser el siguiente, y el rango que juzga la
+ * edición tiene que contenerlo.
+ *
+ * @param prev Estado del dueño antes del cambio.
+ * @param patch El periodo y la fecha pedidos (cualquiera puede faltar).
+ * @returns Los periodos válidos, sin nulos; vacío si el cambio no mueve el movimiento.
+ * @throws Nunca — una fecha que el calendario no ubica aporta solo su mes (y lo rechaza el dominio).
+ */
+export function editDestinations(prev: LedgerState, patch: { period?: PeriodKey; date?: string }): PeriodKey[] {
+  const out: PeriodKey[] = patch.period ? [patch.period] : [];
+  const mes = patch.date?.slice(0, 7);
+  // El año acotado ANTES de construir el calendario, como en el registro: un «9999» no lo ensancha.
+  if (!mes || !PERIOD_KEY.safeParse(mes).success) return out;
+  out.push(mes as PeriodKey);
+  try {
+    const periodo = calendarOf(prev, mes as PeriodKey).periodForDate(patch.date!);
+    if (PERIOD_KEY.safeParse(periodo).success) out.push(periodo);
+  } catch {
+    // Sin periodo para esa fecha: el dominio la rechaza con su motivo.
+  }
+  return out;
+}
+
 /** Lo que puede devolver la mutación pura que se le pasa a `writeMovementWith`. */
 export type MovementMutation =
   | { state: LedgerState }
@@ -1253,8 +1281,11 @@ export interface WriteMovementOpts {
   soloDeAgente?: boolean;
   /** Admite movimientos de bolsillo: deshacer una reserva, un retiro o un mover (FR-3412). */
   bolsillos?: boolean;
-  /** Periodo al que la mutación puede llevar el movimiento; se añade al rango que la juzga. */
-  destino?: (prev: LedgerState) => PeriodKey | null;
+  /**
+   * Periodos a los que la mutación puede llevar el movimiento; se añaden al calendario y al rango que
+   * la juzgan. BG-102: TODOS los que el cambio puede tocar —el pedido y el de la fecha nueva—, no uno.
+   */
+  destino?: (prev: LedgerState) => readonly (PeriodKey | null | undefined)[];
 }
 
 /**
@@ -1285,8 +1316,11 @@ export async function writeMovementWith(
     const prev = { ...(await loadStateInTx(tx, ownerId)), ...openingFromRow(head) };
     // FR-3506: el periodo de destino puede quedar más allá de los datos (un ingreso llevado a un ciclo
     // lejano); el calendario tiene que contenerlo para poder validarlo.
-    const haciaDonde = opts.destino?.(prev) ?? null;
-    const cal = calendarOf(prev, haciaDonde);
+    // BG-102: con TODOS los periodos que el cambio puede tocar. Con uno solo, una fecha nueva lejos de
+    // los datos quedaba fuera del calendario cuando además se pedía un periodo (o en el navegador, que
+    // no pasaba la fecha): editar la rechazaba y registrar la misma fecha se aceptaba.
+    const haciaDonde = (opts.destino?.(prev) ?? []).filter((p): p is PeriodKey => !!p && isPeriodKey(p));
+    const cal = calendarOf(prev, ...haciaDonde);
 
     // Dueño: el movimiento se busca DENTRO del estado del owner, así que uno ajeno simplemente no
     // está — 404 indistinguible de inexistente, sin filtrar si existe en otra cuenta (NFR-2501).
@@ -1310,9 +1344,8 @@ export async function writeMovementWith(
       return { ok: false, closedViolation: true, periods: [actual.period] };
     }
 
-    const scope = haciaDonde
-      ? unionScope(prev, closureScope(prev, actual.period), closureScope(prev, haciaDonde))
-      : closureScope(prev, actual.period);
+    const scope = haciaDonde.reduce(
+      (acc, p) => unionScope(prev, acc, closureScope(prev, p)), closureScope(prev, actual.period));
     const res = mutar(prev, cal, scope, actual);
     if ("rejected" in res) {
       if (res.rejected === "not_found") return { ok: false, notFound: true };
@@ -1395,9 +1428,9 @@ export async function updateMovement(
   ownerId: string, id: string, patch: MovementPatch
 ): Promise<MovementWriteResult> {
   // FR-3504: un periodo pedido explícitamente puede estar fuera de los datos: se añade al rango que
-  // juzga la edición (sin esto, «2027-06» sin datos sería «fuera de rango»). Una FECHA fuera de rango
-  // sigue como antes (BG-102 es otro asunto).
-  const destino = (): PeriodKey | null => patch.period ?? null;
+  // juzga la edición (sin esto, «2027-06» sin datos sería «fuera de rango»). BG-102: y la FECHA nueva
+  // también, con su mes y su periodo, como ya hacía el registro.
+  const destino = (prev: LedgerState) => editDestinations(prev, patch);
   return writeMovementWith(ownerId, (state) => state.movements.find((m) => m.id === id),
     (prev, cal, scope) => editMovement(prev, id, patch, cal, scope), { destino });
 }
@@ -1490,7 +1523,8 @@ export type StartResult =
   | { ok: true; revision: number; startMonth: PeriodKey; openingBalance: number | null }
   | { ok: false; conflict: true; revision: number }
   | { ok: false; rejected: "month_closed"; period: PeriodKey }
-  | { ok: false; rejected: "would_orphan"; periods: PeriodKey[] };
+  | { ok: false; rejected: "would_orphan"; periods: PeriodKey[] }
+  | { ok: false; rejected: "not_in_calendar" };
 
 /**
  * Declara el MES DE INICIO y el SALDO INICIAL del usuario, en una sola operacion y una sola
@@ -1532,6 +1566,16 @@ export async function saveStartFor(
     // `loadStateInTx` no adjunta la apertura: se toma de la fila ancla, que es la vigente.
     const state = { ...(await loadStateInTx(tx, ownerId)), ...openingFromRow(head) };
     const closure = closureFromRow(head, calendarOf(state));
+
+    // BG-103: el mes de inicio tiene que ser una clave del calendario del dueño. `startPutSchema` solo
+    // mira la forma, y esa admite la «t» de una transición: en modo mes «2026-05t» no existe, la
+    // apertura lo comparaba tal cual (contaba 0) y activar ciclos después chocaba con
+    // `cycle_cfg_restore_ck` (500). En ciclos, una transición que el calendario sí tiene es legítima
+    // (TC-CIC-114f). Es la misma comprobación que `resolvePeriod` hace en la puerta del agente.
+    const mes = monthOf(startMonth);
+    if (!calendarOf(state, mes).keys(mes, mes).includes(startMonth)) {
+      return { ok: false, rejected: "not_in_calendar" };
+    }
 
     // Regla 1 (FR-2205). Lo que el cierre protege es la serie ya congelada. BG-065: antes solo se
     // miraba el mes DECLARADO, y sin declaración la regla no corría — con meses cerrados, declarar

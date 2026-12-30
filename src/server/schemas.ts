@@ -8,6 +8,7 @@
  */
 import { z } from "zod";
 import { PERIOD_KEY, NOTE_DAY, MOVEMENT_DATE, amountSchema, cellAmountSchema, MONTO_MAX } from "@/domain";
+import { isSeqValue, SEQ_MAX } from "@/domain/ids";
 
 const nodeType = z.enum(["expense", "income", "transfer"]);
 
@@ -255,8 +256,15 @@ export const ledgerStateSchema = z.object({
   cycles: cycleConfigSchema.optional(),
 });
 
+const CREATED_AT_MSG = `createdAt debe ser un entero entre 0 y ${SEQ_MAX}`;
+
 /**
  * Los topes de tamaño del snapshot (BG-090), aplicados SOLO al cuerpo del PUT.
+ *
+ * BG-097: y la cota de `createdAt` (`isSeqValue`), por el mismo motivo que los topes: un 9e18 guardado
+ * congelaba la secuencia compartida de `nextSeq()` para todas las cuentas, y un fraccionario llegaba a
+ * Postgres (bigint) y respondía 500. Va aquí y no en `apiMovementSchema` porque ese esquema valida
+ * también lo que el navegador CARGA: un valor de antes de la regla no debe dejar el ledger sin abrir.
  *
  * No van dentro de `ledgerStateSchema` a propósito: ese esquema valida también el snapshot que el
  * navegador RECIBE (`ServerRepository.load()`). Un tope ahí convertiría un dato guardado antes de la
@@ -285,6 +293,7 @@ function dentroDeTopes(state: z.infer<typeof ledgerStateSchema>, ctx: z.Refineme
       falla(["movements", i, "id"], "Id vacío o demasiado largo");
     }
     if (m.note != null && m.note.length > TOPES.nota) falla(["movements", i, "note"], "Nota demasiado larga");
+    if (!isSeqValue(m.createdAt)) falla(["movements", i, "createdAt"], CREATED_AT_MSG);
   });
 
   // Las celdas van indexadas por id de nodo: no puede haber más claves que nodos caben, ni una clave
@@ -299,6 +308,7 @@ function dentroDeTopes(state: z.infer<typeof ledgerStateSchema>, ctx: z.Refineme
       if (!notas) continue;
       if (notas.length > TOPES.notasPorCelda) falla(["cellNotes", nodeId, periodo], "Demasiadas notas en una celda");
       if (notas.some((n) => idMalo(n.id))) falla(["cellNotes", nodeId, periodo], "Id vacío o demasiado largo");
+      if (notas.some((n) => !isSeqValue(n.createdAt))) falla(["cellNotes", nodeId, periodo], CREATED_AT_MSG);
     }
   }
 }
@@ -324,6 +334,7 @@ export type LedgerPutBody = z.infer<typeof ledgerPutSchema>;
  */
 export const startPutSchema = z.object({
   baseRevision: z.number().int().gte(0),
+  // La forma; que sea una clave del calendario del dueño lo decide `saveStartFor` (BG-103).
   startMonth: PERIOD_KEY,
   openingBalance: cellAmountSchema.nullable(), // BG-021
 });
