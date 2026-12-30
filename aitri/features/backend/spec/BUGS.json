@@ -695,7 +695,7 @@
       "actual_result": "",
       "environment": null,
       "severity": "low",
-      "status": "fixed",
+      "status": "verified",
       "fr": null,
       "tc_reference": null,
       "phase_detected": null,
@@ -703,7 +703,7 @@
       "evidence": null,
       "reported_by": null,
       "created_at": "2026-10-16T02:33:27.492Z",
-      "updated_at": "2026-12-30T22:35:22.563Z",
+      "updated_at": "2026-12-30T22:56:41.844Z",
       "resolution": "Causa: el hover de fila dependía de onMouseLeave, que no llega si el campo bajo el puntero se desmonta (Enter). Arreglo en 8f5ac64: useFilaBajoElPuntero comprueba en cada pointermove. BG-069-e 60/60 (antes 1 de 30 en rojo)",
       "fix_commit_sha": "a620212581bf253824010fb13b23a0539a37375d",
       "fix_at": "2026-12-30T22:35:22.563Z"
