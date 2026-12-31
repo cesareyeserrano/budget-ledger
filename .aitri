@@ -23,18 +23,9 @@
   "aitriVersion": "2.2.0",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-12-31T17:20:10.699Z",
+  "updatedAt": "2026-12-31T18:04:20.317Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-12-09T22:30:17.561Z",
-      "event": "reconcile-resolved",
-      "phase": null,
-      "files": 28,
-      "method": "git",
-      "baseRefFrom": "eb1fbcb106412cbd772bb063433e973e240ea569",
-      "baseRefTo": "948fd3e1c5bb62fbd03777811dc0ebdb5a5c7a29"
-    },
     {
       "at": "2026-12-10T01:43:18.453Z",
       "event": "verify-run",
@@ -190,6 +181,15 @@
       "files": 37,
       "method": "git",
       "verifyPassedKept": true
+    },
+    {
+      "at": "2026-12-31T18:04:20.297Z",
+      "event": "reconcile-resolved",
+      "phase": null,
+      "files": 37,
+      "method": "git",
+      "baseRefFrom": "75b9c777eb438bba0515250f136968378dc5ca3e",
+      "baseRefTo": "44c850e8af5f215315d80f3a6418dfe60c165944"
     }
   ],
   "cascadedPhases": [],
