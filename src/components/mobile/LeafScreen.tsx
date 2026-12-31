@@ -18,6 +18,7 @@ import type { LedgerNode, PeriodKey } from "@/domain/types";
 import { useActivePeriods, useCalendar, useLedgerStore } from "@/state/store";
 import { cycleLabel } from "../cycleText";
 import { cellNum, money } from "../format";
+import { TYPE_MANY } from "./nodeText";
 import { blockMessage } from "../reserveText";
 import { Button } from "../ui/button";
 import { AmountEditCard } from "./AmountEditCard";
@@ -27,7 +28,6 @@ import { REGISTRAR, openScreen, replaceScreen } from "./screenStack";
 import { toneColor } from "./tone";
 import { AgentTag } from "../AgentTag";
 
-const TYPE_NAME: Record<LedgerNode["type"], string> = { income: "Ingresos", expense: "Gastos", transfer: "Reservas" };
 /** Qué se anota desde Registrar según el tipo, para el texto del estado vacío. */
 const EMPTY_WHAT: Record<LedgerNode["type"], string> = {
   income: "Los ingresos se anotan desde Registrar.",
@@ -52,7 +52,7 @@ export function pathOf(nodes: LedgerNode[], node: LedgerNode): string {
     seen.add(cur.id);
     cur = cur.parentId ? findNode(nodes, cur.parentId) : undefined;
   }
-  return [TYPE_NAME[node.type], ...parts].join(" · ");
+  return [TYPE_MANY[node.type], ...parts].join(" · ");
 }
 
 /**

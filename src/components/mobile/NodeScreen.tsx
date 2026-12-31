@@ -12,7 +12,7 @@
 
 import { useState } from "react";
 import { ChevronRight, FolderInput, Pencil, Plus, Smile, Trash2, TriangleAlert } from "lucide-react";
-import { canDelete, canRename, deleteBlockReason, deleteTouchesClosed, nodeNameSchema, type DeleteBlock } from "@/domain";
+import { canDelete, canRename, deleteBlockReason, deleteTouchesClosed, NODE_NAME_MAX, nodeNameSchema, type DeleteBlock } from "@/domain";
 import type { LedgerNode } from "@/domain/types";
 import { useActivePeriods, useLedgerStore } from "@/state/store";
 import { NodeIcon } from "../NodeIcon";
@@ -25,8 +25,6 @@ import { pathOf } from "./LeafScreen";
 import { CHILD_LEVEL, LEVEL_NOUN, deleteBlockText } from "./nodeText";
 import { goBack, openScreen } from "./screenStack";
 
-/** El tope de escritorio (`nodeNameSchema`): 60 caracteres. */
-const NAME_MAX = 60;
 /** BG-002: borrar tocaría movimientos de un periodo cerrado y el servidor lo rechazaría. */
 const CLOSED_DELETE = "No se puede borrar: tiene movimientos en un mes cerrado. Reabre ese mes primero.";
 const ACTION_ROW = "flex min-h-(--control-lg) w-full items-center gap-3 border-b border-border px-3 text-left text-label font-medium last:border-b-0";
@@ -50,7 +48,7 @@ function IdentityCard({ node, editing, onIcon, onSave, onCancel }: {
   // BG-003: la regla de escritorio (1 a 60 caracteres). Un nombre que el dominio rechazaría no se envía.
   const parsed = nodeNameSchema.safeParse(draft);
   const clean = parsed.success ? parsed.data : "";
-  const tooLong = draft.trim().length > NAME_MAX;
+  const tooLong = draft.trim().length > NODE_NAME_MAX;
   const canSave = clean !== "" && clean !== node.name;
   const save = () => { if (canSave) onSave(clean); };
 
@@ -70,13 +68,13 @@ function IdentityCard({ node, editing, onIcon, onSave, onCancel }: {
             if (e.key === "Escape") onCancel();
           }}
           enterKeyHint="done"
-          maxLength={NAME_MAX}
+          maxLength={NODE_NAME_MAX}
           aria-invalid={tooLong || undefined}
           className="h-(--control-lg)"
         />
         {tooLong && (
           <p data-testid="mb-node-name-too-long" role="alert" className="caption mt-1.5" style={{ color: "var(--alert-strong)" }}>
-            El nombre no puede pasar de {NAME_MAX} caracteres.
+            El nombre no puede pasar de {NODE_NAME_MAX} caracteres.
           </p>
         )}
         <div className="mt-3 grid grid-cols-2 gap-2">

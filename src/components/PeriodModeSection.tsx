@@ -6,12 +6,12 @@
  *   modo «Mes a mes» / «Ciclos», día en que cobras, política de fin de mes, fecha del primer pago
  *   al cambiar de día, previsualización INLINE (FR-2403) con Confirmar/Cancelar, aviso con acción,
  *   e historial de versiones. Nada se persiste sin pasar por la previsualización (NFR-2412).
- * Dependencies: @/state/store (previewPeriodMode, applyPeriodMode, useCalendar), @/domain/cycles,
+ * Dependencies: @/state/store (previewPeriodMode, applyPeriodMode), @/domain/cycles,
  *   ./cycleText, ./ui/*
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowLeftRight } from "lucide-react";
-import { useLedgerStore, useCalendar, type PeriodModePreview } from "@/state/store";
+import { useLedgerStore, type PeriodModePreview } from "@/state/store";
 import { ANCHOR_DAY_MAX, ANCHOR_DAY_MIN, isIsoDate, type CycleTarget } from "@/domain/cycles";
 import { periodLabel, monthOf } from "@/domain/periods";
 import { closureOf } from "@/domain/closure";
@@ -92,7 +92,6 @@ export function PeriodModeSection() {
   const previewPeriodMode = useLedgerStore((s) => s.previewPeriodMode);
   const applyPeriodMode = useLedgerStore((s) => s.applyPeriodMode);
   const showToast = useLedgerStore((s) => s.showToast);
-  const cal = useCalendar();
 
   const cycles = data.cycles;
   const vigente = useMemo(() => {

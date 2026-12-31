@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLedgerStore, useActivePeriods, useCalendar } from "@/state/store";
 import { cycleLabel } from "./cycleText";
 import type { PeriodKey, Movement } from "@/domain/types";
-import { periodMonthLabel, periodLabel } from "@/domain/periods";
+import { periodLabel } from "@/domain/periods";
 import {
   cellObservations,
   CELL_NOTE_MAX,
@@ -709,7 +709,6 @@ function OpRow({ mv, onEliminada, soloLectura = false }: {
   soloLectura?: boolean;
 }) {
   const data = useLedgerStore((s) => s.data);
-  const periods = useActivePeriods();
   const editOp = useLedgerStore((s) => s.editReserveOp);
   const esMover = !isAvailable(mv.to);
   const [val, setVal] = useState(String(mv.amount));

@@ -36,7 +36,7 @@ npm run typecheck && npm run lint
 ./smoke.sh                   # boots the app and checks that its main routes respond
 ```
 
-Production runs as a Docker container behind Nginx, with Postgres in the same Compose project. See
+Production runs as a Docker container behind `tailscale serve`, with Postgres in the same Compose project. See
 [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---

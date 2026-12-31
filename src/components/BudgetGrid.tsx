@@ -1,22 +1,21 @@
 "use client";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { DndContext, DragOverlay, useDraggable, useDroppable, type DragEndEvent, type DragStartEvent, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ChevronRight, ChevronDown, Pencil, Trash2, Plus, Check, X, ArrowLeft, ArrowRight, ArrowRightLeft, TriangleAlert, Info, Lock, ArrowLeftRight } from "lucide-react";
+import { ChevronRight, ChevronDown, Pencil, Trash2, Plus, Check, X, ArrowLeft, ArrowRight, ArrowRightLeft, TriangleAlert, Lock, ArrowLeftRight } from "lucide-react";
 import { useLedgerStore, useActivePeriods, useVisiblePeriods, useClosure, useClosureStatus, useCalendar } from "@/state/store";
 import type { LedgerNode, LedgerState, PeriodKey, NodeLevel, NodeType } from "@/domain/types";
 import { periodMonthLabel, isYearStart, periodYear, monthOf } from "@/domain/periods";
-import { cycleLabel, cycleMonthLabel, withRange } from "./cycleText";
+import { cycleLabel, cycleMonthLabel } from "./cycleText";
 import { isClosed } from "@/domain/closure";
 import { rollupTable } from "@/domain/rollup";
-import { budgetState, cellTone, cellGlyph, type BudgetState, type CellTone } from "@/domain/budgetState";
+import { cellTone, cellGlyph, type CellTone } from "@/domain/budgetState";
 import { isLeaf, childrenOf } from "@/domain/tree";
 import { canDeleteNode, moveNode as moveNodeDomain } from "@/domain/mutations";
-import { monthIssues, monthCarryUsage, monthIssueText, type MonthIssue } from "@/domain/reserve";
+import { monthIssues, monthIssueText, type MonthIssue } from "@/domain/reserve";
 // FR-2511: los descuadres son la OTRA lista de problemas del mes; se juntan aquí al pintar.
 import { mismatchIssues } from "@/domain/mismatch";
 import { ReserveCellEditor, ReserveLeafCell } from "./ReserveCells";
 import { CellDetail } from "./CellDetail";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { cellNum, money } from "./format";
 import { NodeIcon } from "./NodeIcon";
 import { IconPicker } from "./IconPicker";
@@ -69,35 +68,6 @@ const TYPE_ORDER: { id: NodeType; label: string; Icon: typeof ArrowLeft }[] = [
 
 interface Adder { level: NodeLevel; parentId: string | null; type: NodeType }
 interface Row { node: LedgerNode | null; type: NodeType; depth: number; leaf: boolean; expandable: boolean }
-
-/**
- * Color y glifo del estado de sobre-consumo. Ambos se indexan por el MISMO BudgetState (ADR-02):
- * mientras se lean de estas dos tablas, el canal redundante de WCAG 1.4.1 no puede contradecir al
- * color, porque no hay una segunda condición que mantener en sincronía.
- */
-const STATE_COLOR: Record<BudgetState, string> = {
-  within: "var(--fg)",
-  over_soft: "var(--alert-soft)",
-  over_hard: "var(--alert-strong)",
-};
-const STATE_GLYPH: Record<BudgetState, "" | "›" | "››"> = {
-  within: "",
-  over_soft: "›",
-  over_hard: "››",
-};
-
-/**
- * Marca de forma del estado: el canal NO cromático de WCAG 1.4.1 (ámbar y rojo son un par
- * rojo-verde, indistinguible para ≈1 de cada 12 hombres).
- *
- * @param state Estado de consumo del presupuesto.
- * @returns El glifo a dibujar antes del monto; cadena vacía cuando no hay desvío.
- *
- * @aitri-trace FR-ID: FR-402, US-ID: US-402, AC-ID: AC-402, TC-ID: TC-BSC-402h, TC-BSC-453f
- */
-function stateGlyph(state: BudgetState): "" | "›" | "››" {
-  return STATE_GLYPH[state];
-}
 
 /**
  * Color del Ejecutado. En GASTO ya no indica el tipo: gradúa la GRAVEDAD del sobre-consumo
@@ -982,7 +952,7 @@ function cellSurface(sunken: boolean | undefined, highlight: boolean | undefined
   return highlight ? `color-mix(in srgb, var(--accent) 6%, ${base})` : base;
 }
 
-function Cell({ value, sep, muted, color, weight, bold, highlight, sunken, glyph, notes, carryNote, onClick, clickable, nodeId, nodeName, month, plane, closed }: { value: number; sep?: boolean; muted?: boolean; color?: string; weight?: number; bold?: boolean; highlight?: boolean; sunken?: boolean; glyph?: string; notes?: number; carryNote?: string; onClick?: () => void; clickable?: boolean; nodeId?: string; nodeName?: string; month?: PeriodKey; plane?: "budget" | "actual"; closed?: boolean }) {
+function Cell({ value, sep, muted, color, weight, bold, highlight, sunken, glyph, notes, onClick, clickable, nodeId, nodeName, month, plane, closed }: { value: number; sep?: boolean; muted?: boolean; color?: string; weight?: number; bold?: boolean; highlight?: boolean; sunken?: boolean; glyph?: string; notes?: number; onClick?: () => void; clickable?: boolean; nodeId?: string; nodeName?: string; month?: PeriodKey; plane?: "budget" | "actual"; closed?: boolean }) {
   // BG-069: la celda que abre un editor se alcanza con Tab y se abre con Enter, como con el clic.
   const cal = useCalendar();
   const teclado = onClick && clickable && nodeName && month && plane
@@ -1004,8 +974,6 @@ function Cell({ value, sep, muted, color, weight, bold, highlight, sunken, glyph
       {...(month ? { "data-month": month } : {})}
       {...(plane ? { "data-plane": plane } : {})}
       {...(closed ? { "data-closed": "true" } : {})}
-      title={carryNote}
-      {...(carryNote ? { "data-carry-note": carryNote } : {})}
       className={cn(CELL_W, "relative flex items-center justify-end min-h-[34px] px-3 tabular border-b border-border whitespace-nowrap", sep && "border-l-2 border-l-border-strong", clickable && !closed ? "cursor-text" : "cursor-default", clickable && FOCUS_RING, clickable && "focus-visible:ring-inset")}
       style={{
         // refinamiento-ui FR-1202: un valor 0 se pinta como "—" y significa «aquí no hay nada».

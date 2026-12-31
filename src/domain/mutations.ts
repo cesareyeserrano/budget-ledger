@@ -186,7 +186,8 @@ export function canDelete(node: LedgerNode): boolean {
 
 export function setNodeIcon(state: LedgerState, id: string, icon: string): LedgerState {
   const node = findNode(state.nodes, id);
-  if (!node || node.system) return state;
+  // El icono que ya tiene no es un cambio: sin esto se guardaba un estado idéntico y subía la revisión.
+  if (!node || node.system || node.icon === icon) return state;
   const next = clone(state);
   findNode(next.nodes, id)!.icon = icon;
   return next;
@@ -279,8 +280,7 @@ function rewriteForDelete(state: LedgerState, id: string): LedgerState {
         ...m,
         to: AVAILABLE_ID,
         target: m.from!,
-        catId: fromNode.level === "sub" ? fromNode.parentId! : m.from!,
-        subId: fromNode.level === "sub" ? m.from! : null,
+        ...catSubOf(fromNode),
       }];
     }
     return [];
@@ -622,8 +622,7 @@ function repointMovements(next: LedgerState, cedingId: string, receivingId: stri
   // nodo cedente, que ya no es hoja y no tiene celda donde leerlos.
   moveCellNotes(next, cedingId, receivingId);
   const receiver = findNode(next.nodes, receivingId);
-  const catId = receiver && receiver.level === "sub" ? receiver.parentId! : receivingId;
-  const subId = receiver && receiver.level === "sub" ? receivingId : null;
+  const { catId, subId } = receiver ? catSubOf(receiver) : { catId: receivingId, subId: null };
   next.movements = next.movements
     .map((m) => {
       if (m.from !== cedingId && m.to !== cedingId && m.target !== cedingId) return m;

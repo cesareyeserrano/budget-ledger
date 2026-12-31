@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NodeType } from "@/domain/types";
 import { useLedgerStore, useActivePeriods, useCalendar } from "@/state/store";
-import { AVAILABLE_ID, applyReserveOp, isAvailable, labelOfEnd, maxWithdrawal, reserveHeadroom } from "@/domain/reserve";
+import { applyReserveOp, isAvailable, labelOfEnd, maxWithdrawal, reserveHeadroom } from "@/domain/reserve";
 import { parsePesos } from "@/lib/money";
 import { nowForInput, periodKeyFromDate } from "@/lib/date";
 import { countsInOptions, proposeOpeningCycle } from "@/domain/cycles";

@@ -24,7 +24,6 @@ import { periodMonthLabel, periodOf, periodYear, periodMonth } from "@/domain/pe
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { money } from "./format";
 import { amountInputError } from "@/lib/money";
 import { oldestPeriodWithData } from "@/domain/range";
 import type { LedgerState } from "@/domain/types";

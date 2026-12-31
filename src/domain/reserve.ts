@@ -13,7 +13,7 @@
 // Dependencias: ./types, ./months, ./tree, ./rollup, ./validation, ./ids.
 
 import type { AmountMap, CellNote, LedgerState, PeriodKey, Movement } from "./types";
-import { findNode, isLeaf } from "./tree";
+import { catSubOf, findNode, isLeaf } from "./tree";
 import { typeTotals } from "./rollup";
 import { isPeriodKey, periodLabel } from "./periods";
 import { isCalendarDay, normalizeNote, parseAmount } from "./validation";
@@ -1267,8 +1267,7 @@ export function applyReserveOp(
   // target = la alcancía afectada: retiro → from; aporte y mover → to.
   const targetId = toIsAvailable ? op.from : op.to;
   const targetNode = findNode(state.nodes, targetId)!;
-  const catId = targetNode.level === "sub" ? targetNode.parentId! : targetId;
-  const subId = targetNode.level === "sub" ? targetId : null;
+  const { catId, subId } = catSubOf(targetNode);
 
   const movement: Movement = {
     id: uid(),

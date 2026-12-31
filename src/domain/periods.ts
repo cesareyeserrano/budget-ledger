@@ -96,11 +96,6 @@ export function comparePeriods(a: PeriodKey, b: PeriodKey): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** El menor de dos periodos. */
-export function minPeriod(a: PeriodKey, b: PeriodKey): PeriodKey {
-  return comparePeriods(a, b) <= 0 ? a : b;
-}
-
 /**
  * Desplaza un periodo `n` meses (n puede ser negativo). Cruza el borde de año.
  * Un periodo inválido se devuelve tal cual: el llamador valida antes.

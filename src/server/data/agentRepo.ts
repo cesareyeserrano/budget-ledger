@@ -12,7 +12,7 @@ import {
   type InsertMovementResult, type InsertPlan, type MovementWriteResult,
 } from "./ledgerRepo";
 import { deleteMovement, editMovement, type MovementPatch } from "@/domain/adjust";
-import { findNode, isLeaf, subtreeIds } from "@/domain/tree";
+import { catSubOf, findNode, isLeaf, subtreeIds } from "@/domain/tree";
 import { rollupTable, typeTotals } from "@/domain/rollup";
 import { balanceAt, computeBalanceSeries } from "@/domain/balance";
 import { openingCarry } from "@/domain/opening";
@@ -421,7 +421,7 @@ export interface AgentInsertOutcome {
  * @aitri-trace FR-ID: FR-3408, US-ID: US-3408, AC-ID: AC-3408a, TC-ID: TC-AGT-087e
  */
 export function targetToCatSub(nodo: LedgerNode): { catId: string; subId: string | null } {
-  return nodo.level === "sub" && nodo.parentId ? { catId: nodo.parentId, subId: nodo.id } : { catId: nodo.id, subId: null };
+  return catSubOf(nodo);
 }
 
 /** La hoja que una operación de bolsillo afecta: el retiro, su origen; el aporte y el mover, su destino. */

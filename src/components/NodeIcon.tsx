@@ -78,9 +78,6 @@ export const ICON_CATALOG: { name: string; Icon: LucideIcon }[] = Object.entries
   ([name, Icon]) => ({ name, Icon })
 );
 
-/** Íconos elegibles al crear/editar una categoría (compat: consumidores previos). */
-const CATEGORY_ICONS = ICON_CATALOG.map((e) => e.name);
-
 /**
  * Ícono de un nodo con fallback consistente (FR-309): sub → CornerDownRight; nombre desconocido o
  * ausente → Folder (grupo) / Tag (categoría). Un icon inexistente NO rompe el render.

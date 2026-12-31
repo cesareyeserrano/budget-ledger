@@ -5,7 +5,7 @@
   "engines": {
     "node": "22.x"
   },
-  "description": "Ledger — app web de finanzas personales contra presupuesto (single-user, localStorage v1)",
+  "description": "Ledger — app web de finanzas personales contra presupuesto (Next.js + Postgres)",
   "scripts": {
     "dev": "next dev -H 127.0.0.1 -p 3100",
     "dev:lan": "next dev -H 0.0.0.0 -p 3100",
@@ -81,7 +81,7 @@
   },
   "overrides": {
     "sharp": "^0.35.0",
-    "postcss": "^8.5.28",
+    "postcss": "$postcss",
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.0"
     },

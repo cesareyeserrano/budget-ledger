@@ -177,7 +177,7 @@ export function computeBalanceSeries(
   //
   // `opening` lo introdujo FR-2010: calcular el «antes» del impacto es correr ESTA MISMA serie
   // abriendo en la línea de base en vez de en el carry actual — no una fórmula paralela.
-  for (const [i, month] of periods.entries()) {
+  for (const month of periods) {
     // BG-054: el mes de inicio abre en el saldo declarado, que sustituye al disponible arrastrado.
     // También en `periods[0]`: el Balance ya lo pasa en `opening` (y esto no cambia nada), pero el
     // cierre arranca series con su propia apertura —`closingCarry`, la línea de base al reabrir— y,

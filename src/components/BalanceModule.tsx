@@ -17,10 +17,10 @@ import { Component, Fragment, useEffect, useMemo, useState, type ReactNode } fro
 import { Scale, ChevronDown, ChevronRight, TriangleAlert } from "lucide-react";
 import { useLedgerStore, useActivePeriods, useVisiblePeriods, useClosure } from "@/state/store";
 import { isClosed } from "@/domain/closure";
-import { periodMonthLabel, periodLabel, isYearStart, periodYear } from "@/domain/periods";
-import { computeBalanceSeries, type MonthBalance, type Plane } from "@/domain/balance";
+import { periodLabel } from "@/domain/periods";
+import { computeBalanceSeries } from "@/domain/balance";
 import { openingCarry } from "@/domain/opening";
-import { reserveAportes, reserveRetiros, monthIssues, monthIssueText, type MonthIssue } from "@/domain/reserve";
+import { monthIssues, monthIssueText, type MonthIssue } from "@/domain/reserve";
 // FR-2511: la otra lista de problemas del mes, y los nombres de sus celdas resumidos con «y N más».
 import { mismatchIssues, mismatchNamesText } from "@/domain/mismatch";
 import { WithdrawCell } from "./ReserveCells";
@@ -32,7 +32,7 @@ import { ROWS, BLOCKS, RETIROS_ROW, indentFor, type RowSpec } from "./balanceRow
 import { balanceColor, balanceRowValue as cellValue, reserveFlows as computeReserveFlows, zeroIsAnswer } from "./balanceView";
 import { LABEL_W, CELL_W, STICKY_BASE } from "./gridLayout";
 import { cn } from "@/lib/utils";
-import type { LedgerState, PeriodKey } from "@/domain/types";
+import type { PeriodKey } from "@/domain/types";
 
 /**
  * Marca de forma del saldo negativo. Es el canal NO cromático de WCAG 1.4.1: verde y rojo son un

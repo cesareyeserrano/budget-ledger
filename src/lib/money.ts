@@ -23,14 +23,6 @@ export function parsePesos(input: string): number {
 }
 
 /**
- * True si la entrada contiene un separador decimal (no permitido en COP).
- * @aitri-trace FR-ID: FR-207, US-ID: US-207, AC-ID: AC-207, TC-ID: TC-SUT-223f
- */
-export function hasDecimalSeparator(input: string): boolean {
-  return /[.,]/.test(input ?? "");
-}
-
-/**
  * Formatea un entero de pesos como COP es-CO: '$', miles con '.', sin decimales, sin espacio.
  * @aitri-trace FR-ID: FR-207, US-ID: US-207, AC-ID: AC-207, TC-ID: TC-SUT-220h
  */

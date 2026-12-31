@@ -154,8 +154,7 @@ export function adjustCell(
 
   const created: Movement = {
     id: uid(), ownerId: state.ownerId, type: node.type,
-    catId: node.parentId && node.level === "sub" ? node.parentId : leafId,
-    subId: node.level === "sub" ? leafId : null,
+    ...catSubOf(node),
     target: leafId,
     amount: diff, period, createdAt: nextSeq(),
     date, note: AJUSTE_NOTE, kind: "adjustment",

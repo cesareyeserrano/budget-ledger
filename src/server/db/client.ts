@@ -15,6 +15,14 @@ import * as schema from "./schema";
 import { env } from "../env";
 
 const POOL_MAX = 10;
+/** Segundos para conectar antes de dar error, en vez de dejar la petición colgada (BL-080). */
+const CONNECT_TIMEOUT_S = 10;
+/**
+ * Topes que aplica la propia base, en milisegundos (BL-080). Ninguna operación normal se acerca: están
+ * para que una consulta atascada o una transacción olvidada no retenga para siempre una de las 10
+ * conexiones, ni la fila del libro que bloquea.
+ */
+const DB_TIMEOUTS_MS = { statement_timeout: 60_000, idle_in_transaction_session_timeout: 60_000 };
 
 // Singleton entre hot-reloads en dev (evita agotar conexiones al recompilar).
 const globalForDb = globalThis as unknown as {
@@ -25,7 +33,7 @@ const globalForDb = globalThis as unknown as {
 /** Inicializa (una vez) el cliente Drizzle. Llama a env() aquí — NO al importar el módulo. */
 function realDb(): ReturnType<typeof drizzle<typeof schema>> {
   if (globalForDb.__ledgerDb) return globalForDb.__ledgerDb;
-  const sql = globalForDb.__ledgerSql ?? postgres(env().DATABASE_URL, { max: POOL_MAX });
+  const sql = globalForDb.__ledgerSql ?? postgres(env().DATABASE_URL, { max: POOL_MAX, connect_timeout: CONNECT_TIMEOUT_S, connection: DB_TIMEOUTS_MS });
   if (env().NODE_ENV !== "production") globalForDb.__ledgerSql = sql;
   const db = drizzle(sql, { schema });
   globalForDb.__ledgerDb = db;

@@ -6,10 +6,10 @@
 //               conoce la UI. La pantalla (CellDetail) solo lo pinta.
 // Dependencias: ./types, ./periods, ./reserve (observaciones y aviso de arrastre de bolsillos).
 
-import type { CellNote, LedgerState, Movement, NodeType, PeriodKey } from "./types";
-import { monthOf, periodLabel } from "./periods";
+import type { CellNote, LedgerState, Movement, PeriodKey } from "./types";
+import { monthOf } from "./periods";
 import { carryUsageText, isAvailable, monthCarryUsage } from "./reserve";
-import { findNode, isLeaf } from "./tree";
+import { findNode } from "./tree";
 
 type PeriodScope = readonly PeriodKey[];
 

@@ -117,11 +117,11 @@ export function isInternalRequest(req: Request, sources: readonly string[]): boo
   const host = h.get("host");
   if (reenviado !== null && host !== null && reenviado !== host) return false;
 
-  // Sin la cabecera no hay servidor de Next delante (así llama una prueba unitaria a la envoltura):
-  // en un servidor real Next la pone SIEMPRE. Con ella: UNA sola dirección —una lista es la huella
-  // de un salto intermedio— y tiene que estar declarada como interna.
+  // En un servidor real Next pone la cabecera SIEMPRE. Si falta, no se sabe de dónde viene la
+  // petición y se niega (BL-105): darla por interna dejaba la puerta abierta el día que una versión
+  // de Next dejara de ponerla. Con ella: UNA sola dirección —una lista es la huella de un salto
+  // intermedio— y tiene que estar declarada como interna.
   const origen = h.get("x-forwarded-for");
-  if (origen === null) return true;
-  if (origen.includes(",")) return false;
+  if (origen === null || origen.includes(",")) return false;
   return isInternalAddress(origen, sources);
 }

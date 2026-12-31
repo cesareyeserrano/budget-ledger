@@ -27,17 +27,3 @@ export function varianceOf(type: NodeType, budget: number, actual: number): Vari
   // income
   return actual >= budget ? "favorable" : "under";
 }
-
-/** Token CSS asociado a una varianza (para la UI). */
-export function varianceColorVar(v: Variance): string {
-  switch (v) {
-    case "over":
-      return "--error";
-    case "favorable":
-      return "--success";
-    case "under":
-      return "--warning";
-    case "neutral":
-      return "--accent-light";
-  }
-}

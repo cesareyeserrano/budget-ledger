@@ -41,6 +41,7 @@ const tokenValido = (): string => "tla_" + "k".repeat(43);
 
 beforeEach(() => {
   process.env.LEDGER_AGENT_API = "on";
+  process.env.LEDGER_AGENT_SOURCES = "127.0.0.1";
   __resetEnvForTests();
   __resetRateLimitForTests();
   resolveToken.mockReset();
@@ -51,6 +52,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   delete process.env.LEDGER_AGENT_API;
+  delete process.env.LEDGER_AGENT_SOURCES;
   __resetEnvForTests();
 });
 
@@ -85,6 +87,21 @@ describe("FR-3401 — el token", () => {
   });
 });
 
+/** Lo que el servidor de Next añade a toda petición: la dirección de quien se conectó (BL-105). */
+const DE_NEXT = { "x-forwarded-for": "127.0.0.1" };
+
+describe("BL-105 — sin saber de dónde viene, no se atiende", () => {
+  it("BL-105-a: una petición sin x-forwarded-for recibe 404 y su token ni se mira", async () => {
+    resolveToken.mockResolvedValue({ tokenId: "agt_1", ownerId: "u-A", name: "Agent-L" });
+    const ruta = withAgent({}, () => json({ ok: true }));
+    const pedir = (headers: Record<string, string>) =>
+      ruta(new Request(`${BASE}/api/agent/v1/tree`, { headers: { ...headers, authorization: `Bearer ${tokenValido()}` } }));
+    expect((await pedir({})).status).toBe(404);
+    expect(resolveToken).not.toHaveBeenCalled();
+    expect((await pedir(DE_NEXT)).status).toBe(200);
+  });
+});
+
 describe("FR-3403 — withAgent toma la identidad del token", () => {
   it("TC-AGT-035h: entrega al handler la cuenta del token y nada de la petición", async () => {
     // @aitri-tc TC-AGT-035h
@@ -95,7 +112,7 @@ describe("FR-3403 — withAgent toma la identidad del token", () => {
       return json({ ok: true });
     });
     const res = await handler(new Request(`${BASE}/api/agent/v1/tree?ownerId=u-B`, {
-      headers: { authorization: `Bearer ${tokenValido()}` },
+      headers: { ...DE_NEXT, authorization: `Bearer ${tokenValido()}` },
     }));
     expect(res.status).toBe(200);
     expect(visto).toHaveLength(1);
@@ -172,7 +189,7 @@ describe("FR-3406 — los cubos del tope", () => {
     vi.setSystemTime(T0);
     resolveToken.mockResolvedValue({ tokenId: "agt_1", ownerId: "u-A", name: "Agent-L" });
     const ruta = withAgent({}, () => json({ ok: true }));
-    const escribir = () => ruta(new Request(`${BASE}/api/agent/v1/movements`, { method: "POST", headers: { authorization: `Bearer ${tokenValido()}` } }));
+    const escribir = () => ruta(new Request(`${BASE}/api/agent/v1/movements`, { method: "POST", headers: { ...DE_NEXT, authorization: `Bearer ${tokenValido()}` } }));
 
     for (let i = 0; i < 30; i++) expect((await escribir()).status, `escritura ${i + 1}`).toBe(200);
     const frenada = await escribir();
@@ -207,7 +224,7 @@ describe("FR-3406 — los cubos del tope", () => {
     vi.setSystemTime(T0);
     resolveToken.mockResolvedValue({ tokenId: "agt_1", ownerId: "u-A", name: "Agent-L" });
     const ruta = withAgent({}, () => json({ ok: true }));
-    const pedir = (method: string) => ruta(new Request(`${BASE}/api/agent/v1/tree`, { method, headers: { authorization: `Bearer ${tokenValido()}` } }));
+    const pedir = (method: string) => ruta(new Request(`${BASE}/api/agent/v1/tree`, { method, headers: { ...DE_NEXT, authorization: `Bearer ${tokenValido()}` } }));
 
     for (let i = 0; i < 120; i++) expect((await pedir("GET")).status, `lectura ${i + 1}`).toBe(200);
     const lectura121 = await pedir("GET");

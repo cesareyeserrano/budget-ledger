@@ -26,7 +26,7 @@ const dmMono = DM_Mono({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Ledger — Presupuesto 2026",
+  title: "Ledger — Presupuesto",
   description: "Finanzas personales contra presupuesto. App web responsive: entras con tu cuenta desde cualquier dispositivo y ves siempre la misma información.",
 };
 

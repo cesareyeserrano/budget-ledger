@@ -12,7 +12,7 @@ import {
   planRetiro, editPlannedRetiro,
   // Feature diario-de-celda: el ajuste que nace de teclear un total y la fecha que propone la celda.
   // `CELL_NOTE_MAX` es el mismo tope de 280 del comentario de celda: un solo número para las dos vías.
-  adjustCell, findNode, isDateInPeriod, proposedDate, CELL_NOTE_MAX,
+  adjustCell, catSubOf, findNode, isDateInPeriod, proposedDate, CELL_NOTE_MAX,
   // FR-2512: las celdas descuadradas que bloquean el cierre — la misma función que el servidor.
   closeBlockers,
   // FR-2505/FR-2506: editar y borrar. Las MISMAS funciones que corre el servidor (ADR-02).
@@ -29,9 +29,9 @@ import { currentPeriodFor, todayISO } from "@/lib/date";
 import { buildCalendar, boundsFor, MONTH_CALENDAR, type Calendar, type CycleTarget, type RelocationSummary } from "@/domain/cycles";
 import { activeKeys } from "@/domain/range";
 import { checkClosureNeighbors } from "@/domain/closure";
-import { activeRange, normalizeHorizon, DEFAULT_HORIZON, type Horizon } from "@/domain/range";
+import { normalizeHorizon, DEFAULT_HORIZON, type Horizon } from "@/domain/range";
 import {
-  NO_CLOSURE, closureOf, downstreamImpact, isClosed, nextClosable, nextReopenable, normalizeClosure,
+  closureOf, downstreamImpact, isClosed, nextClosable, nextReopenable,
   unclosedEndedPeriods,
 } from "@/domain/closure";
 import type { Closure, ImpactRow } from "@/domain/types";
@@ -218,10 +218,6 @@ interface LedgerStore {
   applyReserveWithdrawal: (from: string, month: PeriodKey, amount: number, note?: string | null) => ReserveOpResult;
   /** Revierte el último retiro de reserva (un nivel; se descarta con cualquier mutación posterior). */
   undoLastReserveOp: () => void;
-  /** Corrige un error: elimina un RETIRO o un MOVER del journal (el saldo se restaura por
-   *  construcción — FR-1609; antes solo aceptaba retiros puros y un mover quedaba atrapado). */
-  /** FR-1803: eliminar ahora VALIDA. Devuelve el rechazo para que la UI nombre el mes afectado. */
-  removeReserveWithdrawal: (movementId: string) => { ok: true } | { ok: false; rejected: ReserveVerdict };
   /** FR-1802: corrige el monto de una operación; 0 la elimina. */
   editReserveOp: (movementId: string, amount: number) => { ok: true } | { ok: false; rejected: ReserveVerdict | "invalid_target" };
   /**
@@ -1293,24 +1289,6 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       }
     },
 
-    removeReserveWithdrawal: (movementId) => {
-      const prev = get().data;
-      const h = get().horizon;
-      const calc = (base: LedgerState) => removeReserveOp(base, movementId, periodosDe(base, h));
-      const result = calc(prev);
-      if ("rejected" in result) return { ok: false, rejected: result.rejected };
-      if (result.state === prev) return { ok: true }; // no era una operación eliminable: no-op
-      const quitada = prev.movements.find((m) => m.id === movementId);
-      reserveUndo = null;
-      set({ data: result.state });
-      commit(result.state, intencion("removeReserveWithdrawal", quitada ? [quitada.period] : [], [], (base) => {
-        if (!base.movements.some((m) => m.id === movementId)) return base; // ya no está: es lo que se quería
-        const r = calc(base);
-        return "rejected" in r ? NO_REGLA : r.state;
-      }));
-      return { ok: true };
-    },
-
     editReserveOp: (movementId, amount) => {
       const prev = get().data;
       const editada = prev.movements.find((m) => m.id === movementId);
@@ -1579,6 +1557,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
     },
     setNodeIcon: (id, icon) => {
       const data = setNodeIcon(get().data, id, icon);
+      if (data === get().data) return; // el mismo icono: no hay nada que guardar
       set({ data });
       commit(data, intencion("setNodeIcon", [], [], (base) => (findNode(base.nodes, id) ? setNodeIcon(base, id, icon) : NO_ESTA)));
     },
@@ -1646,8 +1625,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
       // que el dominio a propósito, porque aquí el usuario ve el contador y puede corregir.
       if (note != null && note.trim().length > CELL_NOTE_MAX) return false;
 
-      const catId = node.level === "sub" && node.parentId ? node.parentId : leafId;
-      const subId = node.level === "sub" ? leafId : null;
+      const { catId, subId } = catSubOf(node);
       // Anti doble-tap: la MISMA ventana y la misma firma que el registro (FR-212).
       const sig = [node.type, catId, subId ?? "", amount, period, date, note ?? "", "", ""].join("|");
       const now = Date.now();
@@ -1660,9 +1638,7 @@ export const useLedgerStore = create<LedgerStore>((set, get) => {
         const hoja = findNode(base.nodes, leafId);
         if (!hoja) return NO_ESTA;
         if (hoja.type === "transfer" || !isDateInPeriod(calendarFor(base), period, date)) return NO_REGLA;
-        const cat = hoja.level === "sub" && hoja.parentId ? hoja.parentId : leafId;
-        const sub = hoja.level === "sub" ? leafId : null;
-        const r = addMovement(base, { type: hoja.type, catId: cat, subId: sub, amount, period, date, ...(note !== undefined ? { note } : {}) }, periodosDe(base, h));
+        const r = addMovement(base, { type: hoja.type, ...catSubOf(hoja), amount, period, date, ...(note !== undefined ? { note } : {}) }, periodosDe(base, h));
         return r === base ? NO_REGLA : r;
       };
       const data = withUidTape(cinta, () => calc(prev));
@@ -1881,11 +1857,6 @@ function impactFor(data: LedgerState, horizon: Horizon, now: PeriodKey): ImpactR
     byKey.set(key, rows);
   }
   return rows;
-}
-
-/** ¿Está cerrado este periodo? Lo consultan las celdas y las cabeceras de columna. */
-export function useIsClosed(period: PeriodKey): boolean {
-  return useLedgerStore((s) => isClosed(s.data.closure, period));
 }
 
 export interface ClosureStatus {

@@ -10,7 +10,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Info, TriangleAlert } from "lucide-react";
-import { createTouchesClosed, deleteBlockReason, isLeaf, nodeNameSchema } from "@/domain";
+import { createTouchesClosed, deleteBlockReason, isLeaf, NODE_NAME_MAX, nodeNameSchema } from "@/domain";
 import type { LedgerNode, NodeType } from "@/domain/types";
 import { useActivePeriods, useLedgerStore } from "@/state/store";
 import { Button } from "../ui/button";
@@ -21,8 +21,6 @@ import { CHILD_LEVEL, LEVEL_NOUN, TYPE_MANY } from "./nodeText";
 import { goBack } from "./screenStack";
 
 const PARENT_GONE = "No se pudo crear: el elemento donde iba ya no existe.";
-/** El tope de escritorio (`nodeNameSchema`): 60 caracteres. */
-const NAME_MAX = 60;
 
 interface Props {
   /** Elemento dentro del cual se crea; null para un grupo nuevo. Nunca una subcategoría. */
@@ -53,7 +51,7 @@ export function NewNodeScreen({ parent, type }: Props) {
   // BG-003: la misma regla que aplica escritorio al nombrar (1 a 60 caracteres, sin espacios alrededor).
   const parsed = nodeNameSchema.safeParse(draft);
   const name = parsed.success ? parsed.data : "";
-  const tooLong = draft.trim().length > NAME_MAX;
+  const tooLong = draft.trim().length > NODE_NAME_MAX;
   // BG-005: un alta se envía una vez. La pantalla sigue montada hasta que el historial retrocede.
   const sent = useRef(false);
   // La regla de escritorio: el primer hijo de una hoja con montos se los lleva (FR-002, FR-604).
@@ -93,13 +91,13 @@ export function NewNodeScreen({ parent, type }: Props) {
           }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) create(); }}
           enterKeyHint="done"
-          maxLength={NAME_MAX}
+          maxLength={NODE_NAME_MAX}
           aria-invalid={tooLong || undefined}
           className="h-(--control-lg)"
         />
         {tooLong && (
           <p data-testid="mb-new-too-long" role="alert" className="caption" style={{ color: "var(--alert-strong)" }}>
-            El nombre no puede pasar de {NAME_MAX} caracteres.
+            El nombre no puede pasar de {NODE_NAME_MAX} caracteres.
           </p>
         )}
         {closedHit && parent && (

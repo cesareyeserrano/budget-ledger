@@ -40,9 +40,8 @@ import { PERIOD_KEY } from "@/domain/validation";
 import type { Closure, CycleConfig, CycleVersion, MovementOrigin, OriginPart
 } from "@/domain/types";
 
-/** Versión de DATOS vigente (modelo v4, 2026-07-29): celdas = aportes; retiros en el journal.
- *  Historia: 2 = aportes sin journal de retiros · 3 = saldos con arrastre (revertido) · 4 = vigente. */
-const DATA_VERSION_FLOWS = 4;
+// Versiones de DATOS. 2 = aportes sin journal de retiros · 3 = saldos con arrastre (revertido) · 4 = celdas
+// con los aportes y los retiros en el journal (2026-07-29).
 // Feature contrapartidas-reserva (FR-1604): el mover deja de escribir la celda del destino, asi
 // que las celdas de un ledger v4 llevan dentro llegadas que ahora vienen del journal. v5 las quita.
 const DATA_VERSION_COUNTERPARTY = 5;
@@ -239,37 +238,31 @@ export async function loadRevision(ownerId: string): Promise<number | null> {
 }
 
 export async function loadLedger(ownerId: string, reparado = false): Promise<LoadResult | null> {
-  let [head] = await db.select().from(ledger).where(eq(ledger.ownerId, ownerId));
-  if (!head) return null;
+  const [previa] = await db.select({ dataVersion: ledger.dataVersion }).from(ledger).where(eq(ledger.ownerId, ownerId));
+  if (!previa) return null;
 
   // En modo servidor el DUEÑO de las migraciones de formato es el servidor — lazy, aquí.
-  let migro = false;
-  if (head.dataVersion < DATA_VERSION_COUNTERPARTY) {
-    await migrateLedgerToV4(ownerId);
-    migro = true;
-  }
+  if (previa.dataVersion < DATA_VERSION_COUNTERPARTY) await migrateLedgerToV4(ownerId);
   // FR-3006: una sola vez por ledger, después de la v5 y antes de leer.
-  if (head.dataVersion < DATA_VERSION_PLAN_BY_POCKET) {
-    await convertPlannedRetirosFor(ownerId);
-    migro = true;
-  }
-  // Las migraciones de arriba pueden subir `revision`; devolver la que se leyó ANTES dejaba al cliente
-  // con una base vieja y su primer guardado recibía un 409 evitable (BG-079 (c)).
-  if (migro) [head] = await db.select().from(ledger).where(eq(ledger.ownerId, ownerId));
-  if (!head) return null;
-
-  const [nodeRows, cellRows, movementRows, cellNoteRows] = await Promise.all([
-    db.select().from(node).where(eq(node.ownerId, ownerId)),
-    db.select().from(amountCell).where(eq(amountCell.ownerId, ownerId)),
-    db
-      .select()
-      .from(movement)
-      .where(eq(movement.ownerId, ownerId))
-      .orderBy(desc(movement.createdAt)),
-    db.select().from(cellNote).where(eq(cellNote.ownerId, ownerId)),
-  ]);
-
-  const cycles = await loadCyclesIn(db, ownerId);
+  if (previa.dataVersion < DATA_VERSION_PLAN_BY_POCKET) await convertPlannedRetirosFor(ownerId);
+  // La cabecera y las tablas se leen de UNA sola foto de la base (BL-080): sueltas, un guardado que
+  // entraba en medio daba filas de una revisión con el número de otra. La cabecera se vuelve a leer
+  // aquí dentro, y así también trae la `revision` que dejaron las migraciones de arriba: devolver la de
+  // antes dejaba al cliente con una base vieja y su primer guardado recibía un 409 evitable (BG-079 (c)).
+  const foto = await db.transaction(async (tx) => {
+    const [cabecera] = await tx.select().from(ledger).where(eq(ledger.ownerId, ownerId));
+    if (!cabecera) return null;
+    const [nodeRows, cellRows, movementRows, cellNoteRows, cycles] = await Promise.all([
+      tx.select().from(node).where(eq(node.ownerId, ownerId)),
+      tx.select().from(amountCell).where(eq(amountCell.ownerId, ownerId)),
+      tx.select().from(movement).where(eq(movement.ownerId, ownerId)).orderBy(desc(movement.createdAt)),
+      tx.select().from(cellNote).where(eq(cellNote.ownerId, ownerId)),
+      loadCyclesIn(tx, ownerId),
+    ]);
+    return { cabecera, nodeRows, cellRows, movementRows, cellNoteRows, cycles };
+  }, { isolationLevel: "repeatable read", accessMode: "read only" });
+  if (!foto) return null;
+  const { cabecera: head, nodeRows, cellRows, movementRows, cellNoteRows, cycles } = foto;
   const base = rowsToState(ownerId, nodeRows, cellRows, movementRows, cellNoteRows);
   const state = cycles.versions.length > 0 ? { ...base, cycles } : base;
   // BG-053, BG-077 y BG-079: la comprobación es pura y corre sobre lo ya leído, así que una carga sana no
@@ -953,10 +946,8 @@ export function unionScope(state: LedgerState, a: readonly PeriodKey[], b: reado
  * El rango con el que se decide el CIERRE (feature cierre-coherente, FR-2701): los mismos extremos que
  * `serverScope` MÁS el mes de inicio declarado (`ledger.start_month`) como suelo.
  *
- * POR QUÉ ES UNA FUNCIÓN APARTE Y NO UN CAMBIO EN `serverScope` (ADR-01): `serverScope` gobierna también
- * el juicio de TODAS las escrituras —techo, piso y arrastre de PUT, POST, PATCH y DELETE—. Ampliarlo allí
- * cambiaría el veredicto de rutas que esta feature no toca. Aquí el radio queda acotado al cierre y a la
- * reapertura.
+ * Nació aparte de `serverScope` para no tocar el juicio de las escrituras (ADR-01). Desde BG-063 también
+ * lo usan ellas —PUT, POST, PATCH y DELETE—: sin el mes de inicio, la apertura no entraba en el techo.
  *
  * El inicio declarado AÑADE suelo, nunca recorta (ADR-02): el extremo inferior es el MÍNIMO, así que un
  * dato anterior al inicio sigue extendiendo el rango hacia atrás. La frontera del cierre es el tercer

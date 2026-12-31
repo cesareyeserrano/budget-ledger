@@ -11,7 +11,7 @@
 import { useMemo, type CSSProperties } from "react";
 import type { LedgerNode, LedgerState, PeriodKey } from "@/domain/types";
 import { AVAILABLE_ID, resolvedBalance } from "@/domain/reserve";
-import { useLedgerStore, useActivePeriods } from "@/state/store";
+import { useActivePeriods } from "@/state/store";
 import { isLeaf, findNode } from "@/domain/tree";
 import { Wallet, ArrowUpDown } from "lucide-react";
 import { money, typeFillVar } from "@/components/format";

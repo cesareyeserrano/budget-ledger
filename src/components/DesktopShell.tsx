@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X, Settings } from "lucide-react";
 import { useLedgerStore, useActivePeriods, useCalendar, useNow } from "@/state/store";
-import { periodLabel, periodYear } from "@/domain/periods";
+import { periodYear } from "@/domain/periods";
 import { withRange } from "./cycleText";
 import type { PeriodKey } from "@/domain/types";
 import { summaryKpis } from "@/domain/dashboard";

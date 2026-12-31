@@ -192,13 +192,9 @@ describe("FR-1207 — retiro de lo que no tiene consumidor", () => {
   it("TC-RUI-007h: el grafo de imports no deja ningún módulo huérfano", () => {
     const src = srcFiles();
     const imported = new Set<string>();
-    const scan = [
-      ...src,
-      ...execFileSync("git", ["ls-files", "tests"], { cwd: root, encoding: "utf8" })
-        .split("\n")
-        .filter((f) => /\.(ts|tsx)$/.test(f) && existsSync(resolve(root, f))),
-    ];
-    for (const f of scan) {
+    // BL-081: solo cuentan los importadores de src/. Que una prueba importe un módulo no es un uso: así
+    // sobrevivió `lib/tokens.ts`, que ya nadie consumía.
+    for (const f of src) {
       for (const m of read(f).matchAll(/from\s+["']([^"']+)["']|import\(["']([^"']+)["']\)/g)) {
         const spec = m[1] ?? m[2];
         let base: string;

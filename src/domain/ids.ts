@@ -76,9 +76,19 @@ let _seq = 0;
  * máximo guardado), y aun un `Date.now()` en milisegundos (~1,8e12) cabe con holgura. Y deja
  * 2^53 − 2^50 (~7,9e15) incrementos por encima antes de `Number.MAX_SAFE_INTEGER`: sembrado en el
  * techo, el contador sigue sumando 1 exacto. Con `MAX_SAFE_INTEGER` como techo, un valor en el borde
- * volvía a congelarlo a la primera llamada.
+ * volvía a congelarlo a la primera llamada. Es lo que se acepta GUARDAR; lo que siembra el contador
+ * tiene una cota menor, `SEQ_SEED_MAX`.
  */
 export const SEQ_MAX = 2 ** 50;
+
+/**
+ * BG-113: hasta dónde se cree un valor guardado para SEMBRAR el contador, 2^49. Es menor que
+ * `SEQ_MAX` a propósito: con la misma cota para las dos cosas, un valor guardado justo en el tope
+ * dejaba el contador en `SEQ_MAX + 1`, que el PUT rechaza — y como el contador es del proceso, lo
+ * sufrían todas las cuentas. Entre las dos cotas quedan ~5,6e14 valores: lo que genera el contador
+ * siempre se puede guardar.
+ */
+export const SEQ_SEED_MAX = 2 ** 49;
 
 /** BG-097: un `createdAt` aceptable — entero, no negativo y dentro de `SEQ_MAX`. */
 export function isSeqValue(v: number): boolean {
@@ -104,10 +114,10 @@ export function nextSeq(): number {
  * volvería no deterministas los tests de dominio.
  *
  * @param floor Valor mínimo que debe superar la próxima llamada a `nextSeq()`.
- * @throws Nunca — un valor no finito, mayor que `SEQ_MAX` (BG-097) o menor que el actual se ignora.
+ * @throws Nunca — un valor no finito, mayor que `SEQ_SEED_MAX` (BG-097, BG-113) o menor que el actual se ignora.
  */
 export function seedSeq(floor: number): void {
-  if (Number.isFinite(floor) && floor <= SEQ_MAX && floor > _seq) _seq = Math.floor(floor);
+  if (Number.isFinite(floor) && floor <= SEQ_SEED_MAX && floor > _seq) _seq = Math.floor(floor);
 }
 
 /**
@@ -128,7 +138,7 @@ export function seedSeqFrom(state: {
   // BG-097: un valor fuera de cota ya guardado (de antes de la regla) se salta aquí, valor a valor;
   // si entrara en el máximo, `seedSeq` lo descartaría y el suelo quedaría por debajo de los válidos.
   let max = 0;
-  const subir = (v: number) => { if (isSeqValue(v) && v > max) max = v; };
+  const subir = (v: number) => { if (isSeqValue(v) && v <= SEQ_SEED_MAX && v > max) max = v; };
   for (const m of state.movements ?? []) subir(m.createdAt);
   for (const byMonth of Object.values(state.cellNotes ?? {})) {
     for (const list of Object.values(byMonth ?? {})) {

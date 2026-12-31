@@ -48,6 +48,7 @@ const gasto = { type: "expense", target: "s-mercado", amount: 50_000, date: "202
 
 beforeEach(() => {
   process.env.LEDGER_AGENT_API = "on";
+  process.env.LEDGER_AGENT_SOURCES = "127.0.0.1";
   __resetEnvForTests();
   __resetRateLimitForTests();
   resolveToken.mockReset();
@@ -56,6 +57,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   delete process.env.LEDGER_AGENT_API;
+  delete process.env.LEDGER_AGENT_SOURCES;
   __resetEnvForTests();
 });
 
@@ -101,7 +103,7 @@ describe("FR-3403 — la cuenta no viaja en el cuerpo", () => {
     const handler = vi.fn(() => json({ ok: true }));
     const ruta = withAgent({ schema: agentMovementSchema }, handler);
     const peticion = (body: unknown) => new Request("http://localhost:3100/api/agent/v1/movements", {
-      method: "POST", headers: { authorization: `Bearer tla_${"k".repeat(43)}`, "content-type": "application/json" }, body: JSON.stringify(body),
+      method: "POST", headers: { "x-forwarded-for": "127.0.0.1", authorization: `Bearer tla_${"k".repeat(43)}`, "content-type": "application/json" }, body: JSON.stringify(body),
     });
 
     const res = await ruta(peticion({ ...gasto, ownerId: "u-B" }));

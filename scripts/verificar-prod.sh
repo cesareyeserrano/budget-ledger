@@ -55,7 +55,7 @@ if [ "$CORRIENDO" = "$COMMIT" ]; then
 else
   fallo "la imagen que corre es '$CORRIENDO' y HEAD es '$COMMIT' — falta reconstruir o levantar"
 fi
-git fetch -q origin 2>/dev/null || true
+git fetch -q origin 2>/dev/null || fallo "no se pudo consultar la rama remota: no se sabe si falta git pull"
 REMOTO=$(git rev-parse --short "origin/$(git rev-parse --abbrev-ref HEAD)" 2>/dev/null || echo "$COMMIT")
 if [ "$REMOTO" = "$COMMIT" ]; then
   ok "HEAD está al día con la rama remota"

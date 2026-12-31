@@ -4,7 +4,7 @@
 # desarrollo. Éste levanta la APP y su base, y nada más: el visor de base de datos y Mailpit no
 # tienen sitio en producción.
 #
-# TLS y los headers de seguridad los pone Nginx en el host (ver DEPLOYMENT.md). La app escucha en
+# El TLS lo pone el frente del host, hoy `tailscale serve` (ver DEPLOYMENT.md). La app escucha en
 # 127.0.0.1 a propósito: no se expone al exterior sin pasar por el proxy.
 services:
   db:
@@ -50,6 +50,8 @@ services:
       # Puerta para agentes (/api/agent/v1). Apagada salvo que valga exactamente `on`.
       LEDGER_AGENT_API: ${LEDGER_AGENT_API:-}
       LEDGER_AGENT_SOURCES: ${LEDGER_AGENT_SOURCES:-}
+      # Zona horaria con la que el servidor decide «hoy». Sin esto, ponerla en .env no hacía nada.
+      LEDGER_TZ: ${LEDGER_TZ:-America/Bogota}
     ports:
       # Solo loopback: la única puerta desde fuera es el frente TLS del host (hoy `tailscale serve`).
       - "127.0.0.1:3000:3000"

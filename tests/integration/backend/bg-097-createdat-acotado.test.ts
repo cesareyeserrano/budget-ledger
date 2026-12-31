@@ -16,7 +16,7 @@ import { truncateAll, closeTestDb, createTestUser, testDb } from "./helpers/db";
 import { getSessionUser } from "@/server/session";
 import { buildSeed } from "@/domain";
 import { isLeaf } from "@/domain/tree";
-import { __resetSeq, nextSeq, seedSeq, seedSeqFrom, SEQ_MAX } from "@/domain/ids";
+import { __resetSeq, nextSeq, seedSeq, seedSeqFrom, SEQ_MAX, SEQ_SEED_MAX } from "@/domain/ids";
 import { PUT as ledgerPUT } from "@/app/api/v1/ledger/route";
 import { insertMovement, loadLedger, saveLedger } from "@/server/data/ledgerRepo";
 import { celdaCuadrada } from "../../helpers/cuadre";
@@ -142,11 +142,29 @@ describe("BG-097 · seedSeq ignora un suelo fuera de cota", () => {
     expect(nextSeq()).toBe(81);
   });
 
-  it("BG-097-i: el borde SEQ_MAX sí siembra y el contador avanza desde ahí sin perder el +1", () => {
+  it("BG-097-i: el borde SEQ_SEED_MAX sí siembra y el contador avanza desde ahí sin perder el +1", () => {
+    seedSeq(SEQ_SEED_MAX);
+    expect([nextSeq(), nextSeq()]).toEqual([SEQ_SEED_MAX + 1, SEQ_SEED_MAX + 2]);
+  });
+});
+
+describe("BG-113 · todo lo que genera el contador lo acepta el PUT", () => {
+  it("BG-113-a: con un createdAt en el tope ya guardado, el movimiento siguiente se puede volver a guardar", async () => {
+    const { cookie, userId } = await usuario("bg113-tope");
+    expect((await put(cookie, 0, conGasto(userId, SEQ_MAX))).status).toBe(200);
+    const { state } = (await loadLedger(userId))!;
+    const r = await insertMovement(userId, { type: "income", catId: hoja(state, "income"), period: SEP, amount: "1000", date: `${SEP}-10T12:00` });
+    expect(r && "movement" in r, JSON.stringify(r)).toBe(true);
+    const tras = (await loadLedger(userId))!;
+    const nuevo = tras.state.movements.find((m) => m.type === "income")!;
+    expect(nuevo.createdAt).toBeLessThanOrEqual(SEQ_MAX);
+    expect((await put(cookie, tras.revision, tras.state)).status).toBe(200);
+  });
+
+  it("BG-113-b: un valor aceptado por el PUT pero por encima de la cota de siembra no mueve el contador", () => {
+    seedSeq(100);
     seedSeq(SEQ_MAX);
-    const a = nextSeq();
-    const b = nextSeq();
-    expect(a).toBe(SEQ_MAX + 1);
-    expect(b).toBe(SEQ_MAX + 2);
+    seedSeqFrom({ movements: [{ createdAt: SEQ_MAX }, { createdAt: SEQ_SEED_MAX + 1 }, { createdAt: 200 }] });
+    expect(nextSeq()).toBe(201);
   });
 });

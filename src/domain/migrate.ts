@@ -55,7 +55,7 @@ function remapLegacyKeys(
 function idxToPeriod(i: number): PeriodKey {
   return `${LEGACY_YEAR}-${String(i + 1).padStart(2, "0")}`;
 }
-import { isLeaf } from "./tree";
+import { catSubOf, isLeaf } from "./tree";
 import { nextSeq, uid } from "./ids";
 import { AVAILABLE_ID, RETIROS_PLAN_ID } from "./reserve";
 import { isPeriodKey } from "./periods";
@@ -162,8 +162,7 @@ export function migrateBudgetV3toV4(payload: BudgetPayload, nodes: LedgerNode[],
     const { flows, retiros } = balancesToFlows(cells);
     actuals[nodeId] = flows;
     const node = transferLeaves.find((n) => n.id === nodeId)!;
-    const catId = node.level === "sub" ? node.parentId! : nodeId;
-    const subId = node.level === "sub" ? nodeId : null;
+    const { catId, subId } = catSubOf(node);
     for (const [month, amount] of Object.entries(retiros)) {
       syntheticMovements.push({
         id: uid(),
