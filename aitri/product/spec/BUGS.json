@@ -9328,7 +9328,7 @@
     {
       "id": "BG-113",
       "title": "Un createdAt justo en el tope (2^50) deja el contador por encima de lo que el PUT acepta",
-      "description": "",
+      "description": "Residuo de BG-097, senalado en la revision del PR #124. isSeqValue acepta createdAt === SEQ_MAX y seedSeq siembra con el; el siguiente nextSeq() da SEQ_MAX + 1, que el PUT del snapshot rechaza con 422. El contador del servidor es del proceso y lo comparten todas las cuentas. Solo se llega enviando a mano un createdAt enorme: los valores reales son contadores pequenos. Arreglo propuesto: sembrar solo hasta una cota menor (p. ej. 2^49) que la que acepta el PUT.",
       "steps_to_reproduce": [
         "1) PUT /api/v1/ledger con un movimiento de createdAt 2^50 -> 200 (BG-097-e). 2) Registrar otro movimiento: nace con 2^50+1 (BG-097-i). 3) PUT del snapshot -> 422 (BG-097-e)."
       ],
@@ -9344,7 +9344,7 @@
       "evidence": null,
       "reported_by": null,
       "created_at": "2026-12-31T14:05:41.437Z",
-      "updated_at": "2026-12-31T14:05:41.437Z",
+      "updated_at": "2026-12-31T16:04:05.554Z",
       "resolution": null
     }
   ]
