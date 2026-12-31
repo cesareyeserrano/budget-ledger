@@ -1,23 +1,20 @@
 {
-  "currentPhase": 5,
+  "currentPhase": 4,
   "approvedPhases": [
     1,
     2,
-    3,
-    4,
-    5
+    3
   ],
   "completedPhases": [
     1,
     2,
     3,
-    4,
-    5
+    4
   ],
   "projectName": "cambio-no-se-pierde",
   "createdAt": "2026-12-22T21:24:21.000Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-12-23T12:09:03.958Z",
+  "updatedAt": "2026-12-31T02:26:23.486Z",
   "driftPhases": [],
   "events": [
     {
@@ -67,21 +64,11 @@
       "agent": "claude"
     },
     {
-      "at": "2026-12-22T22:29:20.359Z",
-      "event": "completed",
-      "phase": 3
-    },
-    {
       "at": "2026-12-22T22:29:31.293Z",
       "event": "approved",
       "phase": 3,
       "interactive": false,
       "agent": "claude"
-    },
-    {
-      "at": "2026-12-22T22:29:31.349Z",
-      "event": "started",
-      "phase": 4
     },
     {
       "at": "2026-12-23T02:04:59.387Z",
@@ -255,24 +242,43 @@
       "version_source": "manifest",
       "interactive": false,
       "agent": "claude"
+    },
+    {
+      "at": "2026-12-31T02:19:08.280Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-31T02:26:23.356Z",
+      "event": "approved",
+      "phase": 3,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-31T02:26:23.473Z",
+      "event": "completed",
+      "phase": 4
     }
   ],
-  "cascadedPhases": [],
+  "cascadedPhases": [
+    "5"
+  ],
   "artifactHashes": {
     "1": "d15fd4ea5bcfa850d9f82950ed7e347ff54759a796de08cf409101b8e804500e",
     "2": "1a8a5e3f24559039729a35a555442321ae3c063cb823768366a5d870c20b775b",
-    "3": "96d4d6c8aa7d872f17fea3c93ac92472c64aa7112d41acb98cd51f19ab4af39c",
-    "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb",
-    "5": "53f8c523a0753743058a2c422dd5875e81a74d0480975e58fde3bf905c71140a"
+    "3": "05613426eff0a68d1ef2a3322095606d7b360fd55a32377a427591a2137f4296",
+    "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb"
   },
   "lastApprovedHashes": {
     "1": "d15fd4ea5bcfa850d9f82950ed7e347ff54759a796de08cf409101b8e804500e",
     "2": "1a8a5e3f24559039729a35a555442321ae3c063cb823768366a5d870c20b775b",
-    "3": "96d4d6c8aa7d872f17fea3c93ac92472c64aa7112d41acb98cd51f19ab4af39c",
+    "3": "05613426eff0a68d1ef2a3322095606d7b360fd55a32377a427591a2137f4296",
     "4": "d42061f6cb87fd7ccbba2ba4d24e67b56c79f816631b3da7563a3cea594c4acb",
     "5": "53f8c523a0753743058a2c422dd5875e81a74d0480975e58fde3bf905c71140a"
   },
-  "verifyPassed": true,
+  "verifyPassed": false,
   "driftReapprovals": [
     {
       "phase": 1,
@@ -286,7 +292,7 @@
     },
     {
       "phase": 3,
-      "at": "2026-12-23T02:38:55.736Z",
+      "at": "2026-12-31T02:26:23.356Z",
       "via": "complete"
     }
   ],
@@ -366,27 +372,8 @@
       "FR-3607": "f48c14f73b59b49c"
     }
   },
-  "verifyResultsHash": "9194ec60e692f08403480097c5b2c30b88a296a49c4bca710338d332b64cf72e",
-  "verifyRanAt": "2026-12-23T04:46:01.104Z",
   "verifyRanRef": "cf9f0fc79561005a485ff2da47849288f0605666",
   "verifyRanDirty": false,
-  "lastVerifyRun": {
-    "passed": 75,
-    "failed": 0,
-    "skipped": 0,
-    "manual": 4,
-    "at": "2026-12-23T04:46:01.104Z"
-  },
-  "verifySummary": {
-    "total": 79,
-    "passed": 79,
-    "failed": 0,
-    "skipped": 0,
-    "skipped_e2e": 0,
-    "skipped_no_marker": 0,
-    "manual": 0,
-    "manual_verified": 4
-  },
   "releaseHistory": [
     {
       "version": "0.0.1-beta",

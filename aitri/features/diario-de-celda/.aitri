@@ -1,13 +1,11 @@
 {
-  "currentPhase": 5,
+  "currentPhase": 4,
   "approvedPhases": [
     "discovery",
     1,
     "ux",
     2,
-    3,
-    4,
-    5
+    3
   ],
   "completedPhases": [
     "discovery",
@@ -15,13 +13,12 @@
     "ux",
     2,
     3,
-    4,
-    5
+    4
   ],
   "projectName": "diario-de-celda",
   "createdAt": "2026-09-14T16:27:23.430Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-10-05T00:34:43.139Z",
+  "updatedAt": "2026-12-31T02:26:23.426Z",
   "driftPhases": [],
   "events": [
     {
@@ -158,15 +155,34 @@
       "phase": "verify",
       "passed": 181,
       "failed": 0
+    },
+    {
+      "at": "2026-12-31T02:19:00.874Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-31T02:26:19.543Z",
+      "event": "approved",
+      "phase": 3,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-31T02:26:23.414Z",
+      "event": "completed",
+      "phase": 4
     }
   ],
-  "cascadedPhases": [],
+  "cascadedPhases": [
+    "5"
+  ],
   "artifactHashes": {
     "1": "f63c54c058f4fe32b2e501f5f4f98f8f0a4806869866ba328b13b15757a11ec3",
     "2": "fd626aa2d8b6ea9665bb33b05c0c8c3c0aac8277a368734a20fbe9b10eb62367",
-    "3": "5b1cd2a3479cfefdd34b8ee5d13f19208c8932893cf0bcd154151beac5c85a39",
+    "3": "bc59107a2c5731313c8e10520068dce687229b529e73b9df45b87d5f4103f6d3",
     "4": "6fdfbd08725deae2469bd4ae28341f243269c803a959a0ecfdd9465e18048e1e",
-    "5": "c6a5a9a9bb618a9b02dbbe8109f9ace6108301aec0cec39c2938470c55d4c73d",
     "discovery": "6c1a4ddec921d014a8b62fe4a3f4149284c1e24275a065c735f9d1f8931e4341",
     "ux": "cdfa18f96b7d07702e84bc09ca1befee19e016c035c55774465bf9520ce38676"
   },
@@ -237,7 +253,7 @@
       "FR-2512"
     ]
   },
-  "verifyPassed": true,
+  "verifyPassed": false,
   "verifyRanRef": "f17520be93bd23856b8e442182940fae288250b4",
   "verifyRanDirty": false,
   "releaseHistory": [
@@ -331,23 +347,16 @@
       "FR-2512": "660eebadedddf65d"
     }
   },
-  "verifyResultsHash": "2b6f5cbd596691a93167d613d38ab88ddf1a5ceb50df700246f434934eda37a9",
-  "verifyRanAt": "2026-10-05T00:34:42.943Z",
-  "lastVerifyRun": {
-    "passed": 181,
-    "failed": 0,
-    "skipped": 0,
-    "manual": 0,
-    "at": "2026-10-05T00:34:42.943Z"
+  "lastApprovedHashes": {
+    "3": "bc59107a2c5731313c8e10520068dce687229b529e73b9df45b87d5f4103f6d3",
+    "4": "6fdfbd08725deae2469bd4ae28341f243269c803a959a0ecfdd9465e18048e1e",
+    "5": "c6a5a9a9bb618a9b02dbbe8109f9ace6108301aec0cec39c2938470c55d4c73d"
   },
-  "verifySummary": {
-    "total": 181,
-    "passed": 181,
-    "failed": 0,
-    "skipped": 0,
-    "skipped_e2e": 0,
-    "skipped_no_marker": 0,
-    "manual": 0,
-    "manual_verified": 0
-  }
+  "driftReapprovals": [
+    {
+      "phase": 3,
+      "at": "2026-12-31T02:26:19.543Z",
+      "via": "complete"
+    }
+  ]
 }

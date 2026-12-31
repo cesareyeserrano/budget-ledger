@@ -190,7 +190,7 @@
       "scenario": "negative",
       "priority": "high",
       "preconditions": [],
-      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; un setLeafAmount cuyo guardado falló por red queda sin confirmar; después applyPeriodMode recibe revision_conflict y converge al servidor (descarta, como hoy)",
+      "given": "store hidratado contra un repositorio falso que guarda revisión y estado como el servidor (409 si baseRevision ≠ vigente); cuenta sembrada con Gastos › Comida › Mercado (c-mercado), Gastos › Ocio (g-ocio), Gastos › Vivienda › Arriendo (c-arriendo) y la categoría Prueba (c-prueba) sin datos; servidor en la revisión 6; applyPeriodMode recibe revision_conflict y, MIENTRAS su petición viaja, se teclea un setLeafAmount que queda en la cola sin confirmar; la convergencia al servidor lo descarta (desde BG-096 un guardado fallido por red ya no llega aquí: cambiar el modo lo reintenta antes y, si no entra, no cambia el modo)",
       "when": "otra sesión avanza el servidor una revisión y se hace renameNode('c-mercado','Súper')",
       "then": "el servidor tiene 'Súper' y el presupuesto descartado NO aparece",
       "steps": [
