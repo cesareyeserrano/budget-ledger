@@ -9336,7 +9336,7 @@
       "actual_result": "El siguiente valor generado se rechaza",
       "environment": null,
       "severity": "low",
-      "status": "open",
+      "status": "fixed",
       "fr": null,
       "tc_reference": null,
       "phase_detected": null,
@@ -9344,8 +9344,10 @@
       "evidence": null,
       "reported_by": null,
       "created_at": "2026-12-31T14:05:41.437Z",
-      "updated_at": "2026-12-31T16:04:05.554Z",
-      "resolution": null
+      "updated_at": "2026-12-31T17:07:49.537Z",
+      "resolution": "Arreglado en 20512b4: seedSeq y seedSeqFrom solo siembran hasta SEQ_SEED_MAX (2^49), menor que el tope que acepta el PUT. Pruebas BG-113-a y BG-113-b, rojas con el codigo anterior.",
+      "fix_commit_sha": "20512b4f6c47b1f472f5205617526376be6940fd",
+      "fix_at": "2026-12-31T17:07:49.537Z"
     }
   ]
 }

@@ -1111,9 +1111,13 @@
         {
           "at": "2026-10-02T21:49:22.687Z",
           "text": "files_created de stack-upgrade-theme/04_BUILD_REPORT.json cita src/lib/tokens.ts, retirado en bdddac2 (BL-063). Y el caso TC-SUT-210h/211e/212f sigue describiendo typeColor en su texto: la prueba ya lee los tokens de globals.css."
+        },
+        {
+          "at": "2026-12-31T17:07:49.803Z",
+          "text": "Hecho en 20512b4: descripcion de package.json, titulo de la pestana, README y compose (tailscale serve), exports sin uso, verificar-prod.sh avisa si el fetch falla. QUEDA: files_created con rutas inexistentes (artefacto sellado), sufijos en ids de TC, setLeafAmount con NaN, eslint sin --max-warnings."
         }
       ],
-      "updatedAt": "2026-10-02T21:49:22.687Z"
+      "updatedAt": "2026-12-31T17:07:49.803Z"
     },
     {
       "id": "BL-080",
@@ -1121,14 +1125,21 @@
       "priority": "P3",
       "problem": "Lectura de loadLedger fuera de transaccion, primer guardado sin guardias, pool sin timeouts, /health sin tocar la base, LEDGER_TZ sin reenviar en compose, el guardia de cierre no compara nodes. Detalle en AUDIT_REPORT, BL-Y. (AUDIT_REPORT, Technical Review 2026-09-28, BL-Y)",
       "status": "open",
-      "createdAt": "2026-09-29T14:39:21.026Z"
+      "createdAt": "2026-09-29T14:39:21.026Z",
+      "log": [
+        {
+          "at": "2026-12-31T17:07:49.679Z",
+          "text": "Hecho en 20512b4: lectura de una sola foto en loadLedger (reproducida: 49 cargas mezcladas en 60 guardados), topes de tiempo en la conexion, LEDGER_TZ en compose. QUEDA: el primer guardado de un libro no pasa por los guardias; el guardia de cierre no compara nodes; /health no toca la base (es el contrato de NFR-504, seria decision aparte)."
+        }
+      ],
+      "updatedAt": "2026-12-31T17:07:49.679Z"
     },
     {
       "id": "BL-081",
       "title": "Codigo muerto en el cliente y un detector de huerfanos que cuenta las pruebas como uso",
       "priority": "P3",
       "problem": "Retirar los imports y exports sin uso listados en AUDIT_REPORT BL-AB, y hacer que TC-RUI-007h solo cuente importadores bajo src/. (AUDIT_REPORT, Technical Review 2026-09-28, BL-AB)",
-      "status": "open",
+      "status": "closed",
       "createdAt": "2026-09-29T14:39:21.103Z",
       "log": [
         {
@@ -1136,7 +1147,8 @@
           "text": "Tras BL-063 (bdddac2) quedan sin uso en src: hasDecimalSeparator (src/lib/money.ts) y persistedBudgetV2Schema/V3Schema/V4Schema con sus tipos (src/domain/validation.ts). Sumarlos a esta limpieza."
         }
       ],
-      "updatedAt": "2026-10-02T21:49:22.632Z"
+      "updatedAt": "2026-10-02T21:49:22.632Z",
+      "closedAt": "2026-12-31T17:07:50.075Z"
     },
     {
       "id": "BL-082",
@@ -1351,16 +1363,18 @@
       "title": "Dependabot atascado: el override de postcss choca con la dependencia directa",
       "priority": "P2",
       "problem": "La corrida del 2026-11-30 fallo con EOVERRIDE (Override for postcss@8.5.34 conflicts with direct dependency): overrides.postcss es ^8.5.28 literal. Cambiarlo a \"$postcss\" para que siga a la dependencia directa, y cerrar o mezclar los 11 PRs de Dependabot abiertos (los mayores, #96 Next 16 y #97 lucide-react 1.x, como decision aparte). Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AD",
-      "status": "open",
-      "createdAt": "2026-12-08T18:11:59.819Z"
+      "status": "closed",
+      "createdAt": "2026-12-08T18:11:59.819Z",
+      "closedAt": "2026-12-31T17:07:50.248Z"
     },
     {
       "id": "BL-103",
       "title": "Sin cota superior para el ano de la fecha de un movimiento",
       "priority": "P3",
       "problem": "isMovementDate y PERIOD_RE aceptan cualquier ano de cuatro cifras y desde BG-061 el calendario (cycles.ts:1164-1168) y el rango activo (range.ts:155-158) se estiran hasta la fecha mas nueva. Un movimiento fechado en 9999 da un calendario de ciclos de 95.671 claves (277 ms) y cada serie de balance tarda 146 ms. Acotar MOVEMENT_DATE (p. ej. hoy + 10 anos) igual que la API del agente. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AE",
-      "status": "open",
-      "createdAt": "2026-12-08T18:11:59.904Z"
+      "status": "closed",
+      "createdAt": "2026-12-08T18:11:59.904Z",
+      "closedAt": "2026-12-31T17:07:50.369Z"
     },
     {
       "id": "BL-104",
@@ -1375,8 +1389,9 @@
       "title": "API de agentes: el chequeo de red interna deja pasar sin x-forwarded-for",
       "priority": "P3",
       "problem": "isInternalRequest (origin.ts:123-124) devuelve true sin la cabecera, confiando en que Next siempre la pone; una subida de Next (BL-090) podria abrir la API al puerto del host y solo lo detectaria verificar-prod.sh despues del despliegue. Fallar cerrado y permitir la ausencia solo con una bandera de pruebas. Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AG",
-      "status": "open",
-      "createdAt": "2026-12-08T18:12:00.072Z"
+      "status": "closed",
+      "createdAt": "2026-12-08T18:12:00.072Z",
+      "closedAt": "2026-12-31T17:07:50.487Z"
     },
     {
       "id": "BL-106",
@@ -1384,7 +1399,14 @@
       "priority": "P3",
       "problem": "(1) catSubOf repetido en cinco sitios (tree.ts:94, agentRepo.ts:356, adjust.ts:156-157, mutations.ts rewriteForDelete y repointMovements). (2) Duplicados en movil: NAME_MAX en NodeScreen/NewNodeScreen, TYPE_NAME, REJECT_TEXT, busqueda de iconos, alertdialog x3. (3) setNodeIcon con el mismo icono sube la revision. (4) Comentarios desfasados en closureScope (ledgerRepo.ts:927-930) y en las reparaciones (leafDescendants[0] no sigue el orden de la grilla). Ver AUDIT_REPORT.md, Technical Review (code) 2026-12-03, BL-AH",
       "status": "open",
-      "createdAt": "2026-12-08T18:12:00.154Z"
+      "createdAt": "2026-12-08T18:12:00.154Z",
+      "log": [
+        {
+          "at": "2026-12-31T17:07:49.932Z",
+          "text": "Hecho en 20512b4: catSubOf unico, NODE_NAME_MAX y TYPE_MANY compartidos, mismo icono no guarda, comentario de closureScope. QUEDA: REJECT_TEXT, busqueda de iconos y alertdialog duplicados en movil; comentario de leafDescendants[0]."
+        }
+      ],
+      "updatedAt": "2026-12-31T17:07:49.932Z"
     },
     {
       "id": "BL-107",
