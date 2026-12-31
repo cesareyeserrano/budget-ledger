@@ -23,33 +23,9 @@
   "aitriVersion": "2.2.0",
   "layoutRoot": "aitri",
   "artifactsDir": "aitri/product/spec",
-  "updatedAt": "2026-12-30T22:57:23.616Z",
+  "updatedAt": "2026-12-31T17:20:10.699Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-12-09T20:13:58.670Z",
-      "event": "reconcile-pending",
-      "phase": null,
-      "files": 28,
-      "method": "git",
-      "verifyPassedCleared": true
-    },
-    {
-      "at": "2026-12-09T22:11:14.570Z",
-      "event": "verify-run",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0,
-      "skipped": 0,
-      "manual": 0
-    },
-    {
-      "at": "2026-12-09T22:11:19.277Z",
-      "event": "verify-complete",
-      "phase": "verify",
-      "passed": 59,
-      "failed": 0
-    },
     {
       "at": "2026-12-09T22:30:17.561Z",
       "event": "reconcile-resolved",
@@ -190,6 +166,30 @@
       "method": "git",
       "baseRefFrom": "32760181cf7ec4f693bea4df25291565f9bb1f75",
       "baseRefTo": "d6480db3adf723d8b9597ac9389c48967c6f5a7c"
+    },
+    {
+      "at": "2026-12-31T17:19:59.101Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-31T17:20:09.754Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 59,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-31T17:20:10.697Z",
+      "event": "reconcile-pending",
+      "phase": null,
+      "files": 37,
+      "method": "git",
+      "verifyPassedKept": true
     }
   ],
   "cascadedPhases": [],
@@ -362,7 +362,7 @@
       "at": "2026-10-05T01:32:58.898Z"
     }
   ],
-  "verifyRanRef": "10a7ee7742078f915cfa7b14e456bc47736c6ace",
+  "verifyRanRef": "851a2d34f3c49ce4676d0fd79b247ed1c8cdfad3",
   "verifyRanDirty": false,
   "frContentSnapshots": {
     "4": {
@@ -398,14 +398,14 @@
       "FR-016": "027e93ef7fe6dbb0"
     }
   },
-  "verifyResultsHash": "ceabf22eca2e02bd2ebdf944a665b66ba4e0813c5c507362f1fffee0c083a2ef",
-  "verifyRanAt": "2026-12-30T22:46:20.763Z",
+  "verifyResultsHash": "78eba71c20c751bc055e6df2019d3c3b1e31accccd70e776eea80f67d9e5cc5f",
+  "verifyRanAt": "2026-12-31T17:19:59.069Z",
   "lastVerifyRun": {
     "passed": 59,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-12-30T22:46:20.763Z"
+    "at": "2026-12-31T17:19:59.069Z"
   },
   "verifySummary": {
     "total": 59,
