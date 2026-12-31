@@ -171,8 +171,10 @@ describe("NFR-2501 — la puerta de PATCH y DELETE", () => {
       expect((await res.json()).error.code, que).toBe("invalid_payload");
     }
 
-    // Y uno BIEN FORMADO pero fuera del rango activo: eso ya no es un payload malo, es otro rechazo.
-    const fuera = await movPATCH(req(`/api/v1/movements/${id}`, { method: "PATCH", cookie: a.cookie, origin: ORIGIN, body: { date: "2019-04-05T12:00" } }), ctx(id));
+    // Y uno BIEN FORMADO pero que el calendario no puede ubicar: eso ya no es un payload malo, es otro
+    // rechazo. BG-102: una fecha fuera del rango de DATOS ya se acepta al editar, igual que al registrar
+    // (2019 da 200); lo que sigue sin caber es un año fuera del calendario (2000–2100).
+    const fuera = await movPATCH(req(`/api/v1/movements/${id}`, { method: "PATCH", cookie: a.cookie, origin: ORIGIN, body: { date: "1999-04-05T12:00" } }), ctx(id));
     expect(fuera.status).toBe(422);
     expect((await fuera.json()).error.code).toBe("period_mismatch");
 

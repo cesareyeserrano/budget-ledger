@@ -21,19 +21,9 @@
   "projectName": "diario-de-celda",
   "createdAt": "2026-09-14T16:27:23.430Z",
   "artifactsDir": "spec",
-  "updatedAt": "2026-10-05T00:34:43.139Z",
+  "updatedAt": "2026-12-31T02:52:50.403Z",
   "driftPhases": [],
   "events": [
-    {
-      "at": "2026-09-30T02:07:36.058Z",
-      "event": "started",
-      "phase": 3
-    },
-    {
-      "at": "2026-09-30T02:10:46.940Z",
-      "event": "completed",
-      "phase": 3
-    },
     {
       "at": "2026-09-30T02:13:07.116Z",
       "event": "approved",
@@ -158,13 +148,71 @@
       "phase": "verify",
       "passed": 181,
       "failed": 0
+    },
+    {
+      "at": "2026-12-31T02:19:00.874Z",
+      "event": "completed",
+      "phase": 3
+    },
+    {
+      "at": "2026-12-31T02:26:19.543Z",
+      "event": "approved",
+      "phase": 3,
+      "afterEdit": true,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-31T02:26:23.414Z",
+      "event": "completed",
+      "phase": 4
+    },
+    {
+      "at": "2026-12-31T02:26:32.556Z",
+      "event": "approved",
+      "phase": 4,
+      "via": "reconfirm",
+      "baselineHeld": 151,
+      "interactive": false,
+      "agent": "claude"
+    },
+    {
+      "at": "2026-12-31T02:39:08.935Z",
+      "event": "verify-run",
+      "phase": "verify",
+      "passed": 181,
+      "failed": 0,
+      "skipped": 0,
+      "manual": 0
+    },
+    {
+      "at": "2026-12-31T02:52:50.223Z",
+      "event": "verify-complete",
+      "phase": "verify",
+      "passed": 181,
+      "failed": 0
+    },
+    {
+      "at": "2026-12-31T02:52:50.296Z",
+      "event": "completed",
+      "phase": 5
+    },
+    {
+      "at": "2026-12-31T02:52:50.392Z",
+      "event": "approved",
+      "phase": 5,
+      "via": "reconfirm",
+      "version": "0.0.1-beta",
+      "version_source": "manifest",
+      "interactive": false,
+      "agent": "claude"
     }
   ],
   "cascadedPhases": [],
   "artifactHashes": {
     "1": "f63c54c058f4fe32b2e501f5f4f98f8f0a4806869866ba328b13b15757a11ec3",
     "2": "fd626aa2d8b6ea9665bb33b05c0c8c3c0aac8277a368734a20fbe9b10eb62367",
-    "3": "5b1cd2a3479cfefdd34b8ee5d13f19208c8932893cf0bcd154151beac5c85a39",
+    "3": "bc59107a2c5731313c8e10520068dce687229b529e73b9df45b87d5f4103f6d3",
     "4": "6fdfbd08725deae2469bd4ae28341f243269c803a959a0ecfdd9465e18048e1e",
     "5": "c6a5a9a9bb618a9b02dbbe8109f9ace6108301aec0cec39c2938470c55d4c73d",
     "discovery": "6c1a4ddec921d014a8b62fe4a3f4149284c1e24275a065c735f9d1f8931e4341",
@@ -238,7 +286,7 @@
     ]
   },
   "verifyPassed": true,
-  "verifyRanRef": "f17520be93bd23856b8e442182940fae288250b4",
+  "verifyRanRef": "75b9c777eb438bba0515250f136968378dc5ca3e",
   "verifyRanDirty": false,
   "releaseHistory": [
     {
@@ -260,6 +308,11 @@
       "version": "0.0.1-beta",
       "version_source": "manifest",
       "at": "2026-09-30T17:52:32.347Z"
+    },
+    {
+      "version": "0.0.1-beta",
+      "version_source": "manifest",
+      "at": "2026-12-31T02:52:50.392Z"
     }
   ],
   "coverageAuditLastAt": "2026-09-18T21:10:54.418Z",
@@ -331,14 +384,26 @@
       "FR-2512": "660eebadedddf65d"
     }
   },
-  "verifyResultsHash": "2b6f5cbd596691a93167d613d38ab88ddf1a5ceb50df700246f434934eda37a9",
-  "verifyRanAt": "2026-10-05T00:34:42.943Z",
+  "lastApprovedHashes": {
+    "3": "bc59107a2c5731313c8e10520068dce687229b529e73b9df45b87d5f4103f6d3",
+    "4": "6fdfbd08725deae2469bd4ae28341f243269c803a959a0ecfdd9465e18048e1e",
+    "5": "c6a5a9a9bb618a9b02dbbe8109f9ace6108301aec0cec39c2938470c55d4c73d"
+  },
+  "driftReapprovals": [
+    {
+      "phase": 3,
+      "at": "2026-12-31T02:26:19.543Z",
+      "via": "complete"
+    }
+  ],
+  "verifyResultsHash": "4525600ef1e2a4b4472768ae56df5d161e5fecc7e46e7552858c66bfba3b356c",
+  "verifyRanAt": "2026-12-31T02:39:08.911Z",
   "lastVerifyRun": {
     "passed": 181,
     "failed": 0,
     "skipped": 0,
     "manual": 0,
-    "at": "2026-10-05T00:34:42.943Z"
+    "at": "2026-12-31T02:39:08.911Z"
   },
   "verifySummary": {
     "total": 181,

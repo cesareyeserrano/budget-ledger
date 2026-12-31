@@ -7,7 +7,7 @@
 //               usuario cambió al probarlo: con el dedo encima no se podía hacer nada más.
 // Dependencias: react.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /** Cuánto tiempo quedan a la vista los saldos tras un toque. Fijo: no es una preferencia del usuario. */
 export const REVEAL_MS = 10_000;
@@ -25,24 +25,19 @@ export const REVEAL_MS = 10_000;
  */
 export function useTimedReveal(ms: number = REVEAL_MS): { shown: boolean; toggle: () => void; hide: () => void } {
   const [shown, setShown] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const clear = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-  };
-  const hide = useCallback(() => {
-    clear();
-    setShown(false);
-  }, []);
-  const toggle = useCallback(() => {
-    clear();
-    setShown((was) => {
-      // Cada toque alterna y no acumula tiempo: mostrar arma un temporizador nuevo desde este toque.
-      if (!was) timer.current = setTimeout(() => { timer.current = null; setShown(false); }, ms);
-      return !was;
-    });
-  }, [ms]);
+  const hide = useCallback(() => setShown(false), []);
+  // Cada toque alterna y no acumula tiempo: mostrar arranca un temporizador nuevo (el efecto de abajo).
+  const toggle = useCallback(() => setShown((was) => !was), []);
+
+  // BG-109: el temporizador vive en un efecto, no en el updater de `setShown`. StrictMode ejecuta los
+  // updaters dos veces y el segundo temporizador quedaba suelto: ocultaba un revelado posterior antes
+  // de sus 10 s. Cada vez que los saldos pasan a verse se arma uno; ocultarlos o desmontar lo limpia.
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setShown(false), ms);
+    return () => clearTimeout(timer);
+  }, [shown, ms]);
 
   // Mientras se ven, perder la ventana o pasar a segundo plano los oculta sin esperar: un navegador
   // puede congelar el temporizador de una pestaña que no está a la vista.
@@ -56,8 +51,6 @@ export function useTimedReveal(ms: number = REVEAL_MS): { shown: boolean; toggle
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [shown, hide]);
-
-  useEffect(() => clear, []);
 
   return { shown, toggle, hide };
 }

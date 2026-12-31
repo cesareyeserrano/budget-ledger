@@ -167,13 +167,23 @@ describe("cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar
   it("TC-CNP-010f: un cambio descartado por Configuración no resucita en un conflicto posterior", async () => {
     const api = servidorFalso();
     const store = await storeHidratado();
-    api.putsSinRed = 1;
-    store.getState().setLeafAmount(ARRIENDO, M, "budget", 1_000_000); // sin confirmar
-    await delay(30);
-    expect(store.getState().storageError).toBe("network");
+    // BG-096 (30-dic-2026): un guardado que falló por red ya no llega aquí —cambiar el modo lo reintenta
+    // antes, y si no entra no cambia el modo—. El cambio que la convergencia de Configuración descarta
+    // es ahora el tecleado MIENTRAS viaja la petición del modo: espera en la cola retenida y el 409 lo suelta.
+    let soltarCiclos = () => {};
+    const ciclosRetenidos = new Promise<void>((r) => { soltarCiclos = r; });
+    const base = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith("/api/v1/ledger/cycles")) await ciclosRetenidos;
+      return base(url as RequestInfo, init);
+    }));
     // Cambiar el modo de periodo recibe un conflicto y converge al servidor: descarta, como hoy.
     api.ciclosEnConflicto = true;
-    await store.getState().applyPeriodMode({ mode: "cycle", anchorDay: 21 } as never);
+    const cambio = store.getState().applyPeriodMode({ mode: "cycle", anchorDay: 21 } as never);
+    await delay(10);
+    store.getState().setLeafAmount(ARRIENDO, M, "budget", 1_000_000); // sin confirmar: la cola está retenida
+    soltarCiclos();
+    await cambio;
     await delay(30);
     expect(presupuesto(store.getState().data, ARRIENDO)).toBeUndefined();
 

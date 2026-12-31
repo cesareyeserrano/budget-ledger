@@ -1832,9 +1832,9 @@
       "scenario": "negative",
       "priority": "high",
       "preconditions": [],
-      "given": "A tiene a1 (50000) en Postgres; MONTO_MAX = 9007199254740991; ledger con inicio 2026-01",
-      "when": "PATCH a1 con: {amount:1.5}; {amount:'50000'}; {amount:null}; {amount:9007199254740992}; {note:'x'×281}; {date:'2026-13-40T99:99'}; {date:'2025-12-15T12:00'}; {period:'2026-09'}; {}",
-      "then": "422 invalid_payload para amount 1.5, '50000', null y 9007199254740992, note de 281, date '2026-13-40T99:99', campo extra period y cuerpo {}; 422 period_mismatch para date '2025-12-15T12:00' (antes del inicio); a1 sin cambios tras las 9 peticiones",
+      "given": "A tiene a1 (50000) en Postgres; MONTO_MAX = 9007199254740991; calendario de 2000 a 2100",
+      "when": "PATCH a1 con: {}; {amount:1, sorpresa:true}; {amount:1.5}; {amount:9007199254740992}; {amount:'5000'}; {note:'x'×281}; {date:''}; {catId:''}; {date:'1999-04-05T12:00'}",
+      "then": "422 invalid_payload para el cuerpo vacío, el campo de más, amount 1.5, 9007199254740992 y '5000', la nota de 281, la fecha vacía y la categoría vacía; 422 period_mismatch para date '1999-04-05T12:00' (año fuera del calendario; desde BG-102 una fecha anterior al inicio de los datos sí se acepta al editar, igual que al registrar); a1 sin cambios y revisión 1 tras las 9 peticiones",
       "expected_result": "8 × invalid_payload + 1 × period_mismatch y fila intacta"
     },
     {

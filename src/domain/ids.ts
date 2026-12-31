@@ -68,6 +68,24 @@ function generar(): string {
 let _seq = 0;
 
 /**
+ * BG-097: techo de `createdAt`, 2^50 (~1,13e15). El contador es del PROCESO y lo comparten todas las
+ * cuentas, así que un valor sin cota guardado por una sola cuenta lo arrastraba: sembrado en 9e18,
+ * `nextSeq()` devolvía siempre el mismo número porque sumar 1 se pierde en la precisión del double.
+ *
+ * Por qué 2^50: los valores reales son contadores pequeños (los da `nextSeq()`, sembrado con el
+ * máximo guardado), y aun un `Date.now()` en milisegundos (~1,8e12) cabe con holgura. Y deja
+ * 2^53 − 2^50 (~7,9e15) incrementos por encima antes de `Number.MAX_SAFE_INTEGER`: sembrado en el
+ * techo, el contador sigue sumando 1 exacto. Con `MAX_SAFE_INTEGER` como techo, un valor en el borde
+ * volvía a congelarlo a la primera llamada.
+ */
+export const SEQ_MAX = 2 ** 50;
+
+/** BG-097: un `createdAt` aceptable — entero, no negativo y dentro de `SEQ_MAX`. */
+export function isSeqValue(v: number): boolean {
+  return Number.isSafeInteger(v) && v >= 0 && v <= SEQ_MAX;
+}
+
+/**
  * Siguiente valor de la secuencia monotónica de `createdAt`.
  * @returns Entero estrictamente creciente dentro del proceso.
  * @throws Nunca.
@@ -86,10 +104,10 @@ export function nextSeq(): number {
  * volvería no deterministas los tests de dominio.
  *
  * @param floor Valor mínimo que debe superar la próxima llamada a `nextSeq()`.
- * @throws Nunca — un valor no finito o menor que el actual se ignora.
+ * @throws Nunca — un valor no finito, mayor que `SEQ_MAX` (BG-097) o menor que el actual se ignora.
  */
 export function seedSeq(floor: number): void {
-  if (Number.isFinite(floor) && floor > _seq) _seq = Math.floor(floor);
+  if (Number.isFinite(floor) && floor <= SEQ_MAX && floor > _seq) _seq = Math.floor(floor);
 }
 
 /**
@@ -107,11 +125,14 @@ export function seedSeqFrom(state: {
   movements?: readonly { createdAt: number }[];
   cellNotes?: Record<string, Partial<Record<string, readonly { createdAt: number }[]>>>;
 }): void {
+  // BG-097: un valor fuera de cota ya guardado (de antes de la regla) se salta aquí, valor a valor;
+  // si entrara en el máximo, `seedSeq` lo descartaría y el suelo quedaría por debajo de los válidos.
   let max = 0;
-  for (const m of state.movements ?? []) if (m.createdAt > max) max = m.createdAt;
+  const subir = (v: number) => { if (isSeqValue(v) && v > max) max = v; };
+  for (const m of state.movements ?? []) subir(m.createdAt);
   for (const byMonth of Object.values(state.cellNotes ?? {})) {
     for (const list of Object.values(byMonth ?? {})) {
-      for (const n of list ?? []) if (n.createdAt > max) max = n.createdAt;
+      for (const n of list ?? []) subir(n.createdAt);
     }
   }
   seedSeq(max);

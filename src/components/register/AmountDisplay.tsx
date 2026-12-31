@@ -2,7 +2,7 @@
 
 import type { NodeType } from "@/domain/types";
 import { signOf } from "@/domain/sign";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatCOP, MONTO_ENTERO_MSG } from "@/lib/money";
 import { typeColorVar } from "@/components/format";
 
@@ -55,16 +55,33 @@ interface Props {
 export function AmountDisplay({
   amount, type, onDigits, error = false, signed = false, negative = false, testId = "amount-input", strict = false, onInvalidChange,
 }: Props) {
-  const [noEntero, setNoEnteroState] = useState(false);
-  const setNoEntero = (v: boolean) => {
-    setNoEnteroState(v);
-    onInvalidChange?.(v);
+  // BG-101: lo tecleado que no es un monto se CONSERVA tal cual, como hace `amountDraftState`. Antes se
+  // rechazaba solo la pulsación con la coma y el campo volvía a la cifra: la tecla siguiente llegaba sin
+  // coma y los dígitos se fundían («1500,50» tecla a tecla → 150.050). Mientras haya texto pendiente el
+  // aviso está a la vista, el monto se queda en la última cifra válida y quien usa el campo no guarda.
+  const [pending, setPendingState] = useState<string | null>(null);
+  const noEntero = pending !== null;
+  const setPending = (v: string | null) => {
+    setPendingState(v);
+    onInvalidChange?.(v !== null);
   };
+  // BG-107: un cambio del monto que viene DE FUERA (Register lo reinicia tras guardar, la edición cambia
+  // el signo con su botón) manda sobre lo pendiente: el aviso no puede quedar sobre un campo vacío.
+  // Mientras hay texto pendiente el campo no emite cifras, así que todo cambio de `amount` es externo.
+  const seen = useRef({ amount, negative });
+  useEffect(() => {
+    if (seen.current.amount === amount && seen.current.negative === negative) return;
+    seen.current = { amount, negative };
+    if (pending !== null) {
+      setPendingState(null);
+      onInvalidChange?.(false);
+    }
+  }, [amount, negative, pending, onInvalidChange]);
   const color = typeColorVar(type);
   const display = signed
     ? `${negative || amount < 0 ? "−" : ""}${amount !== 0 ? formatCOP(Math.abs(amount)) : ""}`
     : amount > 0 ? formatCOP(amount) : "";
-  const fontSize = fontSizeForDisplay(display || "$0");
+  const fontSize = fontSizeForDisplay(pending ?? (display || "$0"));
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -82,27 +99,28 @@ export function AmountDisplay({
           pattern={signed ? undefined : "[0-9]*"}
           aria-label="Monto en pesos"
           data-testid={testId}
-          value={display}
+          value={pending ?? display}
           onChange={(e) => {
+            const text = e.target.value;
             // BG-076 (FR-207): una coma o un signo no se funden en los dígitos («1500,50» → 150.050).
             // El campo muestra la cifra con sus puntos de miles, así que el punto no se puede juzgar aquí.
-            if (strict && /[^\d.$\s]/.test(signed ? e.target.value.replace(/[-−]/g, "") : e.target.value)) { setNoEntero(true); return; }
+            const invalid =
+              (strict && /[^\d.$\s]/.test(signed ? text.replace(/[-−]/g, "") : text)) ||
+              (signed ? /,/.test(text) : /[,-]/.test(text));
+            if (invalid) { setPending(text); return; }
+            setPending(null);
             if (signed) {
-              if (/,/.test(e.target.value)) { setNoEntero(true); return; }
-              setNoEntero(false);
               // El cursor suele estar al FINAL, así que un «−» vale en cualquier posición y ALTERNA el
               // signo: el campo ya muestra uno si es negativo, y teclear otro lo quita.
-              const menos = (e.target.value.match(/[-−]/g) ?? []).length;
-              onDigits((menos % 2 === 1 ? "-" : "") + e.target.value.replace(/[^\d]/g, "").slice(0, MAX_AMOUNT_DIGITS));
+              const menos = (text.match(/[-−]/g) ?? []).length;
+              onDigits((menos % 2 === 1 ? "-" : "") + text.replace(/[^\d]/g, "").slice(0, MAX_AMOUNT_DIGITS));
               return;
             }
-            if (/[,-]/.test(e.target.value)) { setNoEntero(true); return; }
-            setNoEntero(false);
-            onDigits(e.target.value.replace(/[^\d]/g, "").slice(0, MAX_AMOUNT_DIGITS));
+            onDigits(text.replace(/[^\d]/g, "").slice(0, MAX_AMOUNT_DIGITS));
           }}
-          // En modo estricto el aviso bloquea el guardado, y el campo sigue mostrando el último monto
-          // válido: al salir del campo el aviso se retira, o quedaría bloqueado sin nada que corregir.
-          onBlur={strict ? () => { if (noEntero) setNoEntero(false); } : undefined}
+          // BG-101: salir del campo ya NO retira el aviso. El campo muestra lo escrito, así que siempre
+          // hay algo que corregir, y retirarlo al tocar «Guardar» (el toque saca el foco antes del clic)
+          // habilitaba el botón y guardaba en silencio la cifra anterior.
           placeholder="$0"
           className="tabular min-w-0 flex-1 bg-transparent text-center font-medium outline-none placeholder:opacity-40"
           style={{ fontSize, lineHeight: 1, color, caretColor: color }}

@@ -7,7 +7,7 @@
  * Antes las acciones de fila (agregar, renombrar, borrar) solo existían con el mouse encima, y las
  * celdas eran `div` con `onClick`: fuera del orden de tabulación y mudas para un lector de pantalla.
  */
-import { useState, type FocusEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 
 /** El anillo de foco de todo control de la grilla: solo con teclado (`focus-visible`), nunca al clic. */
 export const FOCUS_RING = "outline-none focus-visible:ring-1 focus-visible:ring-accent";
@@ -109,5 +109,35 @@ export function useKeyboardFocusWithin() {
     onBlur: (e: FocusEvent<HTMLElement>) => {
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
     },
+  };
+}
+
+/**
+ * BG-005: el `hover` de una fila, a prueba de que el elemento bajo el puntero desaparezca.
+ *
+ * Abrir una celda con un clic, teclear y pulsar Enter desmonta el campo que estaba bajo el puntero.
+ * Sin ese nodo, el navegador no emite el `mouseout` del que React deriva `onMouseLeave`: si el mouse
+ * se va de la fila antes de que el navegador recalcule qué tiene debajo, la fila se queda creyendo que
+ * lo tiene encima y sus acciones siguen pintadas (TC BG-069-e fallaba así, ~1 de cada 30 corridas).
+ * Mientras la fila se cree bajo el puntero, cada `pointermove` del documento lo comprueba: si el
+ * puntero ya está fuera de la fila, el `hover` se apaga aunque el `mouseleave` no haya llegado.
+ */
+export function useFilaBajoElPuntero() {
+  const [hover, setHover] = useState(false);
+  const ref = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!hover) return;
+    const comprobar = (e: PointerEvent) => {
+      const fila = ref.current;
+      if (!fila || !(e.target instanceof Node) || !fila.contains(e.target)) setHover(false);
+    };
+    document.addEventListener("pointermove", comprobar, { passive: true });
+    return () => document.removeEventListener("pointermove", comprobar);
+  }, [hover]);
+  return {
+    hover,
+    ref,
+    onMouseEnter: () => setHover(true),
+    onMouseLeave: () => setHover(false),
   };
 }

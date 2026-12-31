@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-10-05T00:34:42.939Z",
+  "executed_at": "2026-12-31T02:39:08.909Z",
   "test_runner": "../../../unit.sh",
   "exit_code": 0,
   "e2e_exit_code": 0,
@@ -8,107 +8,107 @@
     {
       "tc_id": "TC-DDC-001h",
       "status": "pass",
-      "notes": "✓  209 [chromium] › tests/e2e/diario-de-celda.spec.ts:264:7 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-001h: las 3 filas salen en orden cronológico con fecha, nota y monto (366ms)"
+      "notes": "✓  221 [chromium] › tests/e2e/diario-de-celda.spec.ts:264:3 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-001h: las 3 filas salen en orden cronológico con fecha, nota y monto (331ms)"
     },
     {
       "tc_id": "TC-DDC-002h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-002h: cellDetail ordena por fecha y, a igual fecha, por orden de creación 2ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-002h: cellDetail ordena por fecha y, a igual fecha, por orden de creación 3ms"
     },
     {
       "tc_id": "TC-DDC-003e",
       "status": "pass",
-      "notes": "✓  210 [chromium] › tests/e2e/diario-de-celda.spec.ts:279:7 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-003e: una celda sin nada muestra el texto guía y ninguna fila (352ms)"
+      "notes": "✓  223 [chromium] › tests/e2e/diario-de-celda.spec.ts:279:3 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-003e: una celda sin nada muestra el texto guía y ninguna fila (344ms)"
     },
     {
       "tc_id": "TC-DDC-004f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-004f: excluye otro periodo, otra hoja y los movimientos de reserva 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-004f: excluye otro periodo, otra hoja y los movimientos de reserva 1ms"
     },
     {
       "tc_id": "TC-DDC-005f",
       "status": "pass",
-      "notes": "✓  211 [chromium] › tests/e2e/diario-de-celda.spec.ts:290:7 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-005f: el Detalle de septiembre no muestra un movimiento de octubre (372ms)"
+      "notes": "✓  222 [chromium] › tests/e2e/diario-de-celda.spec.ts:290:3 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-005f: el Detalle de septiembre no muestra un movimiento de octubre (392ms)"
     },
     {
       "tc_id": "TC-DDC-006e",
       "status": "pass",
-      "notes": "✓  213 [chromium] › tests/e2e/diario-de-celda.spec.ts:325:9 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-006e: el panel no desborda el viewport a 768 px, tampoco en la última columna (416ms)"
+      "notes": "✓  225 [chromium] › tests/e2e/diario-de-celda.spec.ts:325:5 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-006e: el panel no desborda el viewport a 768 px, tampoco en la última columna (393ms)"
     },
     {
       "tc_id": "TC-DDC-007e",
       "status": "pass",
-      "notes": "✓  215 [chromium] › tests/e2e/diario-de-celda.spec.ts:344:9 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-007e: fecha, nota y monto de una fila pasan AA en tema light (376ms)"
+      "notes": "✓  227 [chromium] › tests/e2e/diario-de-celda.spec.ts:344:5 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-007e: fecha, nota y monto de una fila pasan AA en tema light (384ms)"
     },
     {
       "tc_id": "TC-DDC-008e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-008e: displayAmount aplica el signo del APORTE a la celda, no el del tipo 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-008e: displayAmount aplica el signo del APORTE a la celda, no el del tipo 1ms"
     },
     {
       "tc_id": "TC-DDC-009e",
       "status": "pass",
-      "notes": "✓  235 [chromium] › tests/e2e/diario-de-celda.spec.ts:769:7 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-009e: el color separa lo que suma de lo que resta (461ms)"
+      "notes": "✓  247 [chromium] › tests/e2e/diario-de-celda.spec.ts:769:3 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-009e: el color separa lo que suma de lo que resta (454ms)"
     },
     {
       "tc_id": "TC-DDC-010e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-010e: un movimiento sin fecha se lista y se muestra con el primer día del periodo 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2501 · el Detalle lista lo que forma la celda > TC-DDC-010e: un movimiento sin fecha se lista y se muestra con el primer día del periodo 1ms"
     },
     {
       "tc_id": "TC-DDC-021h",
       "status": "pass",
-      "notes": "✓  224 [chromium] › tests/e2e/diario-de-celda.spec.ts:505:7 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-021h: añadir 30.000 «Almuerzo» sube la celda a 130.000 sin abrir otro formulario (452ms)"
+      "notes": "✓  236 [chromium] › tests/e2e/diario-de-celda.spec.ts:505:3 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-021h: añadir 30.000 «Almuerzo» sube la celda a 130.000 sin abrir otro formulario (439ms)"
     },
     {
       "tc_id": "TC-DDC-022h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-022h: crea el movimiento del tipo de la hoja y suma a su celda 28ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-022h: crea el movimiento del tipo de la hoja y suma a su celda 33ms"
     },
     {
       "tc_id": "TC-DDC-023e",
       "status": "pass",
-      "notes": "✓  225 [chromium] › tests/e2e/diario-de-celda.spec.ts:533:7 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-023e: el movimiento añadido persiste tras recargar (520ms)"
+      "notes": "✓  237 [chromium] › tests/e2e/diario-de-celda.spec.ts:533:3 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-023e: el movimiento añadido persiste tras recargar (574ms)"
     },
     {
       "tc_id": "TC-DDC-024e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2502 — el movimiento añadido llega a Postgres > TC-DDC-024e: el PUT lo guarda con kind 'manual' y el GET lo devuelve 126ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2502 — el movimiento añadido llega a Postgres > TC-DDC-024e: el PUT lo guarda con kind 'manual' y el GET lo devuelve 106ms"
     },
     {
       "tc_id": "TC-DDC-025f",
       "status": "pass",
-      "notes": "✓  226 [chromium] › tests/e2e/diario-de-celda.spec.ts:552:7 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-025f: con el monto vacío o en 0 no se confirma ni se escribe (399ms)"
+      "notes": "✓  238 [chromium] › tests/e2e/diario-de-celda.spec.ts:552:3 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-025f: con el monto vacío o en 0 no se confirma ni se escribe (379ms)"
     },
     {
       "tc_id": "TC-DDC-026f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-026f: límites del monto — 0, negativo, decimal y por encima del tope no crean nada 3ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-026f: límites del monto — 0, negativo, decimal y por encima del tope no crean nada 13ms"
     },
     {
       "tc_id": "TC-DDC-027f",
       "status": "pass",
-      "notes": "✓  227 [chromium] › tests/e2e/diario-de-celda.spec.ts:577:7 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-027f: una nota de 281 caracteres deshabilita «Añadir» y no se trunca (382ms)"
+      "notes": "✓  239 [chromium] › tests/e2e/diario-de-celda.spec.ts:577:3 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-027f: una nota de 281 caracteres deshabilita «Añadir» y no se trunca (410ms)"
     },
     {
       "tc_id": "TC-DDC-028f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-028f: la nota en el límite — 280 entra íntegra y 281 se rechaza 4ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-028f: la nota en el límite — 280 entra íntegra y 281 se rechaza 11ms"
     },
     {
       "tc_id": "TC-DDC-029e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-029e: con 10.000 movimientos solo cambia la celda destino, y rápido 12ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-029e: con 10.000 movimientos solo cambia la celda destino, y rápido 14ms"
     },
     {
       "tc_id": "TC-DDC-030e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-030e: dos añadidos idénticos en menos de 600 ms crean uno solo 4ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-030e: dos añadidos idénticos en menos de 600 ms crean uno solo 9ms"
     },
     {
       "tc_id": "TC-DDC-031f",
       "status": "pass",
-      "notes": "✓  228 [chromium] › tests/e2e/diario-de-celda.spec.ts:601:7 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-031f: si el servidor rechaza, se avisa y la celda vuelve al valor del servidor (439ms)"
+      "notes": "✓  240 [chromium] › tests/e2e/diario-de-celda.spec.ts:601:3 › FR-2502 — añadir un movimiento desde el Detalle › TC-DDC-031f: si el servidor rechaza, se avisa y la celda vuelve al valor del servidor (462ms)"
     },
     {
       "tc_id": "TC-DDC-041h",
@@ -118,17 +118,17 @@
     {
       "tc_id": "TC-DDC-042h",
       "status": "pass",
-      "notes": "✓  229 [chromium] › tests/e2e/diario-de-celda.spec.ts:632:7 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-042h: el botón dice «Hoy» y el movimiento nace con la fecha de hoy (398ms)"
+      "notes": "✓  241 [chromium] › tests/e2e/diario-de-celda.spec.ts:632:3 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-042h: el botón dice «Hoy» y el movimiento nace con la fecha de hoy (462ms)"
     },
     {
       "tc_id": "TC-DDC-043e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2503 · la fecha que propone y acepta la celda > TC-DDC-043e: con hoy fuera del ciclo propone su último día a las 12:00 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2503 · la fecha que propone y acepta la celda > TC-DDC-043e: con hoy fuera del ciclo propone su último día a las 12:00 1ms"
     },
     {
       "tc_id": "TC-DDC-044e",
       "status": "pass",
-      "notes": "✓  230 [chromium] › tests/e2e/diario-de-celda.spec.ts:656:7 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-044e: con hoy fuera del ciclo, el botón propone su último día (392ms)"
+      "notes": "✓  242 [chromium] › tests/e2e/diario-de-celda.spec.ts:656:3 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-044e: con hoy fuera del ciclo, el botón propone su último día (420ms)"
     },
     {
       "tc_id": "TC-DDC-045e",
@@ -138,17 +138,17 @@
     {
       "tc_id": "TC-DDC-046e",
       "status": "pass",
-      "notes": "✓  231 [chromium] › tests/e2e/diario-de-celda.spec.ts:671:7 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-046e: elegir el 25 de agosto deja el movimiento en «Septiembre» (830ms)"
+      "notes": "✓  243 [chromium] › tests/e2e/diario-de-celda.spec.ts:671:3 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-046e: elegir el 25 de agosto deja el movimiento en «Septiembre» (913ms)"
     },
     {
       "tc_id": "TC-DDC-047f",
       "status": "pass",
-      "notes": "✓  232 [chromium] › tests/e2e/diario-de-celda.spec.ts:695:7 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-047f: el calendario no deja elegir un día de otro ciclo (753ms)"
+      "notes": "✓  244 [chromium] › tests/e2e/diario-de-celda.spec.ts:695:3 › FR-2503 — la fecha que la celda propone y acepta › TC-DDC-047f: el calendario no deja elegir un día de otro ciclo (777ms)"
     },
     {
       "tc_id": "TC-DDC-048f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-048f: una fecha fuera del periodo de la celda se rechaza 2ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2502 · añadir un movimiento desde la celda > TC-DDC-048f: una fecha fuera del periodo de la celda se rechaza 8ms"
     },
     {
       "tc_id": "TC-DDC-049f",
@@ -158,12 +158,12 @@
     {
       "tc_id": "TC-DDC-061h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-061h: un valor mayor crea un ajuste positivo 2ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-061h: un valor mayor crea un ajuste positivo 4ms"
     },
     {
       "tc_id": "TC-DDC-062h",
       "status": "pass",
-      "notes": "✓  233 [chromium] › tests/e2e/diario-de-celda.spec.ts:719:7 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-062h: teclear 120.000 crea el ajuste, resaltado, y la celda queda en 120.000 (444ms)"
+      "notes": "✓  245 [chromium] › tests/e2e/diario-de-celda.spec.ts:719:3 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-062h: teclear 120.000 crea el ajuste, resaltado, y la celda queda en 120.000 (492ms)"
     },
     {
       "tc_id": "TC-DDC-063e",
@@ -173,12 +173,12 @@
     {
       "tc_id": "TC-DDC-064e",
       "status": "pass",
-      "notes": "✓  234 [chromium] › tests/e2e/diario-de-celda.spec.ts:742:7 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-064e: el ajuste que BAJA la celda se ve «−10.000» y persiste (529ms)"
+      "notes": "✓  246 [chromium] › tests/e2e/diario-de-celda.spec.ts:742:3 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-064e: el ajuste que BAJA la celda se ve «−10.000» y persiste (587ms)"
     },
     {
       "tc_id": "TC-DDC-065e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-065e: teclear la suma de sus movimientos no crea nada 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-065e: teclear la suma de sus movimientos no crea nada 1ms"
     },
     {
       "tc_id": "TC-DDC-066e",
@@ -188,47 +188,47 @@
     {
       "tc_id": "TC-DDC-067e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-067e: teclear su valor CUADRA una celda descuadrada 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-067e: teclear su valor CUADRA una celda descuadrada 1ms"
     },
     {
       "tc_id": "TC-DDC-068f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · teclear el Ejecutado crea un ajuste (y solo ahí) > TC-DDC-068f: teclear 0 deja la celda en 0 con un ajuste por todo, y nunca negativa 5ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · teclear el Ejecutado crea un ajuste (y solo ahí) > TC-DDC-068f: teclear 0 deja la celda en 0 con un ajuste por todo, y nunca negativa 10ms"
     },
     {
       "tc_id": "TC-DDC-069f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · el Presupuestado se asigna, no se ajusta > TC-DDC-069f: teclear en Presupuestado asigna el valor y no crea movimientos 5ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · el Presupuestado se asigna, no se ajusta > TC-DDC-069f: teclear en Presupuestado asigna el valor y no crea movimientos 3ms"
     },
     {
       "tc_id": "TC-DDC-070f",
       "status": "pass",
-      "notes": "✓  236 [chromium] › tests/e2e/diario-de-celda.spec.ts:788:7 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-070f: teclear en Presupuestado no añade ningún movimiento (452ms)"
+      "notes": "✓  248 [chromium] › tests/e2e/diario-de-celda.spec.ts:788:3 › FR-2504 — teclear un total crea un ajuste por la diferencia › TC-DDC-070f: teclear en Presupuestado no añade ningún movimiento (457ms)"
     },
     {
       "tc_id": "TC-DDC-071e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-071e: kind y signo aguantan guardar → leer → guardar y el paso a ciclos 68ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-071e: kind y signo aguantan guardar → leer → guardar y el paso a ciclos 73ms"
     },
     {
       "tc_id": "TC-DDC-072f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-072f: el CHECK de la migración 0009 rechaza los montos inválidos 38ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-072f: el CHECK de la migración 0009 rechaza los montos inválidos 43ms"
     },
     {
       "tc_id": "TC-DDC-073f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-073f: el PUT rechaza un negativo sin kind y un ajuste de bolsillo 37ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda.test.ts > FR-2504 — el ajuste negativo sobrevive a la base > TC-DDC-073f: el PUT rechaza un negativo sin kind y un ajuste de bolsillo 46ms"
     },
     {
       "tc_id": "TC-DDC-074e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-agregados.test.ts > FR-2504 · los agregados cuentan el ajuste negativo con su signo > TC-DDC-074e: roll-up, Balance y reubicación de ciclos respetan el signo 4ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-agregados.test.ts > FR-2504 · los agregados cuentan el ajuste negativo con su signo > TC-DDC-074e: roll-up, Balance y reubicación de ciclos respetan el signo 12ms"
     },
     {
       "tc_id": "TC-DDC-075e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-075e: con 10.000 movimientos el ajuste es exacto y rápido 13ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-075e: con 10.000 movimientos el ajuste es exacto y rápido 19ms"
     },
     {
       "tc_id": "TC-DDC-081h",
@@ -238,12 +238,12 @@
     {
       "tc_id": "TC-DDC-082h",
       "status": "pass",
-      "notes": "✓  246 [chromium] › tests/e2e/diario-de-celda.spec.ts:1020:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-082h: editar el monto con el lápiz actualiza la fila y la celda (457ms)"
+      "notes": "✓  258 [chromium] › tests/e2e/diario-de-celda.spec.ts:1020:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-082h: editar el monto con el lápiz actualiza la fila y la celda (476ms)"
     },
     {
       "tc_id": "TC-DDC-083h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-083h: cambiar la nota de un «Ajuste manual» no cambia la celda ni el tipo de movimiento 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-083h: cambiar la nota de un «Ajuste manual» no cambia la celda ni el tipo de movimiento 1ms"
     },
     {
       "tc_id": "TC-DDC-084e",
@@ -253,112 +253,112 @@
     {
       "tc_id": "TC-DDC-085e",
       "status": "pass",
-      "notes": "✓  247 [chromium] › tests/e2e/diario-de-celda.spec.ts:1044:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-085e: pasar un gasto de Restaurantes a Mercado desde el select actualiza ambas celdas (591ms)"
+      "notes": "✓  259 [chromium] › tests/e2e/diario-de-celda.spec.ts:1044:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-085e: pasar un gasto de Restaurantes a Mercado desde el select actualiza ambas celdas (618ms)"
     },
     {
       "tc_id": "TC-DDC-086e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-086e: cambiar la fecha de 20 oct a 21 oct reasigna el movimiento de «Octubre» a «Noviembre» 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-086e: cambiar la fecha de 20 oct a 21 oct reasigna el movimiento de «Octubre» a «Noviembre» 1ms"
     },
     {
       "tc_id": "TC-DDC-087e",
       "status": "pass",
-      "notes": "✓  248 [chromium] › tests/e2e/diario-de-celda.spec.ts:1076:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-087e: el aviso «Pasará a …» aparece antes de guardar y el movimiento cambia de columna (907ms)"
+      "notes": "✓  260 [chromium] › tests/e2e/diario-de-celda.spec.ts:1076:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-087e: el aviso «Pasará a …» aparece antes de guardar y el movimiento cambia de columna (919ms)"
     },
     {
       "tc_id": "TC-DDC-088f",
       "status": "pass",
-      "notes": "✓  249 [chromium] › tests/e2e/diario-de-celda.spec.ts:1107:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-088f: el select de categoría solo ofrece hojas del mismo tipo (438ms)"
+      "notes": "✓  261 [chromium] › tests/e2e/diario-de-celda.spec.ts:1107:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-088f: el select de categoría solo ofrece hojas del mismo tipo (469ms)"
     },
     {
       "tc_id": "TC-DDC-089f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-089f: rechaza una categoría de otro tipo o que no es hoja 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-089f: rechaza una categoría de otro tipo o que no es hoja 1ms"
     },
     {
       "tc_id": "TC-DDC-090f",
       "status": "pass",
-      "notes": "✓  259 [chromium] › tests/e2e/diario-de-celda.spec.ts:1347:7 › FR-2507 / NFR-2501 — lo que el editor NO deja hacer › TC-DDC-090f: mover a una fecha de un ciclo cerrado se bloquea con el mensaje de mes cerrado (2.4s)"
+      "notes": "✓  271 [chromium] › tests/e2e/diario-de-celda.spec.ts:1347:3 › FR-2507 / NFR-2501 — lo que el editor NO deja hacer › TC-DDC-090f: mover a una fecha de un ciclo cerrado se bloquea con el mensaje de mes cerrado (2.5s)"
     },
     {
       "tc_id": "TC-DDC-091f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-091f: un PATCH sobre un movimiento de un periodo cerrado responde closed_period_violation 41ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-091f: un PATCH sobre un movimiento de un periodo cerrado responde closed_period_violation 43ms"
     },
     {
       "tc_id": "TC-DDC-092f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-092f: una edición que dejaría la celda en −10.000 se rechaza con negative_cell 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-092f: una edición que dejaría la celda en −10.000 se rechaza con negative_cell 1ms"
     },
     {
       "tc_id": "TC-DDC-093f",
       "status": "pass",
-      "notes": "✓  250 [chromium] › tests/e2e/diario-de-celda.spec.ts:1127:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-093f: el aviso de celda negativa aparece al cambiar el monto y deshabilita «Guardar» (412ms)"
+      "notes": "✓  262 [chromium] › tests/e2e/diario-de-celda.spec.ts:1127:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-093f: el aviso de celda negativa aparece al cambiar el monto y deshabilita «Guardar» (391ms)"
     },
     {
       "tc_id": "TC-DDC-094f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-094f: celda negativa — negative_cell por PATCH, invalid_payload por PUT 31ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-094f: celda negativa — negative_cell por PATCH, invalid_payload por PUT 38ms"
     },
     {
       "tc_id": "TC-DDC-095h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-095h: un PATCH válido devuelve el movimiento y recalcula la celda EN EL SERVIDOR 105ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-095h: un PATCH válido devuelve el movimiento y recalcula la celda EN EL SERVIDOR 104ms"
     },
     {
       "tc_id": "TC-DDC-096e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-096e: guardrail ≤150 ms — editar con estado de producción actualiza los ancestros 18ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-096e: guardrail ≤150 ms — editar con estado de producción actualiza los ancestros 68ms"
     },
     {
       "tc_id": "TC-DDC-097f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-097f: el monto editado respeta el kind — manual ≥1, ajuste ≠0 1ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-097f: el monto editado respeta el kind — manual ≥1, ajuste ≠0 3ms"
     },
     {
       "tc_id": "TC-DDC-098e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-098e: un ingreso fechado en la ventana de pago usa la propuesta de ingreso adelantado 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-098e: un ingreso fechado en la ventana de pago usa la propuesta de ingreso adelantado 1ms"
     },
     {
       "tc_id": "TC-DDC-099e",
       "status": "pass",
-      "notes": "✓  251 [chromium] › tests/e2e/diario-de-celda.spec.ts:1155:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-099e: Escape en dos niveles — primero cancela la edición, luego cierra el editor (434ms)"
+      "notes": "✓  263 [chromium] › tests/e2e/diario-de-celda.spec.ts:1155:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-099e: Escape en dos niveles — primero cancela la edición, luego cierra el editor (452ms)"
     },
     {
       "tc_id": "TC-DDC-111h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2506 · borrar un movimiento > TC-DDC-111h: quita uno de dos movimientos idénticos y baja la celda 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2506 · borrar un movimiento > TC-DDC-111h: quita uno de dos movimientos idénticos y baja la celda 1ms"
     },
     {
       "tc_id": "TC-DDC-112h",
       "status": "pass",
-      "notes": "✓  253 [chromium] › tests/e2e/diario-de-celda.spec.ts:1219:9 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-112h: borrar con la papelera y confirmar deja una fila y la celda en 15.000 (457ms)"
+      "notes": "✓  265 [chromium] › tests/e2e/diario-de-celda.spec.ts:1219:5 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-112h: borrar con la papelera y confirmar deja una fila y la celda en 15.000 (489ms)"
     },
     {
       "tc_id": "TC-DDC-113e",
       "status": "pass",
-      "notes": "✓  254 [chromium] › tests/e2e/diario-de-celda.spec.ts:1234:9 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-113e: el borrado persiste tras recargar (560ms)"
+      "notes": "✓  266 [chromium] › tests/e2e/diario-de-celda.spec.ts:1234:5 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-113e: el borrado persiste tras recargar (590ms)"
     },
     {
       "tc_id": "TC-DDC-114e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-114e: borra la fila en Postgres y recalcula la celda 32ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-114e: borra la fila en Postgres y recalcula la celda 38ms"
     },
     {
       "tc_id": "TC-DDC-115e",
       "status": "pass",
-      "notes": "✓  255 [chromium] › tests/e2e/diario-de-celda.spec.ts:1251:9 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-115e: cancelar la confirmación deja todo igual (471ms)"
+      "notes": "✓  267 [chromium] › tests/e2e/diario-de-celda.spec.ts:1251:5 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-115e: cancelar la confirmación deja todo igual (490ms)"
     },
     {
       "tc_id": "TC-DDC-116f",
       "status": "pass",
-      "notes": "✓  257 [chromium] › tests/e2e/diario-de-celda.spec.ts:1291:9 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-116f: en un ciclo cerrado no se ofrece la papelera (455ms)"
+      "notes": "✓  269 [chromium] › tests/e2e/diario-de-celda.spec.ts:1291:5 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-116f: en un ciclo cerrado no se ofrece la papelera (501ms)"
     },
     {
       "tc_id": "TC-DDC-117f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-117f: borrar un movimiento de un periodo cerrado se rechaza 33ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-117f: borrar un movimiento de un periodo cerrado se rechaza 39ms"
     },
     {
       "tc_id": "TC-DDC-118f",
@@ -368,7 +368,7 @@
     {
       "tc_id": "TC-DDC-119f",
       "status": "pass",
-      "notes": "✓  256 [chromium] › tests/e2e/diario-de-celda.spec.ts:1269:9 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-119f: la papelera muestra el aviso de celda negativa en lugar del check (387ms)"
+      "notes": "✓  268 [chromium] › tests/e2e/diario-de-celda.spec.ts:1269:5 › FR-2506 — borrar un movimiento desde el Detalle › TC-DDC-119f: la papelera muestra el aviso de celda negativa en lugar del check (401ms)"
     },
     {
       "tc_id": "TC-DDC-120f",
@@ -383,37 +383,37 @@
     {
       "tc_id": "TC-DDC-131h",
       "status": "pass",
-      "notes": "✓  261 [chromium] › tests/e2e/diario-de-celda.spec.ts:1493:7 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-131h: en un ciclo cerrado el Detalle oculta añadir, editar y borrar, y avisa (476ms)"
+      "notes": "✓  273 [chromium] › tests/e2e/diario-de-celda.spec.ts:1493:3 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-131h: en un ciclo cerrado el Detalle oculta añadir, editar y borrar, y avisa (505ms)"
     },
     {
       "tc_id": "TC-DDC-132e",
       "status": "pass",
-      "notes": "✓  262 [chromium] › tests/e2e/diario-de-celda.spec.ts:1536:7 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-132e: un ciclo terminado pero no cerrado admite añadir con fecha anterior (971ms)"
+      "notes": "✓  274 [chromium] › tests/e2e/diario-de-celda.spec.ts:1536:3 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-132e: un ciclo terminado pero no cerrado admite añadir con fecha anterior (972ms)"
     },
     {
       "tc_id": "TC-DDC-133e",
       "status": "pass",
-      "notes": "✓  263 [chromium] › tests/e2e/diario-de-celda.spec.ts:1571:7 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-133e: tras reabrir el último ciclo cerrado se puede editar un movimiento suyo (1.5s)"
+      "notes": "✓  275 [chromium] › tests/e2e/diario-de-celda.spec.ts:1571:3 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-133e: tras reabrir el último ciclo cerrado se puede editar un movimiento suyo (1.5s)"
     },
     {
       "tc_id": "TC-DDC-134e",
       "status": "pass",
-      "notes": "✓  264 [chromium] › tests/e2e/diario-de-celda.spec.ts:1597:7 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-134e: en un ciclo cerrado SÍ se puede añadir un comentario (490ms)"
+      "notes": "✓  276 [chromium] › tests/e2e/diario-de-celda.spec.ts:1597:3 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-134e: en un ciclo cerrado SÍ se puede añadir un comentario (467ms)"
     },
     {
       "tc_id": "TC-DDC-135f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-135f: un PATCH que SOLO cambia la nota de un movimiento de un mes cerrado se rechaza 150ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-135f: un PATCH que SOLO cambia la nota de un movimiento de un mes cerrado se rechaza 154ms"
     },
     {
       "tc_id": "TC-DDC-136f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-136f: los tres PUT sobre un mes cerrado —nota, fecha y ajuste nuevo— se rechazan 76ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-136f: los tres PUT sobre un mes cerrado —nota, fecha y ajuste nuevo— se rechazan 87ms"
     },
     {
       "tc_id": "TC-DDC-137f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-cierre.test.ts > FR-2507 · qué cuenta como tocar un mes cerrado > TC-DDC-137f: el guardia detecta cambios de nota, fecha y kind en periodos cerrados 3ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-cierre.test.ts > FR-2507 · qué cuenta como tocar un mes cerrado > TC-DDC-137f: el guardia detecta cambios de nota, fecha y kind en periodos cerrados 1ms"
     },
     {
       "tc_id": "TC-DDC-138e",
@@ -423,32 +423,32 @@
     {
       "tc_id": "TC-DDC-151h",
       "status": "pass",
-      "notes": "✓  217 [chromium] › tests/e2e/diario-de-celda.spec.ts:361:7 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-151h: comentarios y movimiento comparten estilo de fila con íconos distintos (384ms)"
+      "notes": "✓  229 [chromium] › tests/e2e/diario-de-celda.spec.ts:361:3 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-151h: comentarios y movimiento comparten estilo de fila con íconos distintos (413ms)"
     },
     {
       "tc_id": "TC-DDC-152h",
       "status": "pass",
-      "notes": "✓  218 [chromium] › tests/e2e/diario-de-celda.spec.ts:396:7 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-152h: un comentario nuevo se ve, persiste al recargar y no cambia la celda (560ms)"
+      "notes": "✓  230 [chromium] › tests/e2e/diario-de-celda.spec.ts:396:3 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-152h: un comentario nuevo se ve, persiste al recargar y no cambia la celda (586ms)"
     },
     {
       "tc_id": "TC-DDC-153e",
       "status": "pass",
-      "notes": "✓  221 [chromium] › tests/e2e/diario-de-celda.spec.ts:454:7 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-153e: el comentario automático de un bolsillo usa la anatomía común (370ms)"
+      "notes": "✓  233 [chromium] › tests/e2e/diario-de-celda.spec.ts:454:3 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-153e: el comentario automático de un bolsillo usa la anatomía común (384ms)"
     },
     {
       "tc_id": "TC-DDC-154e",
       "status": "pass",
-      "notes": "✓  222 [chromium] › tests/e2e/diario-de-celda.spec.ts:484:9 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-154e: comentario y comentario automático pasan AA en tema light (378ms)"
+      "notes": "✓  234 [chromium] › tests/e2e/diario-de-celda.spec.ts:484:5 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-154e: comentario y comentario automático pasan AA en tema light (358ms)"
     },
     {
       "tc_id": "TC-DDC-155f",
       "status": "pass",
-      "notes": "✓  219 [chromium] › tests/e2e/diario-de-celda.spec.ts:418:7 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-155f: un comentario en blanco no se añade (373ms)"
+      "notes": "✓  231 [chromium] › tests/e2e/diario-de-celda.spec.ts:418:3 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-155f: un comentario en blanco no se añade (384ms)"
     },
     {
       "tc_id": "TC-DDC-156f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2508 · comentarios en el Detalle > TC-DDC-156f: addCellNote rechaza 281 caracteres y vacío sin tocar los existentes 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2508 · comentarios en el Detalle > TC-DDC-156f: addCellNote rechaza 281 caracteres y vacío sin tocar los existentes 1ms"
     },
     {
       "tc_id": "TC-DDC-157f",
@@ -458,32 +458,32 @@
     {
       "tc_id": "TC-DDC-158e",
       "status": "pass",
-      "notes": "✓  220 [chromium] › tests/e2e/diario-de-celda.spec.ts:441:7 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-158e: el marcador de la celda cuenta comentarios, no movimientos (308ms)"
+      "notes": "✓  232 [chromium] › tests/e2e/diario-de-celda.spec.ts:441:3 › FR-2508 — comentarios en el Detalle, con el mismo estilo › TC-DDC-158e: el marcador de la celda cuenta comentarios, no movimientos (331ms)"
     },
     {
       "tc_id": "TC-DDC-159e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2508 · comentarios en el Detalle > TC-DDC-159e: el orden es automático → movimientos → comentarios por creación 1ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-detalle.test.ts > FR-2508 · comentarios en el Detalle > TC-DDC-159e: el orden es automático → movimientos → comentarios por creación 2ms"
     },
     {
       "tc_id": "TC-DDC-171h",
       "status": "pass",
-      "notes": "✓  243 [chromium] › tests/e2e/diario-de-celda.spec.ts:946:7 › FR-2509 — un solo nombre por concepto › TC-DDC-171h: el panel se titula «Detalle» y el campo dice «Añadir comentario» (382ms)"
+      "notes": "✓  255 [chromium] › tests/e2e/diario-de-celda.spec.ts:946:3 › FR-2509 — un solo nombre por concepto › TC-DDC-171h: el panel se titula «Detalle» y el campo dice «Añadir comentario» (380ms)"
     },
     {
       "tc_id": "TC-DDC-172e",
       "status": "pass",
-      "notes": "✓  244 [chromium] › tests/e2e/diario-de-celda.spec.ts:961:7 › FR-2509 — un solo nombre por concepto › TC-DDC-172e: «Nuevo movimiento» conserva «Nota (opcional)» y su botón (326ms)"
+      "notes": "✓  256 [chromium] › tests/e2e/diario-de-celda.spec.ts:961:3 › FR-2509 — un solo nombre por concepto › TC-DDC-172e: «Nuevo movimiento» conserva «Nota (opcional)» y su botón (320ms)"
     },
     {
       "tc_id": "TC-DDC-173f",
       "status": "pass",
-      "notes": "✓  266 [chromium] › tests/e2e/diario-de-celda.spec.ts:1675:7 › FR-2509 — ningún texto visible dice «Observaciones» › TC-DDC-173f: cero apariciones de /observaci/i en las cinco superficies (528ms)"
+      "notes": "✓  278 [chromium] › tests/e2e/diario-de-celda.spec.ts:1675:3 › FR-2509 — ningún texto visible dice «Observaciones» › TC-DDC-173f: cero apariciones de /observaci/i en las cinco superficies (545ms)"
     },
     {
       "tc_id": "TC-DDC-174f",
       "status": "pass",
-      "notes": "✓  258 [chromium] › tests/e2e/diario-de-celda.spec.ts:1324:9 › FR-2509 — «Comentario» y «Nota» en el Detalle › TC-DDC-174f: la línea sin monto se llama «Comentario» y el texto de un movimiento, «Nota» (408ms)"
+      "notes": "✓  270 [chromium] › tests/e2e/diario-de-celda.spec.ts:1324:5 › FR-2509 — «Comentario» y «Nota» en el Detalle › TC-DDC-174f: la línea sin monto se llama «Comentario» y el texto de un movimiento, «Nota» (451ms)"
     },
     {
       "tc_id": "TC-DDC-191h",
@@ -493,22 +493,22 @@
     {
       "tc_id": "TC-DDC-192h",
       "status": "pass",
-      "notes": "✓  267 [chromium] › tests/e2e/diario-de-celda.spec.ts:1736:7 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-192h: triángulo en el encabezado y línea en el aviso del Balance (329ms)"
+      "notes": "✓  279 [chromium] › tests/e2e/diario-de-celda.spec.ts:1736:3 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-192h: triángulo en el encabezado y línea en el aviso del Balance (354ms)"
     },
     {
       "tc_id": "TC-DDC-193e",
       "status": "pass",
-      "notes": "✓  268 [chromium] › tests/e2e/diario-de-celda.spec.ts:1766:7 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-193e: al cuadrar las dos celdas desaparecen el triángulo y la línea (492ms)"
+      "notes": "✓  280 [chromium] › tests/e2e/diario-de-celda.spec.ts:1766:3 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-193e: al cuadrar las dos celdas desaparecen el triángulo y la línea (524ms)"
     },
     {
       "tc_id": "TC-DDC-194e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2511 · detectar las celdas que no cuadran > TC-DDC-194e: los textos de singular y de más de 3 celdas 1ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2511 · detectar las celdas que no cuadran > TC-DDC-194e: los textos de singular y de más de 3 celdas 0ms"
     },
     {
       "tc_id": "TC-DDC-195e",
       "status": "pass",
-      "notes": "✓  269 [chromium] › tests/e2e/diario-de-celda.spec.ts:1779:7 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-195e: descuadre y techo del mismo mes comparten un solo triángulo (309ms)"
+      "notes": "✓  281 [chromium] › tests/e2e/diario-de-celda.spec.ts:1779:3 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-195e: descuadre y techo del mismo mes comparten un solo triángulo (338ms)"
     },
     {
       "tc_id": "TC-DDC-196f",
@@ -528,47 +528,47 @@
     {
       "tc_id": "TC-DDC-199f",
       "status": "pass",
-      "notes": "✓  270 [chromium] › tests/e2e/diario-de-celda.spec.ts:1799:7 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-199f: abrir la grilla con descuadres no envía ninguna escritura (3.3s)"
+      "notes": "✓  282 [chromium] › tests/e2e/diario-de-celda.spec.ts:1799:3 › FR-2511 — las celdas descuadradas se señalan como un problema del mes › TC-DDC-199f: abrir la grilla con descuadres no envía ninguna escritura (3.4s)"
     },
     {
       "tc_id": "TC-DDC-200e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2511 · detectar las celdas que no cuadran > TC-DDC-200e: volumen — 10.000 movimientos y 6.000 celdas en ≤50 ms 41ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2511 · detectar las celdas que no cuadran > TC-DDC-200e: volumen — 10.000 movimientos y 6.000 celdas en ≤50 ms 98ms"
     },
     {
       "tc_id": "TC-DDC-211h",
       "status": "pass",
-      "notes": "✓  271 [chromium] › tests/e2e/diario-de-celda.spec.ts:1837:7 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-211h: «Cerrar Septiembre» deshabilitado con el motivo que nombra la celda (319ms)"
+      "notes": "✓  283 [chromium] › tests/e2e/diario-de-celda.spec.ts:1837:3 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-211h: «Cerrar Septiembre» deshabilitado con el motivo que nombra la celda (360ms)"
     },
     {
       "tc_id": "TC-DDC-212h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2512 · qué impide cerrar un mes > TC-DDC-212h: closeBlockers devuelve solo las celdas descuadradas de ESE periodo 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-descuadres.test.ts > FR-2512 · qué impide cerrar un mes > TC-DDC-212h: closeBlockers devuelve solo las celdas descuadradas de ESE periodo 1ms"
     },
     {
       "tc_id": "TC-DDC-213e",
       "status": "pass",
-      "notes": "✓  272 [chromium] › tests/e2e/diario-de-celda.spec.ts:1855:7 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-213e: tras cuadrar Taxi el botón se habilita y cierra el mes (513ms)"
+      "notes": "✓  284 [chromium] › tests/e2e/diario-de-celda.spec.ts:1855:3 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-213e: tras cuadrar Taxi el botón se habilita y cierra el mes (512ms)"
     },
     {
       "tc_id": "TC-DDC-214e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-214e: un descuadre en un mes POSTERIOR no impide cerrar el que toca 46ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-214e: un descuadre en un mes POSTERIOR no impide cerrar el que toca 57ms"
     },
     {
       "tc_id": "TC-DDC-215f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-215f: el cierre responde unbalanced_cells con las celdas nombradas y no cierra nada 117ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-215f: el cierre responde unbalanced_cells con las celdas nombradas y no cierra nada 115ms"
     },
     {
       "tc_id": "TC-DDC-216f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-216f: reabrir NO se bloquea por descuadres 43ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-cierre.test.ts > FR-2512 — un mes con celdas descuadradas no se cierra > TC-DDC-216f: reabrir NO se bloquea por descuadres 54ms"
     },
     {
       "tc_id": "TC-DDC-217f",
       "status": "pass",
-      "notes": "✓  273 [chromium] › tests/e2e/diario-de-celda.spec.ts:1874:7 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-217f: desde una pestaña con datos viejos el servidor rechaza y el control se pone al día (385ms)"
+      "notes": "✓  285 [chromium] › tests/e2e/diario-de-celda.spec.ts:1874:3 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-217f: desde una pestaña con datos viejos el servidor rechaza y el control se pone al día (453ms)"
     },
     {
       "tc_id": "TC-DDC-218e",
@@ -578,47 +578,47 @@
     {
       "tc_id": "TC-DDC-219e",
       "status": "pass",
-      "notes": "✓  274 [chromium] › tests/e2e/diario-de-celda.spec.ts:1899:7 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-219e: a 768 px el motivo se trunca y conserva el texto completo en title (288ms)"
+      "notes": "✓  286 [chromium] › tests/e2e/diario-de-celda.spec.ts:1899:3 › FR-2512 — un mes con celdas descuadradas no se puede cerrar › TC-DDC-219e: a 768 px el motivo se trunca y conserva el texto completo en title (277ms)"
     },
     {
       "tc_id": "TC-DDC-301h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-301h: el dueño edita y borra los SUYOS sin fricción 38ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-301h: el dueño edita y borra los SUYOS sin fricción 40ms"
     },
     {
       "tc_id": "TC-DDC-302f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-302f: A edita un movimiento de B — 404 y el de B queda intacto 38ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-302f: A edita un movimiento de B — 404 y el de B queda intacto 44ms"
     },
     {
       "tc_id": "TC-DDC-303f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-303f: A borra un movimiento de B — 404 y la fila de B sigue 34ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-303f: A borra un movimiento de B — 404 y la fila de B sigue 40ms"
     },
     {
       "tc_id": "TC-DDC-304f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-304f: sin sesión 401 y sin Origin permitido 403, en las dos rutas 125ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-304f: sin sesión 401 y sin Origin permitido 403, en las dos rutas 122ms"
     },
     {
       "tc_id": "TC-DDC-305f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-305f: PATCH hacia una categoría de otra cuenta o de otro tipo responde 422 invalid_target 93ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-305f: PATCH hacia una categoría de otra cuenta o de otro tipo responde 422 invalid_target 96ms"
     },
     {
       "tc_id": "TC-DDC-306f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-306f: el cuerpo del PATCH se valida antes de tocar la base 61ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-306f: el cuerpo del PATCH se valida antes de tocar la base 66ms"
     },
     {
       "tc_id": "TC-DDC-307e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-307e: una nota con SQL se guarda como texto literal 48ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-307e: una nota con SQL se guarda como texto literal 51ms"
     },
     {
       "tc_id": "TC-DDC-308f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-308f: PATCH y DELETE de un movimiento de bolsillo responden 422 unsupported_type 47ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2501 — la puerta de PATCH y DELETE > TC-DDC-308f: PATCH y DELETE de un movimiento de bolsillo responden 422 unsupported_type 53ms"
     },
     {
       "tc_id": "TC-DDC-309f",
@@ -633,27 +633,27 @@
     {
       "tc_id": "TC-DDC-311e",
       "status": "pass",
-      "notes": "✓  260 [chromium] › tests/e2e/diario-de-celda.spec.ts:1390:7 › FR-2507 / NFR-2501 — lo que el editor NO deja hacer › TC-DDC-311e: una nota con HTML se pinta como texto (404ms)"
+      "notes": "✓  272 [chromium] › tests/e2e/diario-de-celda.spec.ts:1390:3 › FR-2507 / NFR-2501 — lo que el editor NO deja hacer › TC-DDC-311e: una nota con HTML se pinta como texto (418ms)"
     },
     {
       "tc_id": "TC-DDC-321h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-321h: fuzz determinista de 300 operaciones mezcladas no deja ninguna celda descuadrada 35ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-321h: fuzz determinista de 300 operaciones mezcladas no deja ninguna celda descuadrada 31ms"
     },
     {
       "tc_id": "TC-DDC-322e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-322e: con una celda ya descuadrada, guardar OTRA celda se acepta 32ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-322e: con una celda ya descuadrada, guardar OTRA celda se acepta 39ms"
     },
     {
       "tc_id": "TC-DDC-323f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-323f: un PUT que descuadra una celda que cuadraba se rechaza con cell/sum exactos 30ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-323f: un PUT que descuadra una celda que cuadraba se rechaza con cell/sum exactos 37ms"
     },
     {
       "tc_id": "TC-DDC-324f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-324f: una operación rechazada deja todas las celdas exactamente como estaban 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > NFR-2502 · solo se juzga lo que la escritura empeora > TC-DDC-324f: una operación rechazada deja todas las celdas exactamente como estaban 1ms"
     },
     {
       "tc_id": "TC-DDC-325e",
@@ -663,217 +663,217 @@
     {
       "tc_id": "TC-DDC-326e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-326e: las dos puertas rechazan igual lo cerrado, y difieren donde está declarado 37ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-326e: las dos puertas rechazan igual lo cerrado, y difieren donde está declarado 43ms"
     },
     {
       "tc_id": "TC-DDC-341h",
       "status": "pass",
-      "notes": "✓  237 [chromium] › tests/e2e/diario-de-celda.spec.ts:811:7 › NFR-2503 — los bolsillos no cambian › TC-DDC-341h: la nota de un aporte aparece en el Detalle del bolsillo como movimiento; la de un retiro no (332ms)"
+      "notes": "✓  249 [chromium] › tests/e2e/diario-de-celda.spec.ts:811:3 › NFR-2503 — los bolsillos no cambian › TC-DDC-341h: la nota de un aporte aparece en el Detalle del bolsillo como movimiento; la de un retiro no (355ms)"
     },
     {
       "tc_id": "TC-DDC-342f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · teclear el Ejecutado crea un ajuste (y solo ahí) > TC-DDC-342f: teclear en un BOLSILLO no crea ajuste y sigue la regla de reservas 6ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > FR-2504 · teclear el Ejecutado crea un ajuste (y solo ahí) > TC-DDC-342f: teclear en un BOLSILLO no crea ajuste y sigue la regla de reservas 7ms"
     },
     {
       "tc_id": "TC-DDC-343e",
       "status": "pass",
-      "notes": "✓  238 [chromium] › tests/e2e/diario-de-celda.spec.ts:833:7 › NFR-2503 — los bolsillos no cambian › TC-DDC-343e: el Detalle de un bolsillo no ofrece añadir movimientos (358ms)"
+      "notes": "✓  250 [chromium] › tests/e2e/diario-de-celda.spec.ts:833:3 › NFR-2503 — los bolsillos no cambian › TC-DDC-343e: el Detalle de un bolsillo no ofrece añadir movimientos (357ms)"
     },
     {
       "tc_id": "TC-DDC-344e",
       "status": "pass",
-      "notes": "✓  239 [chromium] › tests/e2e/diario-de-celda.spec.ts:844:7 › NFR-2503 — los bolsillos no cambian › TC-DDC-344e: el comentario automático del saldo anterior se sigue mostrando (344ms)"
+      "notes": "✓  251 [chromium] › tests/e2e/diario-de-celda.spec.ts:844:3 › NFR-2503 — los bolsillos no cambian › TC-DDC-344e: el comentario automático del saldo anterior se sigue mostrando (360ms)"
     },
     {
       "tc_id": "TC-DDC-351h",
       "status": "pass",
-      "notes": "✓  240 [chromium] › tests/e2e/diario-de-celda.spec.ts:856:7 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-351h: guardar 50.000 desde el registro sube la hoja y aparece en su Detalle (3.8s)"
+      "notes": "✓  252 [chromium] › tests/e2e/diario-de-celda.spec.ts:856:3 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-351h: guardar 50.000 desde el registro sube la hoja y aparece en su Detalle (3.8s)"
     },
     {
       "tc_id": "TC-DDC-352e",
       "status": "pass",
-      "notes": "✓  241 [chromium] › tests/e2e/diario-de-celda.spec.ts:879:7 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-352e: un gasto del 25 oct guardado desde el registro cae en «Noviembre» (1.6s)"
+      "notes": "✓  253 [chromium] › tests/e2e/diario-de-celda.spec.ts:879:3 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-352e: un gasto del 25 oct guardado desde el registro cae en «Noviembre» (1.6s)"
     },
     {
       "tc_id": "TC-DDC-353f",
       "status": "pass",
-      "notes": "✓  242 [chromium] › tests/e2e/diario-de-celda.spec.ts:912:7 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-353f: con monto 0 o sin categoría, «Guardar» sigue deshabilitado (870ms)"
+      "notes": "✓  254 [chromium] › tests/e2e/diario-de-celda.spec.ts:912:3 › NFR-2504 — «Nuevo movimiento» sigue igual › TC-DDC-353f: con monto 0 o sin categoría, «Guardar» sigue deshabilitado (830ms)"
     },
     {
       "tc_id": "TC-DDC-361h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-361h: una edición que respeta techo y piso se acepta 29ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-361h: una edición que respeta techo y piso se acepta 35ms"
     },
     {
       "tc_id": "TC-DDC-362f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-362f: un PUT que edita un movimiento y a la vez rompe el piso de un bolsillo se rechaza entero 30ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-362f: un PUT que edita un movimiento y a la vez rompe el piso de un bolsillo se rechaza entero 35ms"
     },
     {
       "tc_id": "TC-DDC-363e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-363e: bajar un ingreso por PATCH no se juzga con las reglas de reservas (paridad BL-051) 29ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-363e: bajar un ingreso por PATCH no se juzga con las reglas de reservas (paridad BL-051) 33ms"
     },
     {
       "tc_id": "TC-DDC-371h",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-371h: teclear el Presupuestado no crea movimientos y el padre sigue siendo la suma 4ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-371h: teclear el Presupuestado no crea movimientos y el padre sigue siendo la suma 7ms"
     },
     {
       "tc_id": "TC-DDC-372e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-372e: teclear 0 en Presupuestado lo deja en 0 sin movimientos 6ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-372e: teclear 0 en Presupuestado lo deja en 0 sin movimientos 10ms"
     },
     {
       "tc_id": "TC-DDC-373f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-373f: teclear el Presupuestado no toca el Ejecutado ni el journal 5ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-store.test.ts > NFR-2506 · el plano Presupuestado no cambia > TC-DDC-373f: teclear el Presupuestado no toca el Ejecutado ni el journal 4ms"
     },
     {
       "tc_id": "TC-DDC-381h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-381h: cerrar agosto congela sus cifras ante PATCH, DELETE y PUT 74ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-381h: cerrar agosto congela sus cifras ante PATCH, DELETE y PUT 83ms"
     },
     {
       "tc_id": "TC-DDC-382e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-382e: reabrir el último mes cerrado sigue dejando rastro 61ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-382e: reabrir el último mes cerrado sigue dejando rastro 69ms"
     },
     {
       "tc_id": "TC-DDC-383f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-383f: una siembra con Ejecutado sin movimientos no se puede cerrar; la misma cuadrada sí 100ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > NFR-2507 — el cierre de mes sigue íntegro con las vías que estrena la feature > TC-DDC-383f: una siembra con Ejecutado sin movimientos no se puede cerrar; la misma cuadrada sí 113ms"
     },
     {
       "tc_id": "TC-DDC-391h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-391h: un PATCH deja una línea con método, ruta y estado 46ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-391h: un PATCH deja una línea con método, ruta y estado 69ms"
     },
     {
       "tc_id": "TC-DDC-392e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-392e: DELETE registra tanto el 200 como el 404, y el 404 nombra su causa 50ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-392e: DELETE registra tanto el 200 como el 404, y el 404 nombra su causa 54ms"
     },
     {
       "tc_id": "TC-DDC-393f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-393f: el registro no incluye la nota ni el monto 44ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-393f: el registro no incluye la nota ni el monto 50ms"
     },
     {
       "tc_id": "TC-DDC-401h",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-401h: el workflow dispara en push a main y en PR a las tres ramas, y corre vitest y Playwright 8ms"
+      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-401h: el workflow dispara en push a main y en PR a las tres ramas, y corre vitest y Playwright 23ms"
     },
     {
       "tc_id": "TC-DDC-402e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-402e: los ficheros de prueba de la feature caen bajo los globs que el CI ya ejecuta 3ms"
+      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-402e: los ficheros de prueba de la feature caen bajo los globs que el CI ya ejecuta 4ms"
     },
     {
       "tc_id": "TC-DDC-403f",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-403f: la feature no añade ningún workflow 12ms"
+      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2509 — la feature corre en el CI que ya existe, sin añadir infraestructura > TC-DDC-403f: la feature no añade ningún workflow 23ms"
     },
     {
       "tc_id": "TC-DDC-011e",
       "status": "pass",
-      "notes": "✓  212 [chromium] › tests/e2e/diario-de-celda.spec.ts:305:7 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-011e: una celda de ingreso lista su movimiento con signo + y color de ingreso (361ms)"
+      "notes": "✓  224 [chromium] › tests/e2e/diario-de-celda.spec.ts:305:3 › FR-2501 — el Detalle lista los movimientos que forman la celda › TC-DDC-011e: una celda de ingreso lista su movimiento con signo + y color de ingreso (351ms)"
     },
     {
       "tc_id": "TC-DDC-076e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-076e: teclear la SUMA de sus movimientos también la cuadra, sin crear ajuste 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-ajuste.test.ts > FR-2504 · teclear un total crea un ajuste por la diferencia > TC-DDC-076e: teclear la SUMA de sus movimientos también la cuadra, sin crear ajuste 1ms"
     },
     {
       "tc_id": "TC-DDC-077e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-077e: kind y signo sobreviven a un PATCH del ajuste y al cierre del mes 35ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-077e: kind y signo sobreviven a un PATCH del ajuste y al cierre del mes 40ms"
     },
     {
       "tc_id": "TC-DDC-100f",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-100f: cambiar categoría o fecha también se rechaza si deja una celda negativa 0ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-edicion.test.ts > FR-2505 · editar un movimiento > TC-DDC-100f: cambiar categoría o fecha también se rechaza si deja una celda negativa 1ms"
     },
     {
       "tc_id": "TC-DDC-101f",
       "status": "pass",
-      "notes": "✓  252 [chromium] › tests/e2e/diario-de-celda.spec.ts:1183:9 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-101f: el «−» inicial solo se admite al editar un ajuste (441ms)"
+      "notes": "✓  264 [chromium] › tests/e2e/diario-de-celda.spec.ts:1183:5 › FR-2505 — editar un movimiento desde el Detalle › TC-DDC-101f: el «−» inicial solo se admite al editar un ajuste (449ms)"
     },
     {
       "tc_id": "TC-DDC-103e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > FR-2505 — el aviso a los demás dispositivos > TC-DDC-103e: las escrituras aceptadas publican su revisión; las rechazadas no publican nada 54ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > FR-2505 — el aviso a los demás dispositivos > TC-DDC-103e: las escrituras aceptadas publican su revisión; las rechazadas no publican nada 59ms"
     },
     {
       "tc_id": "TC-DDC-122f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-122f: un DELETE que dejaría la celda negativa se rechaza 33ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-122f: un DELETE que dejaría la celda negativa se rechaza 40ms"
     },
     {
       "tc_id": "TC-DDC-123f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-123f: un segundo DELETE del mismo id responde 404 33ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-123f: un segundo DELETE del mismo id responde 404 38ms"
     },
     {
       "tc_id": "TC-DDC-139f",
       "status": "pass",
-      "notes": "✓  265 [chromium] › tests/e2e/diario-de-celda.spec.ts:1621:7 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-139f: si el mes se cierra desde otra pestaña, el panel pasa a cerrado y nada se escribe (541ms)"
+      "notes": "✓  277 [chromium] › tests/e2e/diario-de-celda.spec.ts:1621:3 › FR-2507 — un periodo cerrado congela las vías nuevas; uno abierto las admite › TC-DDC-139f: si el mes se cierra desde otra pestaña, el panel pasa a cerrado y nada se escribe (548ms)"
     },
     {
       "tc_id": "TC-DDC-175f",
       "status": "pass",
-      "notes": "✓  245 [chromium] › tests/e2e/diario-de-celda.spec.ts:977:7 › FR-2509 — un solo nombre por concepto › TC-DDC-175f: el aviso de mes cerrado habla de comentario, no de observación (435ms)"
+      "notes": "✓  257 [chromium] › tests/e2e/diario-de-celda.spec.ts:977:3 › FR-2509 — un solo nombre por concepto › TC-DDC-175f: el aviso de mes cerrado habla de comentario, no de observación (441ms)"
     },
     {
       "tc_id": "TC-DDC-312f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-312f: un monto que no respeta el kind se rechaza — nunca un 500 34ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2505 — el PATCH contra Postgres > TC-DDC-312f: un monto que no respeta el kind se rechaza — nunca un 500 37ms"
     },
     {
       "tc_id": "TC-DDC-327e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-327e: cuando un PUT rompe dos reglas, gana la primera del orden 40ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-327e: cuando un PUT rompe dos reglas, gana la primera del orden 47ms"
     },
     {
       "tc_id": "TC-DDC-328e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-328e: el orden de los rechazos — dueño, luego tipo, luego cierre 44ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-edicion.test.ts > FR-2506 — el DELETE contra Postgres > TC-DDC-328e: el orden de los rechazos — dueño, luego tipo, luego cierre 49ms"
     },
     {
       "tc_id": "TC-DDC-345e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-change-request.test.ts > NFR-2503 · el change request se quedó donde se acordó > TC-DDC-345e: solo TC-TRF4-012e y 012h cambian en transferencias, y nada en techo-de-flujo 52ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-change-request.test.ts > NFR-2503 · el change request se quedó donde se acordó > TC-DDC-345e: solo TC-TRF4-012e y 012h cambian en transferencias, y nada en techo-de-flujo 50ms"
     },
     {
       "tc_id": "TC-DDC-364e",
       "status": "pass",
-      "notes": "✓ |app| tests/domain/diario-de-celda-paridad.test.ts > NFR-2505 · las reglas de reserva no se relajan para dejar pasar lo nuevo > TC-DDC-364e: los TCs de reglas-en-el-servidor no cambian 12ms"
+      "notes": "✓ |app| tests/domain/diario-de-celda-paridad.test.ts > NFR-2505 · las reglas de reserva no se relajan para dejar pasar lo nuevo > TC-DDC-364e: los TCs de reglas-en-el-servidor no cambian 20ms"
     },
     {
       "tc_id": "TC-DDC-384e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2507 — tocar los fixtures de cierre-de-mes no toca sus resultados esperados > TC-DDC-384e: cierre-de-mes conserva id, then y expected_result de todos sus TCs 10ms"
+      "notes": "✓ |app| tests/unit/diario-de-celda-guardas.test.ts > NFR-2507 — tocar los fixtures de cierre-de-mes no toca sus resultados esperados > TC-DDC-384e: cierre-de-mes conserva id, then y expected_result de todos sus TCs 20ms"
     },
     {
       "tc_id": "TC-DDC-394e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-394e: PATCH y DELETE van por el MISMO envoltorio que crear un movimiento 18ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-api.test.ts > NFR-2508 — el registro de las vías nuevas > TC-DDC-394e: PATCH y DELETE van por el MISMO envoltorio que crear un movimiento 22ms"
     },
     {
       "tc_id": "TC-DDC-012e",
       "status": "pass",
-      "notes": "✓  277 [chromium] › tests/e2e/diario-de-celda.spec.ts:2023:7 › FR-2501 — las cifras del Detalle suman a la vista el valor de la celda › TC-DDC-012e: el caso real de Agua/octubre, sin un solo signo (345ms)"
+      "notes": "✓  289 [chromium] › tests/e2e/diario-de-celda.spec.ts:2023:3 › FR-2501 — las cifras del Detalle suman a la vista el valor de la celda › TC-DDC-012e: el caso real de Agua/octubre, sin un solo signo (337ms)"
     },
     {
       "tc_id": "TC-DDC-013f",
       "status": "pass",
-      "notes": "✓  278 [chromium] › tests/e2e/diario-de-celda.spec.ts:2049:7 › FR-2501 — las cifras del Detalle suman a la vista el valor de la celda › TC-DDC-013f: ningún monto lleva «+», y solo lleva «−» lo que resta (388ms)"
+      "notes": "✓  290 [chromium] › tests/e2e/diario-de-celda.spec.ts:2049:3 › FR-2501 — las cifras del Detalle suman a la vista el valor de la celda › TC-DDC-013f: ningún monto lleva «+», y solo lleva «−» lo que resta (382ms)"
     },
     {
       "tc_id": "TC-DDC-124h",
       "status": "pass",
-      "notes": "✓  275 [chromium] › tests/e2e/diario-de-celda.spec.ts:1943:7 › FR-2505 — cero elimina, con el rótulo que lo anuncia › TC-DDC-124h: dejar el Monto en 0 cambia el botón a «Eliminar» y borra la fila (443ms)"
+      "notes": "✓  287 [chromium] › tests/e2e/diario-de-celda.spec.ts:1943:3 › FR-2505 — cero elimina, con el rótulo que lo anuncia › TC-DDC-124h: dejar el Monto en 0 cambia el botón a «Eliminar» y borra la fila (432ms)"
     },
     {
       "tc_id": "TC-DDC-125e",
@@ -883,32 +883,32 @@
     {
       "tc_id": "TC-DDC-126f",
       "status": "pass",
-      "notes": "✓  276 [chromium] › tests/e2e/diario-de-celda.spec.ts:1982:7 › FR-2505 — cero elimina, con el rótulo que lo anuncia › TC-DDC-126f: si eliminar con 0 dejara la celda negativa, sale el MISMO aviso que la papelera (434ms)"
+      "notes": "✓  288 [chromium] › tests/e2e/diario-de-celda.spec.ts:1982:3 › FR-2505 — cero elimina, con el rótulo que lo anuncia › TC-DDC-126f: si eliminar con 0 dejara la celda negativa, sale el MISMO aviso que la papelera (420ms)"
     },
     {
       "tc_id": "TC-DDC-127f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-127f: en un mes cerrado, editar el monto a 0 se rechaza — el cierre gana sobre el borrado 71ms"
+      "notes": "✓ |backend| tests/integration/backend/diario-de-celda-congelado.test.ts > FR-2507 — un periodo cerrado congela las vías nuevas, también las que no tocan cifras > TC-DDC-127f: en un mes cerrado, editar el monto a 0 se rechaza — el cierre gana sobre el borrado 78ms"
     },
     {
       "tc_id": "TC-DDC-014f",
       "status": "pass",
-      "notes": "✓  279 [chromium] › tests/e2e/diario-de-celda.spec.ts:2079:7 › FR-1201 — el Detalle no clasifica con color › TC-DDC-014f: ningún monto del Detalle se pinta con un color de tipo (418ms)"
+      "notes": "✓  291 [chromium] › tests/e2e/diario-de-celda.spec.ts:2079:3 › FR-1201 — el Detalle no clasifica con color › TC-DDC-014f: ningún monto del Detalle se pinta con un color de tipo (404ms)"
     },
     {
       "tc_id": "TC-DDC-015e",
       "status": "pass",
-      "notes": "✓  280 [chromium] › tests/e2e/diario-de-celda.spec.ts:2112:7 › Tarjeta del Detalle — legible y con salida visible (2026-09-21) › TC-DDC-015e: una nota larga se lee entera, partida en varias líneas (371ms)"
+      "notes": "✓  292 [chromium] › tests/e2e/diario-de-celda.spec.ts:2112:3 › Tarjeta del Detalle — legible y con salida visible (2026-09-21) › TC-DDC-015e: una nota larga se lee entera, partida en varias líneas (382ms)"
     },
     {
       "tc_id": "TC-DDC-016h",
       "status": "pass",
-      "notes": "✓  281 [chromium] › tests/e2e/diario-de-celda.spec.ts:2135:7 › Tarjeta del Detalle — legible y con salida visible (2026-09-21) › TC-DDC-016h: «Cancelar» descarta lo tecleado y «Guardar» equivale a Enter (649ms)"
+      "notes": "✓  293 [chromium] › tests/e2e/diario-de-celda.spec.ts:2135:3 › Tarjeta del Detalle — legible y con salida visible (2026-09-21) › TC-DDC-016h: «Cancelar» descarta lo tecleado y «Guardar» equivale a Enter (566ms)"
     },
     {
       "tc_id": "TC-DDC-017e",
       "status": "pass",
-      "notes": "✓  282 [chromium] › tests/e2e/diario-de-celda.spec.ts:2156:7 › FR-2508 — el comentario a un clic donde ya está la nota del movimiento › TC-DDC-017e: gasto abierto → enlace; bolsillo y mes cerrado → campo visible (617ms)"
+      "notes": "✓  294 [chromium] › tests/e2e/diario-de-celda.spec.ts:2156:3 › FR-2508 — el comentario a un clic donde ya está la nota del movimiento › TC-DDC-017e: gasto abierto → enlace; bolsillo y mes cerrado → campo visible (646ms)"
     }
   ],
   "fr_coverage": [
@@ -995,6 +995,78 @@
     {
       "fr_id": "FR-2512",
       "tests_passing": 9,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2501",
+      "tests_passing": 13,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2502",
+      "tests_passing": 7,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2503",
+      "tests_passing": 5,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2504",
+      "tests_passing": 3,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2505",
+      "tests_passing": 4,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2506",
+      "tests_passing": 3,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2507",
+      "tests_passing": 4,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2508",
+      "tests_passing": 4,
+      "tests_failing": 0,
+      "tests_skipped": 0,
+      "tests_manual": 0,
+      "status": "covered"
+    },
+    {
+      "fr_id": "NFR-2509",
+      "tests_passing": 3,
       "tests_failing": 0,
       "tests_skipped": 0,
       "tests_manual": 0,
@@ -1363,7 +1435,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 2569,
+      "duration_ms": 3060,
       "output": "> t-ledger@0.0.1-beta typecheck\n> tsc --noEmit && tsc -p tsconfig.e2e.json"
     },
     {
@@ -1372,7 +1444,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 3171,
+      "duration_ms": 4219,
       "output": "> t-ledger@0.0.1-beta lint\n> eslint . --ignore-pattern '.next-*/**' --ignore-pattern '.claude/worktrees/**'"
     },
     {
@@ -1381,8 +1453,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 71206,
-      "output": " WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recovery-rate-limit.test.ts > BG-015 — la fachada de recuperación aplica el límite que el NFR declara > BG-015d: el correo se normaliza — cambiar mayúsculas no estrena cubo\n2026-10-05T00:31:00.163Z WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
+      "duration_ms": 116678,
+      "output": "th]: Reset Password: User not found\n\nstderr | tests/integration/backend/saldo-de-bolsillo-fallo.test.ts > NFR-3007 · una conversión fallida no deja escrituras parciales > TC-SDB-163f: una conversión fallida no deja escrituras parciales\n[ledger] no se pudo repartir los retiros planeados (FR-3006): Error: fallo simulado de la conversión\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
     },
     {
       "name": "smoke",
@@ -1390,8 +1462,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 1238,
-      "output": "200)\n[smoke] OK   el JavaScript de la página se sirve (/_next/static/chunks/webpack-774ad097e738abf7.js -> 200)\n[smoke] OK   gating sin sesión (/api/v1/ledger -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements/smoke-probe -> 401)\n[smoke] OK   gating sin sesión (/api/v1/sync/stream -> 401)\n[smoke] OK   header Content-Security-Policy\n[smoke] OK   header Strict-Transport-Security\n[smoke] OK   header X-Content-Type-Options\n[smoke] OK   header X-Frame-Options\n[smoke] OK   header Referrer-Policy\n[smoke] OK   sin X-Powered-By\n[smoke] OK"
+      "duration_ms": 1337,
+      "output": "200)\n[smoke] OK   el JavaScript de la página se sirve (/_next/static/chunks/webpack-ffe741474bfd3645.js -> 200)\n[smoke] OK   gating sin sesión (/api/v1/ledger -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements/smoke-probe -> 401)\n[smoke] OK   gating sin sesión (/api/v1/sync/stream -> 401)\n[smoke] OK   header Content-Security-Policy\n[smoke] OK   header Strict-Transport-Security\n[smoke] OK   header X-Content-Type-Options\n[smoke] OK   header X-Frame-Options\n[smoke] OK   header Referrer-Policy\n[smoke] OK   sin X-Powered-By\n[smoke] OK"
     },
     {
       "name": "e2e",
@@ -1399,14 +1471,14 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 218970,
-      "output": "ar-acceso.spec.ts:424:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (112ms)\n  ✓  723 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:7 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (229ms)\n  ✓  725 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.1s)\n\n  725 passed (3.6m)"
+      "duration_ms": 260906,
+      "output": "ar-acceso.spec.ts:424:3 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (128ms)\n  ✓  806 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:3 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (268ms)\n  ✓  808 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:3 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.1s)\n\n  808 passed (4.3m)"
     }
   ],
   "timings": {
-    "runner_ms": 65962,
-    "e2e_ms": 219040,
-    "gates_ms": 297177,
-    "total_ms": 582249
+    "runner_ms": 106889,
+    "e2e_ms": 249021,
+    "gates_ms": 386233,
+    "total_ms": 742224
   }
 }

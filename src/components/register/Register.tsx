@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { NodeType } from "@/domain/types";
 import { useLedgerStore, useActivePeriods, useCalendar } from "@/state/store";
 import { AVAILABLE_ID, applyReserveOp, isAvailable, labelOfEnd, maxWithdrawal, reserveHeadroom } from "@/domain/reserve";
@@ -48,6 +48,9 @@ export function Register() {
 
   const [type, setType] = useState<NodeType>("expense");
   const [rawAmount, setRawAmount] = useState("");
+  // BG-107: lo tecleado no es un monto entero (una coma): el campo lo dice y aquí no se guarda la última
+  // cifra válida que quedó por detrás. El campo lo retira solo cuando el monto se reinicia.
+  const [amountInvalid, setAmountInvalid] = useState(false);
   const [sel, setSel] = useState<LeafSelection | null>(null);
   const [ends, setEnds] = useState<ReserveEnds>({ from: null, to: null });
   const [date, setDate] = useState("");
@@ -63,6 +66,33 @@ export function Register() {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
+
+  // BG-108: el registro sigue montado (MobileShell lo esconde, no lo desmonta), así que la fecha fijada
+  // al montar se quedaba vieja: abierto el 30 a las 23:50 y usado el 1 a las 08:00, el gasto caía el 30,
+  // en el mes anterior. Mientras el usuario no ELIJA la fecha, la de por defecto sigue a «ahora»: al
+  // volver a la pestaña o a la ventana, y al tocar o teclear en el formulario (el toque de «Guardar» se
+  // atiende antes de su clic, así que se guarda con la fecha de ese momento y la pantalla la muestra).
+  // No se recalcula al guardar sin más: lo que se guarda tiene que ser lo que se ve, y la fecha decide
+  // el periodo, el cierre y el cupo que el formulario ya juzgó. Una fecha elegida a mano no se toca.
+  const dateChosen = useRef(false);
+  const followNow = useCallback(() => {
+    if (dateChosen.current) return;
+    const now = nowForInput();
+    setDate((d) => (d === now ? d : now));
+  }, []);
+  useEffect(() => {
+    const onVisibility = () => { if (document.visibilityState === "visible") followNow(); };
+    window.addEventListener("focus", followNow);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", followNow);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [followNow]);
+  const chooseDate = (d: string) => {
+    dateChosen.current = true;
+    setDate(d);
+  };
 
   const amount = useMemo(() => parsePesos(rawAmount), [rawAmount]);
   // Feature ciclos (FR-2405/FR-2406): el periodo sale del calendario vigente (en mes es el de siempre).
@@ -109,7 +139,7 @@ export function Register() {
     if (!movementTargetOk(nodes, { type, catId: sel.catId, subId: sel.subId })) setSel(null);
   }, [nodes, sel, type]);
 
-  const saveEnabled = !outOfRange && !closedChoice && (isReserve
+  const saveEnabled = !outOfRange && !closedChoice && !amountInvalid && (isReserve
     ? amount > 0 && !!ends.from && !!ends.to && !overLimit
     : amount > 0);
 
@@ -127,6 +157,7 @@ export function Register() {
     setSel(null);
     setEnds({ from: null, to: null });
     setNote("");
+    dateChosen.current = false; // BG-108: el siguiente vuelve a la fecha de hoy
     setDate(nowForInput());
     setShowErrors(false);
     setRuleError(null);
@@ -169,7 +200,7 @@ export function Register() {
     // BG-081 (c): con la confirmación en pantalla el formulario todavía muestra lo que se acaba de
     // guardar. La ventana anti doble-tap del store dura 600 ms y la confirmación 2 s: un segundo Enter
     // sobre el botón, que conserva el foco, creaba un duplicado (FR-212: deshabilitado mientras persiste).
-    if (confirm) return;
+    if (confirm || amountInvalid) return;
     if (isReserve) {
       saveReserve();
       return;
@@ -192,13 +223,18 @@ export function Register() {
   }
 
   return (
-    <div className="mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-6" style={{ animation: "mvScreenIn 0.26s ease" }}>
+    <div
+      className="mx-auto flex w-full min-w-0 max-w-[480px] flex-col gap-6"
+      style={{ animation: "mvScreenIn 0.26s ease" }}
+      onPointerDownCapture={followNow}
+      onKeyDownCapture={followNow}
+    >
       {confirm && <ConfirmOverlay amount={confirm.amount} type={confirm.type} summary={confirm.summary} />}
 
 
       <TypeToggle value={type} onChange={onChangeType} />
 
-      <AmountDisplay amount={amount} type={type} onDigits={setRawAmount} error={showErrors && amount <= 0} />
+      <AmountDisplay amount={amount} type={type} onDigits={setRawAmount} onInvalidChange={setAmountInvalid} error={showErrors && amount <= 0} />
 
       {/* FR-1005: la guía de estado bajo el monto — pasa a --error cuando el monto la excede (H9). */}
       {isReserve && reserveLimit && (
@@ -227,7 +263,7 @@ export function Register() {
         </div>
       )}
 
-      <DateTimeField value={date} onChange={setDate} />
+      <DateTimeField value={date} onChange={chooseDate} />
       {/* La línea del ciclo se conserva también para un ingreso: dice dónde cuenta, y la usan las pruebas
           vigentes de ciclos. «Cuenta en», debajo, es lo que permite cambiarlo (FR-3502). */}
       {cal.mode === "cycle" && (

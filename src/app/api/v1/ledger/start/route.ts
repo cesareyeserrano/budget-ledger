@@ -13,7 +13,7 @@
  *   cualquier snapshot sin validar los invariantes del dominio: la regla vive SOLO en el navegador».
  * Dependencies: @/server/http, @/server/data/ledgerRepo, @/server/schemas, @/server/sync
  */
-import { HTTP, json, withApi } from "@/server/http";
+import { HTTP, apiError, json, withApi } from "@/server/http";
 import { saveStartFor } from "@/server/data/ledgerRepo";
 import { startPutSchema, type StartPutBody } from "@/server/schemas";
 import { syncHub } from "@/server/sync";
@@ -44,6 +44,10 @@ const putHandler = withApi<StartPutBody>(
     const res = await saveStartFor(userId, body.baseRevision, body.startMonth, body.openingBalance);
     if (!res.ok && "conflict" in res) {
       return json({ error: { code: "revision_conflict" }, revision: res.revision }, HTTP.CONFLICT);
+    }
+    // BG-103: una clave que no es del calendario del dueño es un cuerpo inválido, como una malformada.
+    if (!res.ok && res.rejected === "not_in_calendar") {
+      return apiError("invalid_payload", "El mes de inicio no es un periodo de tu calendario", HTTP.UNPROCESSABLE);
     }
     if (!res.ok) {
       return rejected(res.rejected, "periods" in res ? res.periods : undefined, "period" in res ? res.period : undefined);

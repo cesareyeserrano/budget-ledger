@@ -48,6 +48,11 @@ interface VerdictBase {
   /** Mensaje de monto no entero, o null. */
   amountError: string | null;
   noteTooLong: boolean;
+  /**
+   * Lo escrito es un CERO (FR-2505: cero elimina): guardar sería borrar. Un signo suelto o el vacío no lo
+   * son (BG-104): son una entrada incompleta.
+   */
+  erase: boolean;
   /** El cambio que se enviaría a `editMovement`. */
   patch: MovementPatch;
   /** Primera celda que quedaría por debajo de cero, si el ensayo se rechaza por eso. */
@@ -116,12 +121,17 @@ export function movementEditVerdict(
   // BG-076 (FR-207): un monto que no es entero en pesos se rechaza con su mensaje. El «−» inicial de
   // un ajuste sigue siendo válido: es el único movimiento que puede ser negativo (FR-2504).
   const sign = isAdjustment && draft.amount.startsWith("-") ? -1 : 1;
-  const amountError = amountInputError(isAdjustment ? draft.amount.replace(/^-/, "") : draft.amount);
+  const unsigned = isAdjustment ? draft.amount.replace(/^-/, "") : draft.amount;
+  const amountError = amountInputError(unsigned);
   const amount = sign * parsePesos(draft.amount);
   const noteTooLong = draft.note.length > CELL_NOTE_MAX;
-  const erase = draft.amount !== "" && amount === 0;
+  // BG-104: sin el signo tiene que quedar una cifra. Un «-» suelto (o el «-» con que empieza «-500»)
+  // validaba la cadena vacía y daba −0, que contaba como borrar: un Enter a medio teclear lo eliminaba.
+  // Tampoco es un cero lo mal escrito («,», « - »): parsePesos lo lee como 0, pero nadie escribió cero.
+  const complete = unsigned.trim() !== "";
+  const erase = complete && !amountError && amount === 0;
   const amountOk =
-    draft.amount !== "" && !amountError && Number.isInteger(amount) && (erase || (isAdjustment ? amount !== 0 : amount >= 1));
+    complete && !amountError && Number.isInteger(amount) && (erase || (isAdjustment ? amount !== 0 : amount >= 1));
 
   // FR-2406 / BG-099 / BG-110 / FR-3504. El periodo NO se rederiva de la fecha a ciegas: un ingreso
   // contado en un ciclo posterior tiene su fecha antes, y rederivarlo lo daba por «mudanza» aunque nadie
@@ -177,7 +187,7 @@ export function movementEditVerdict(
   const canSave = amountOk && !noteTooLong && !targetClosed && dry !== null && !("rejected" in dry);
 
   const base: VerdictBase = {
-    amount, amountError, noteTooLong, patch, negative, otherReject, targetPeriod, datePeriod, openingProposal, countsInOpening,
+    amount, amountError, noteTooLong, erase, patch, negative, otherReject, targetPeriod, datePeriod, openingProposal, countsInOpening,
     countsInOptions: options, sourceClosed, movesTo: changesPeriod ? targetPeriod : null, targetClosed, canSave,
   };
   if (!amountOk) return { ...base, kind: "invalid", reason: "amount", dry: null };

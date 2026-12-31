@@ -1,5 +1,5 @@
 {
-  "executed_at": "2026-12-23T04:46:01.101Z",
+  "executed_at": "2026-12-31T02:52:38.524Z",
   "test_runner": "../../../unit.sh",
   "exit_code": 0,
   "e2e_exit_code": 0,
@@ -8,77 +8,77 @@
     {
       "tc_id": "TC-CNP-001h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-001h: borrar desde una página atrasada se reaplica y se guarda 207ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-001h: borrar desde una página atrasada se reaplica y se guarda 111ms"
     },
     {
       "tc_id": "TC-CNP-002h",
       "status": "pass",
-      "notes": "✓  102 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:80:5 › TC-CNP-002h: dos pestañas: el cambio de la atrasada queda guardado sin aviso (1.3s)"
+      "notes": "✓  102 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:80:1 › TC-CNP-002h: dos pestañas: el cambio de la atrasada queda guardado sin aviso (840ms)"
     },
     {
       "tc_id": "TC-CNP-003e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-003e: tres cambios seguidos desde una página atrasada quedan los tres 101ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-003e: tres cambios seguidos desde una página atrasada quedan los tres 88ms"
     },
     {
       "tc_id": "TC-CNP-004f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-004f: con 409 en cada reintento la app deja de insistir al tercero 226ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-004f: con 409 en cada reintento la app deja de insistir al tercero 210ms"
     },
     {
       "tc_id": "TC-CNP-005f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-005f: red caída durante el reintento: aviso de red, no de conflicto, y el cambio sigue en pantalla 144ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-005f: red caída durante el reintento: aviso de red, no de conflicto, y el cambio sigue en pantalla 129ms"
     },
     {
       "tc_id": "TC-CNP-006e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-006e: un grupo creado conserva su id al reaplicarse y su orden queda después del remoto 9ms"
+      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-006e: un grupo creado conserva su id al reaplicarse y su orden queda después del remoto 6ms"
     },
     {
       "tc_id": "TC-CNP-007e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-007e: una edición hecha mientras viaja la lectura de la reaplicación también se guarda 157ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-007e: una edición hecha mientras viaja la lectura de la reaplicación también se guarda 150ms"
     },
     {
       "tc_id": "TC-CNP-008e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-008e: reaplicar 200 cambios sobre un libro de 2.000 movimientos da lo mismo que aplicarlos en serie 128ms"
+      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-008e: reaplicar 200 cambios sobre un libro de 2.000 movimientos da lo mismo que aplicarlos en serie 76ms"
     },
     {
       "tc_id": "TC-CNP-009f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-009f: salir y entrar con otra cuenta no arrastra cambios de la anterior 137ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-009f: salir y entrar con otra cuenta no arrastra cambios de la anterior 129ms"
     },
     {
       "tc_id": "TC-CNP-010f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-010f: un cambio descartado por Configuración no resucita en un conflicto posterior 157ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-010f: un cambio descartado por Configuración no resucita en un conflicto posterior 128ms"
     },
     {
       "tc_id": "TC-CNP-011e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-011e: hydrate() sobre una app con cambios sin confirmar reaplica en vez de pisarlos 118ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3601 un cambio rechazado se vuelve a aplicar > TC-CNP-011e: hydrate() sobre una app con cambios sin confirmar reaplica en vez de pisarlos 112ms"
     },
     {
       "tc_id": "TC-CNP-020h",
       "status": "pass",
-      "notes": "✓  103 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:113:5 › TC-CNP-020h: dos sesiones cambian cosas distintas y el servidor conserva las dos (1.1s)"
+      "notes": "✓  103 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:113:1 › TC-CNP-020h: dos sesiones cambian cosas distintas y el servidor conserva las dos (652ms)"
     },
     {
       "tc_id": "TC-CNP-021e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-021e: dos movimientos en la misma celda desde dos sesiones suman 107ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-021e: dos movimientos en la misma celda desde dos sesiones suman 85ms"
     },
     {
       "tc_id": "TC-CNP-022e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-022e: mismo dato desde dos sesiones: gana el último y nada más cambia 93ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-022e: mismo dato desde dos sesiones: gana el último y nada más cambia 82ms"
     },
     {
       "tc_id": "TC-CNP-023f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-023f: la reaplicación no elimina lo que creó la otra sesión 103ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3602 la reaplicación conserva lo de la otra sesión > TC-CNP-023f: la reaplicación no elimina lo que creó la otra sesión 84ms"
     },
     {
       "tc_id": "TC-CNP-024e",
@@ -88,32 +88,32 @@
     {
       "tc_id": "TC-CNP-030h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-030h: renombrar un elemento que la otra sesión borró: se descarta y se avisa 95ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-030h: renombrar un elemento que la otra sesión borró: se descarta y se avisa 85ms"
     },
     {
       "tc_id": "TC-CNP-031e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-031e: de dos cambios pendientes se guarda el aplicable y se descarta el otro, con un solo aviso 131ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-031e: de dos cambios pendientes se guarda el aplicable y se descarta el otro, con un solo aviso 127ms"
     },
     {
       "tc_id": "TC-CNP-032f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-032f: un cambio sobre un mes que la otra sesión cerró no se guarda ni se reintenta 86ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-032f: un cambio sobre un mes que la otra sesión cerró no se guarda ni se reintenta 85ms"
     },
     {
       "tc_id": "TC-CNP-033f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-033f: guardado que entró con la respuesta perdida: no se duplica y no avisa 153ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-033f: guardado que entró con la respuesta perdida: no se duplica y no avisa 144ms"
     },
     {
       "tc_id": "TC-CNP-034f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-034f: guardado incierto y otra sesión escribió después: no se reaplica, lo nuevo sí, y se avisa 153ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-034f: guardado incierto y otra sesión escribió después: no se reaplica, lo nuevo sí, y se avisa 147ms"
     },
     {
       "tc_id": "TC-CNP-035f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-035f: rechazo definitivo sobre la reaplicación: aviso propio y cero reintentos 121ms"
+      "notes": "✓ |app| tests/integration/cnp-reaplicacion.test.ts > cambio-no-se-pierde · FR-3603 lo que ya no se puede aplicar se descarta y se avisa > TC-CNP-035f: rechazo definitivo sobre la reaplicación: aviso propio y cero reintentos 103ms"
     },
     {
       "tc_id": "TC-CNP-036e",
@@ -123,72 +123,72 @@
     {
       "tc_id": "TC-CNP-037f",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-037f: un cambio descartado no vuelve a crear lo que la otra sesión borró 1ms"
+      "notes": "✓ |app| tests/unit/cnp-reaplicar.test.ts > cambio-no-se-pierde · reaplicar > TC-CNP-037f: un cambio descartado no vuelve a crear lo que la otra sesión borró 0ms"
     },
     {
       "tc_id": "TC-CNP-040h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-040h: cerrar Julio 2026 desde una página atrasada se reintenta y cierra 112ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-040h: cerrar Julio 2026 desde una página atrasada se reintenta y cierra 145ms"
     },
     {
       "tc_id": "TC-CNP-041e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-041e: reabrir Julio 2026 desde una página atrasada se reintenta y reabre 51ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-041e: reabrir Julio 2026 desde una página atrasada se reintenta y reabre 30ms"
     },
     {
       "tc_id": "TC-CNP-042f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-042f: si otra sesión ya cerró Julio, confirmar «Cerrar Julio» no cierra Agosto 36ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-042f: si otra sesión ya cerró Julio, confirmar «Cerrar Julio» no cierra Agosto 37ms"
     },
     {
       "tc_id": "TC-CNP-043f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-043f: con 409 en cada intento el cierre se reintenta 3 veces y avisa 60ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-043f: con 409 en cada intento el cierre se reintenta 3 veces y avisa 48ms"
     },
     {
       "tc_id": "TC-CNP-044f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-044f: si otra sesión cambió el mes de inicio, el cierre no se reintenta 30ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · FR-3604 el cierre desde una página atrasada > TC-CNP-044f: si otra sesión cambió el mes de inicio, el cierre no se reintenta 28ms"
     },
     {
       "tc_id": "TC-CNP-045h",
       "status": "pass",
-      "notes": "✓  104 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:150:5 › TC-CNP-045h: teléfono: cerrar el mes desde una pestaña atrasada funciona (884ms)"
+      "notes": "✓  104 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:150:1 › TC-CNP-045h: teléfono: cerrar el mes desde una pestaña atrasada funciona (521ms)"
     },
     {
       "tc_id": "TC-CNP-050h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el canal en vivo saluda con la revisión vigente > TC-CNP-050h: el canal en vivo saluda con la revisión vigente 307ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el canal en vivo saluda con la revisión vigente > TC-CNP-050h: el canal en vivo saluda con la revisión vigente 174ms"
     },
     {
       "tc_id": "TC-CNP-051h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-051h: una página atrasada se pone al día al recibir el saludo 124ms"
+      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-051h: una página atrasada se pone al día al recibir el saludo 109ms"
     },
     {
       "tc_id": "TC-CNP-052e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-052e: una página al día no vuelve a pedir el libro 46ms"
+      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-052e: una página al día no vuelve a pedir el libro 34ms"
     },
     {
       "tc_id": "TC-CNP-053e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-053e: si el saludo llega antes de terminar la primera carga, no se retrocede 67ms"
+      "notes": "✓ |app| tests/integration/cnp-puesta-al-dia.test.ts > cambio-no-se-pierde · una página atrasada se pone al día sola > TC-CNP-053e: si el saludo llega antes de terminar la primera carga, no se retrocede 48ms"
     },
     {
       "tc_id": "TC-CNP-054f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el canal en vivo saluda con la revisión vigente > TC-CNP-054f: sin libro no hay saludo, y el saludo nunca lleva datos de otra cuenta 537ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el canal en vivo saluda con la revisión vigente > TC-CNP-054f: sin libro no hay saludo, y el saludo nunca lleva datos de otra cuenta 423ms"
     },
     {
       "tc_id": "TC-CNP-060h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-060h: la lectura espera al guardado en curso y devuelve su resultado 544ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-060h: la lectura espera al guardado en curso y devuelve su resultado 457ms"
     },
     {
       "tc_id": "TC-CNP-061e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-061e: si el guardado en curso termina en 409, la lectura responde el estado vigente 422ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-061e: si el guardado en curso termina en 409, la lectura responde el estado vigente 405ms"
     },
     {
       "tc_id": "TC-CNP-062f",
@@ -198,117 +198,117 @@
     {
       "tc_id": "TC-CNP-063f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-063f: una escritura de otra cuenta no hace esperar 271ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-063f: una escritura de otra cuenta no hace esperar 209ms"
     },
     {
       "tc_id": "TC-CNP-064e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-compuerta.test.ts > cambio-no-se-pierde · compuerta de escrituras > TC-CNP-064e: una subida colgada deja de contar a los 5 s y una cortada se libera 3ms"
+      "notes": "✓ |app| tests/unit/cnp-compuerta.test.ts > cambio-no-se-pierde · compuerta de escrituras > TC-CNP-064e: una subida colgada deja de contar a los 5 s y una cortada se libera 2ms"
     },
     {
       "tc_id": "TC-CNP-065e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-065e: preferencias no retienen la lectura 144ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · la lectura espera al guardado en curso > TC-CNP-065e: preferencias no retienen la lectura 88ms"
     },
     {
       "tc_id": "TC-CNP-066h",
       "status": "pass",
-      "notes": "✓  105 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:177:5 › TC-CNP-066h: recargar justo después de cambiar algo no pierde el cambio siguiente (1.0s)"
+      "notes": "✓  105 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:177:1 › TC-CNP-066h: recargar justo después de cambiar algo no pierde el cambio siguiente (769ms)"
     },
     {
       "tc_id": "TC-CNP-070h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-070h: un guardado con la revisión vigente sigue entrando 153ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-070h: un guardado con la revisión vigente sigue entrando 89ms"
     },
     {
       "tc_id": "TC-CNP-071f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-071f: un guardado con revisión vieja sigue recibiendo 409 y no escribe 144ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-071f: un guardado con revisión vieja sigue recibiendo 409 y no escribe 86ms"
     },
     {
       "tc_id": "TC-CNP-072f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-072f: un cierre con revisión vieja sigue recibiendo 409 y no cierra 136ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-072f: un cierre con revisión vieja sigue recibiendo 409 y no cierra 83ms"
     },
     {
       "tc_id": "TC-CNP-073e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-073e: una reapertura con revisión vieja sigue recibiendo 409 151ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-compuerta.test.ts > cambio-no-se-pierde · el servidor sigue rechazando la revisión vieja > TC-CNP-073e: una reapertura con revisión vieja sigue recibiendo 409 89ms"
     },
     {
       "tc_id": "TC-CNP-080h",
       "status": "pass",
-      "notes": "✓  107 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:231:5 › TC-CNP-080h: un cambio en una sesión aparece en la otra sin recargar (1.5s)"
+      "notes": "✓  107 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:231:1 › TC-CNP-080h: un cambio en una sesión aparece en la otra sin recargar (822ms)"
     },
     {
       "tc_id": "TC-CNP-081e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el sync en vivo sigue igual tras el saludo > TC-CNP-081e: tras el saludo, el evento revision sigue llegando igual 204ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el sync en vivo sigue igual tras el saludo > TC-CNP-081e: tras el saludo, el evento revision sigue llegando igual 159ms"
     },
     {
       "tc_id": "TC-CNP-082f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el sync en vivo sigue igual tras el saludo > TC-CNP-082f: el stream de otra cuenta no recibe nada 735ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-saludo.test.ts > cambio-no-se-pierde · el sync en vivo sigue igual tras el saludo > TC-CNP-082f: el stream de otra cuenta no recibe nada 457ms"
     },
     {
       "tc_id": "TC-CNP-090h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-090h: mes cerrado en un guardado normal: se descarta, se avisa y no se reintenta 189ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-090h: mes cerrado en un guardado normal: se descarta, se avisa y no se reintenta 336ms"
     },
     {
       "tc_id": "TC-CNP-091e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-091e: celda descuadrada: mismo texto y cero reintentos 117ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-091e: celda descuadrada: mismo texto y cero reintentos 106ms"
     },
     {
       "tc_id": "TC-CNP-092f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-092f: tras un rechazo definitivo el cambio rechazado no vuelve en un conflicto posterior 196ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3603 los rechazos definitivos no se reintentan > TC-CNP-092f: tras un rechazo definitivo el cambio rechazado no vuelve en un conflicto posterior 190ms"
     },
     {
       "tc_id": "TC-CNP-100h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-100h: red caída al guardar: se avisa, se conserva y sale con el siguiente guardado 143ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-100h: red caída al guardar: se avisa, se conserva y sale con el siguiente guardado 127ms"
     },
     {
       "tc_id": "TC-CNP-101e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-101e: un 500 al guardar se trata igual que la red caída 105ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-101e: un 500 al guardar se trata igual que la red caída 85ms"
     },
     {
       "tc_id": "TC-CNP-102f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-102f: un evento del canal en vivo no borra un cambio sin guardar 127ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3604 un fallo de red avisa y conserva lo editado > TC-CNP-102f: un evento del canal en vivo no borra un cambio sin guardar 112ms"
     },
     {
       "tc_id": "TC-CNP-110h",
       "status": "pass",
-      "notes": "✓  108 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:266:5 › TC-CNP-110h: una reaplicación solo usa GET y PUT del libro (819ms)"
+      "notes": "✓  108 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:266:1 › TC-CNP-110h: una reaplicación solo usa GET y PUT del libro (587ms)"
     },
     {
       "tc_id": "TC-CNP-111e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · el reintento del cierre no rompe lo demás > TC-CNP-111e: el reintento del cierre solo usa las rutas de cierre 54ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · el reintento del cierre no rompe lo demás > TC-CNP-111e: el reintento del cierre solo usa las rutas de cierre 48ms"
     },
     {
       "tc_id": "TC-CNP-112f",
       "status": "pass",
-      "notes": "✓  109 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:303:5 › TC-CNP-112f: ninguna ruta nueva responde bajo /api/v1 (609ms)"
+      "notes": "✓  109 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:303:1 › TC-CNP-112f: ninguna ruta nueva responde bajo /api/v1 (371ms)"
     },
     {
       "tc_id": "TC-CNP-120h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3606 un solo guardado en vuelo > TC-CNP-120h: cinco cambios seguidos: nunca dos guardados en vuelo 294ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3606 un solo guardado en vuelo > TC-CNP-120h: cinco cambios seguidos: nunca dos guardados en vuelo 274ms"
     },
     {
       "tc_id": "TC-CNP-121e",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3606 un solo guardado en vuelo > TC-CNP-121e: con un 409 en medio tampoco hay dos peticiones del libro a la vez 336ms"
+      "notes": "✓ |app| tests/integration/cnp-regresiones-cola.test.ts > cambio-no-se-pierde · NFR-3606 un solo guardado en vuelo > TC-CNP-121e: con un 409 en medio tampoco hay dos peticiones del libro a la vez 331ms"
     },
     {
       "tc_id": "TC-CNP-122f",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · el reintento del cierre no rompe lo demás > TC-CNP-122f: el cierre no sale mientras hay un guardado en vuelo, tampoco al reintentar 127ms"
+      "notes": "✓ |app| tests/integration/cnp-cierre.test.ts > cambio-no-se-pierde · el reintento del cierre no rompe lo demás > TC-CNP-122f: el cierre no sale mientras hay un guardado en vuelo, tampoco al reintentar 109ms"
     },
     {
       "tc_id": "TC-CNP-130h",
@@ -337,22 +337,22 @@
     {
       "tc_id": "TC-CNP-140h",
       "status": "pass",
-      "notes": "✓  106 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:202:5 › TC-CNP-140h: mover y recargar de inmediato deja el cambio guardado (900ms)"
+      "notes": "✓  106 [chromium] › tests/e2e/cambio-no-se-pierde.spec.ts:202:1 › TC-CNP-140h: mover y recargar de inmediato deja el cambio guardado (640ms)"
     },
     {
       "tc_id": "TC-CNP-141h",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-141h: un guardado de 200 KB sale comprimido y cabe en el tope 66ms"
+      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-141h: un guardado de 200 KB sale comprimido y cabe en el tope 47ms"
     },
     {
       "tc_id": "TC-CNP-142e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-142e: un guardado que aun comprimido no cabe sale sin keepalive 19ms"
+      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-142e: un guardado que aun comprimido no cabe sale sin keepalive 76ms"
     },
     {
       "tc_id": "TC-CNP-143e",
       "status": "pass",
-      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-143e: un guardado chico sale como texto, sin comprimir y con keepalive 0ms"
+      "notes": "✓ |app| tests/unit/cnp-envio.test.ts > cambio-no-se-pierde · el cuerpo del guardado > TC-CNP-143e: un guardado chico sale como texto, sin comprimir y con keepalive 1ms"
     },
     {
       "tc_id": "TC-CNP-149e",
@@ -362,47 +362,47 @@
     {
       "tc_id": "TC-CNP-153h",
       "status": "pass",
-      "notes": "✓ |app| tests/integration/cnp-envio.test.ts > cambio-no-se-pierde · el guardado sale con keepalive > TC-CNP-153h: save envía keepalive y, si comprime, la cabecera content-encoding 136ms"
+      "notes": "✓ |app| tests/integration/cnp-envio.test.ts > cambio-no-se-pierde · el guardado sale con keepalive > TC-CNP-153h: save envía keepalive y, si comprime, la cabecera content-encoding 73ms"
     },
     {
       "tc_id": "TC-CNP-144h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-144h: el servidor guarda un cuerpo gzip igual que uno sin comprimir 283ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-144h: el servidor guarda un cuerpo gzip igual que uno sin comprimir 176ms"
     },
     {
       "tc_id": "TC-CNP-145e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-145e: un cuerpo sin comprimir sigue aceptándose 198ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-145e: un cuerpo sin comprimir sigue aceptándose 104ms"
     },
     {
       "tc_id": "TC-CNP-146f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-146f: un gzip corrupto recibe 400 y no cambia el libro 260ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-146f: un gzip corrupto recibe 400 y no cambia el libro 92ms"
     },
     {
       "tc_id": "TC-CNP-147f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-147f: un gzip que se expande por encima del máximo recibe 413 374ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-147f: un gzip que se expande por encima del máximo recibe 413 126ms"
     },
     {
       "tc_id": "TC-CNP-148f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-148f: el mismo guardado recibido dos veces se aplica una sola vez 209ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el servidor acepta el guardado comprimido > TC-CNP-148f: el mismo guardado recibido dos veces se aplica una sola vez 94ms"
     },
     {
       "tc_id": "TC-CNP-150h",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-150h: un cuerpo comprimido pasa por la misma validación 161ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-150h: un cuerpo comprimido pasa por la misma validación 83ms"
     },
     {
       "tc_id": "TC-CNP-151e",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-151e: un cuerpo comprimido sin sesión o con origen ajeno se rechaza sin descomprimirse 155ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-151e: un cuerpo comprimido sin sesión o con origen ajeno se rechaza sin descomprimirse 83ms"
     },
     {
       "tc_id": "TC-CNP-152f",
       "status": "pass",
-      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-152f: una ruta que no declara gzip no descomprime 232ms"
+      "notes": "✓ |backend| tests/integration/backend/cnp-gzip.test.ts > cambio-no-se-pierde · el cuerpo comprimido pasa por los mismos controles > TC-CNP-152f: una ruta que no declara gzip no descomprime 81ms"
     },
     {
       "tc_id": "TC-CNP-133h",
@@ -798,7 +798,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 5234,
+      "duration_ms": 3081,
       "output": "> t-ledger@0.0.1-beta typecheck\n> tsc --noEmit && tsc -p tsconfig.e2e.json"
     },
     {
@@ -807,7 +807,7 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 7443,
+      "duration_ms": 4113,
       "output": "> t-ledger@0.0.1-beta lint\n> eslint . --ignore-pattern '.next-*/**' --ignore-pattern '.claude/worktrees/**'"
     },
     {
@@ -816,8 +816,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 204576,
-      "output": " WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recovery-rate-limit.test.ts > BG-015 — la fachada de recuperación aplica el límite que el NFR declara > BG-015d: el correo se normaliza — cambiar mayúsculas no estrena cubo\n2026-12-23T04:38:27.416Z WARN [Better Auth]: Reset Password: User not found\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
+      "duration_ms": 122311,
+      "output": "th]: Reset Password: User not found\n\nstderr | tests/integration/backend/saldo-de-bolsillo-fallo.test.ts > NFR-3007 · una conversión fallida no deja escrituras parciales > TC-SDB-163f: una conversión fallida no deja escrituras parciales\n[ledger] no se pudo repartir los retiros planeados (FR-3006): Error: fallo simulado de la conversión\n\nstderr | tests/integration/backend/recuperar-acceso-config.test.ts > NFR-1309 — un correo caído degrada la recuperación, no la app > TC-REC-225h: /health responde 200 con el SMTP caído\n[mail] sonda del transporte fallida: ESOCKET connect ECONNREFUSED 127.0.0.1:1"
     },
     {
       "name": "smoke",
@@ -825,8 +825,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 39684,
-      "output": "200)\n[smoke] OK   el JavaScript de la página se sirve (/_next/static/chunks/webpack-5ef55edffe3d09e0.js -> 200)\n[smoke] OK   gating sin sesión (/api/v1/ledger -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements/smoke-probe -> 401)\n[smoke] OK   gating sin sesión (/api/v1/sync/stream -> 401)\n[smoke] OK   header Content-Security-Policy\n[smoke] OK   header Strict-Transport-Security\n[smoke] OK   header X-Content-Type-Options\n[smoke] OK   header X-Frame-Options\n[smoke] OK   header Referrer-Policy\n[smoke] OK   sin X-Powered-By\n[smoke] OK"
+      "duration_ms": 1378,
+      "output": "200)\n[smoke] OK   el JavaScript de la página se sirve (/_next/static/chunks/webpack-ffe741474bfd3645.js -> 200)\n[smoke] OK   gating sin sesión (/api/v1/ledger -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements -> 401)\n[smoke] OK   gating sin sesión (/api/v1/movements/smoke-probe -> 401)\n[smoke] OK   gating sin sesión (/api/v1/sync/stream -> 401)\n[smoke] OK   header Content-Security-Policy\n[smoke] OK   header Strict-Transport-Security\n[smoke] OK   header X-Content-Type-Options\n[smoke] OK   header X-Frame-Options\n[smoke] OK   header Referrer-Policy\n[smoke] OK   sin X-Powered-By\n[smoke] OK"
     },
     {
       "name": "e2e",
@@ -834,8 +834,8 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 404776,
-      "output": "ar-acceso.spec.ts:424:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (255ms)\n  ✓  806 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:7 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (553ms)\n  ✓  808 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:7 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.2s)\n\n  808 passed (6.7m)"
+      "duration_ms": 289415,
+      "output": "ar-acceso.spec.ts:424:3 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-201h: sin sesión el contrato de datos responde 401 desde las pantallas nuevas (121ms)\n  ✓  806 [chromium] › tests/e2e/recuperar-acceso.spec.ts:407:3 › FR-1312 — las pantallas nuevas adoptan el sistema de diseño › TC-REC-057e: sin desbordes a 375px, 768px ni 1440px (240ms)\n  ✓  808 [chromium] › tests/e2e/recuperar-acceso.spec.ts:436:3 › NFR-1301 — el gate sigue siendo la puerta única a los datos › TC-REC-203f: la ruta de contraseña nueva no monta el sincronizador ni hidrata (3.1s)\n\n  808 passed (4.8m)"
     },
     {
       "name": "security-config",
@@ -843,14 +843,14 @@
       "required": true,
       "status": "pass",
       "exit_code": 0,
-      "duration_ms": 4299,
+      "duration_ms": 1030,
       "output": "✅ security-config: la postura endurecida se mantiene (headers, cookies, rate-limit, rutas con sesión, bindings, secretos, correos, deps)"
     }
   ],
   "timings": {
-    "runner_ms": 185418,
-    "e2e_ms": 397926,
-    "gates_ms": 666073,
-    "total_ms": 1249557
+    "runner_ms": 110183,
+    "e2e_ms": 277833,
+    "gates_ms": 421368,
+    "total_ms": 809473
   }
 }
